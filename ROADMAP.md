@@ -40,7 +40,7 @@ This workspace is PixelPost **1.7.1 / 1.7.2** from the abandoned upstream projec
 | Database API | PDO via `includes/db.php`. Phase 0 counted 558 `mysql_*` call sites |
 | Regex API | 161 `ereg*` call sites, plus `split()` |
 | Other PHP 8 fatals | `each()`, `get_magic_quotes_gpc()`, `$string{0}` offsets |
-| Auth | Admin password stored as unsalted MD5. Session stores that hash. Remember-me cookie is `sha1(hash + IP)` |
+| Auth | Admin passwords use `password_hash()`. Session stores a random token. Remember-me uses a selector/validator cookie |
 | Templates | `compile()` loads template files with `require`, so PHP in templates executes |
 | Front-end JS | Prototype and Scriptaculous in the Horizon template |
 | Bundled spam addons | Akismet and Defensio, both tied to dead or obsolete remote services |
@@ -64,6 +64,7 @@ The application cannot boot on PHP 8.4 until the removed APIs are gone. Security
 - Quality tools that are absent from Debian, such as PHPStan, stay out of the required toolchain.
 - Apache serves `/var/www/html`. The git workspace is `/home/tom/Workspace/pixelpost`. Local browser tests run against a copy or sync of the app in the document root.
 - Local MariaDB database `test` is reserved for install and integration tests. Credentials belong in an untracked local config file.
+- Local Exim delivers `mail()` to local users such as `tom@localhost`. Mail is stored in `/var/spool/mail/tom`. The mailbox path belongs in the same untracked local config file.
 
 ---
 
@@ -326,6 +327,8 @@ Tests:
 - Integration: login success, login failure, password change
 - Acceptance: remember-me, logout, CSRF rejection, installer lock
 
+Phase 3 implementation uses `includes/auth.php` for `password_hash()` / `password_verify()`, a random admin session token, CSRF helpers, remember-me selector/validator cookies, login and recovery rate limits, and shared `pp_require_admin()`. Fresh install writes a password hash, creates remember/reset columns and the auth log table, and locks `admin/install.php` after install.
+
 Exit: admin login, logout, password change, and recovery work, and unauthenticated admin POST requests fail.
 
 ### Phase 4 — Input, output, files, and templates
@@ -532,7 +535,7 @@ The host MySQL version should be noted during the first production deploy and ad
 These do not block Phase 0. They should be answered before the matching phase starts.
 
 1. Should 2.0 keep the XML-RPC ping addon enabled by default?
-2. Is outbound `mail()` available on the host for comment notices and password reset?
+2. Local `mail()` delivers to local users through Exim. Outbound delivery beyond this host is not configured here and still needs a host check before production.
 3. Will the personal site sit in the domain root or in a subdirectory?
 4. Which host MySQL version is actually provided?
 5. Should unused bundled languages stay in 2.0, with English fallback, or be reduced to the languages you will maintain?

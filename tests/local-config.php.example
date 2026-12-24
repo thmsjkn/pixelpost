@@ -9,4 +9,6 @@ return [
     'base_url' => 'http://127.0.0.1',
     'docroot' => '/var/www/html',
     'chromium' => 'chromium',
+    'mail_to' => 'tom@localhost',
+    'mailbox' => '/var/spool/mail/tom',
 ];

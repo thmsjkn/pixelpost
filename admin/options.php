@@ -3,10 +3,7 @@
 // SVN file version:
 // $Id$
 
-if(!isset($_SESSION["pixelpost_admin"]) || $cfgrow['password'] != $_SESSION["pixelpost_admin"] || isset($_GET["_SESSION"]["pixelpost_admin"]) AND $_GET["_SESSION"]["pixelpost_admin"] == $_SESSION["pixelpost_admin"] || isset($_POST["_SESSION"]["pixelpost_admin"]) AND $_POST["_SESSION"]["pixelpost_admin"] == $_SESSION["pixelpost_admin"] || isset($_COOKIE["_SESSION"]["pixelpost_admin"]) AND $_COOKIE["_SESSION"]["pixelpost_admin"] == $_SESSION["pixelpost_admin"])
-{
-	die ("Try another day!!");
-}
+pp_require_admin();
 
 if(isset($_GET['view']) AND $_GET['view'] == "options")
 {
@@ -334,7 +331,7 @@ if(isset($_GET['view']) AND $_GET['view'] == "options")
         	{
             	if($_POST['newadminpass_re'] == $_POST['newadminpass'])
             	{
-                	$new_pass = md5($_POST['newadminpass']);
+                	$new_pass = pp_password_hash($_POST['newadminpass']);
                 	
                 	sql_query("
                 	UPDATE `".$pixelpost_db_prefix."config` SET
@@ -344,9 +341,8 @@ if(isset($_GET['view']) AND $_GET['view'] == "options")
                 	
                 	echo "<div class='content confirm'>$admin_lang_optn_pass_chngd_txt</div>";
                 	
-                	unset($_SESSION["pixelpost_admin"]);
-                	setcookie( "pp_user", "", time()-36000);
-                	setcookie( "pp_password", "", time()-36000);
+                	pp_clear_reset_token();
+                	pp_logout_admin();
             	}
             	elseif($_POST['newadminpass_re'] != '')
             	{

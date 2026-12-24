@@ -87,7 +87,7 @@ $addon_admin_functions = array(0 => array('function_name' => '', 'workspace' => 
 
 create_front_addon_array();
 
-session_start();
+pp_session_start();
 
 // Initialize the workspace
 eval_addon_front_workspace('frontpage_init');
@@ -96,7 +96,7 @@ eval_addon_front_workspace('frontpage_init');
 header('Content-Type: text/html; charset=utf-8');
 
 // Set a cookie for the visitor counter, re-count a person after 60 mins
-setcookie("lastvisit","expires in 60 minutes",time() +60*60);
+pp_set_cookie("lastvisit","expires in 60 minutes",time() +60*60);
 
 // save user info if requested
 if(isset($_POST['vcookie']))
@@ -105,18 +105,18 @@ if(isset($_POST['vcookie']))
 	$vcookieurl   = clean($_POST['url']);
 	$vcookieemail = clean($_POST['email']);
 
-	setcookie("visitorinfo","$vcookiename%$vcookieurl%$vcookieemail",time() +60*60*24*30); // save cookie 30 days
+	pp_set_cookie("visitorinfo","$vcookiename%$vcookieurl%$vcookieemail",time() +60*60*24*30); // save cookie 30 days
 }
 
 // cleanup $_GET['x']
 if(isset($_GET['x'])){ $_GET['x'] = pp_eregi_replace('[^a-z0-9_-]', '', $_GET['x']); }
 
-if(isset($_GET['errors']) && $_SESSION["pixelpost_admin"])
+if(isset($_GET['errors']) && pp_is_admin())
 {
 	error_reporting(E_ALL ^ E_NOTICE);
 
 }
-elseif(isset($_GET['errorsall']) && $_SESSION["pixelpost_admin"])
+elseif(isset($_GET['errorsall']) && pp_is_admin())
 {
 	error_reporting(E_ALL);
 }
@@ -213,7 +213,7 @@ $default_language_abr = strtolower($PP_supp_lang[$cfgrow['langfile']][0]);
 if(isset($_GET['lang']))
 {
 	// cookie is saved for 30 days now
-	setcookie ('lang', substr($_GET['lang'],0,2), time() +60*60*24*30, '/', false, 0);
+	pp_set_cookie('lang', substr($_GET['lang'],0,2), time() +60*60*24*30, '/');
 	$language_abr = substr($_GET['lang'],0,2);
 }
 
@@ -270,7 +270,7 @@ if(!empty($language_full))
 	// check if illegal characters are used
 	if (!pp_ereg("^[A-Za-z]+([0-9]+)?$", $language_full)) {
 		echo '<b>Error:</b><br />Pixelpost cannot include this file. If you need assistance in resolving this error please visit the <a href="http://www.pixelpost.org/forum/">Pixelpost Forum</a>.';
-		setcookie ('lang', "", time() - 3600, '/', false, 0);
+		pp_set_cookie('lang', '', time() - 3600, '/');
 		exit;
 	} else {
 		if(file_exists("language/lang-".$language_full.".php"))
@@ -283,7 +283,7 @@ if(!empty($language_full))
 		else
 		{
 			echo '<b>Error:</b><br />No <b>language</b> folder exists or the file <b>"lang-'.$language_full.'.php"</b> is missing in that folder.<br />Make sure that you have uploaded all necessary files with the exact same names as mentioned here.';
-			setcookie ('lang', "", time() - 3600, '/', false, 0);
+			pp_set_cookie('lang', '', time() - 3600, '/');
 			exit;
 		}
 	}
@@ -291,7 +291,7 @@ if(!empty($language_full))
 else
 {
 	echo '<b>Error:</b><br />Pixelpost has problem selecting a default language.<br />Make sure that you have chosen a default language in the adminpanel.';
-	setcookie ('lang', "", time() - 3600, '/', false, 0);
+	pp_set_cookie('lang', '', time() - 3600, '/');
 	exit;
 }
 

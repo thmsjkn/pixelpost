@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/includes/php8_compat.php';
 require_once dirname(__DIR__) . '/includes/db.php';
+require_once dirname(__DIR__) . '/includes/auth.php';
 
 $configFile = __DIR__ . '/local-config.php';
 if (!is_readable($configFile)) {

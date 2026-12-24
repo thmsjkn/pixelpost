@@ -7,6 +7,7 @@ define('PP_INSTALL', true);
 
 require_once('../includes/php8_compat.php');
 require_once('../includes/db.php');
+require_once('../includes/auth.php');
 
 /**
  * Define current Pixelpost version. !!!!! IMPORTANT !!!!!
@@ -44,9 +45,20 @@ require_once('../includes/functions.php');
 if(file_exists('../includes/pixelpost.php')){ $installed_version = Get_Pixelpost_Version($pixelpost_db_prefix); }
 
 if($installed_version == PP_VERSION) {
-
-	header("Location: index.php");
+	http_response_code(403);
+	echo '<!DOCTYPE html><html><head><title>Installer locked</title></head><body>';
+	echo '<p>The PixelPost installer is locked because this site is already installed.</p>';
+	echo '<p><a href="index.php">Go to the admin login</a></p>';
+	echo '</body></html>';
     exit;
+}
+
+if($installed_version > 0 && $installed_version != PP_VERSION) {
+	pp_session_start();
+	if(!pp_is_admin()) {
+		header("Location: index.php");
+		exit;
+	}
 }
 
 require_once('install/install_functions.php');

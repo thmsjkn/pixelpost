@@ -90,6 +90,15 @@ $admin_lang_pw_text_5           				= "Database error:";
 $admin_lang_pw_text_6           				= "<br />Updating the new password failed.";
 $admin_lang_pw_text_7           				= "This email is sent automatically from the LogIn of your Photoblog.\nSomebody requested a new password for the Admin Section.\n\nYou should log in to your Photoblog\n\nat ";
 $admin_lang_pw_text_8           				= "\n\nand login with that new password to reset this automatically generated password\n\nimmediately!";
+$admin_lang_login_rate_limited  				= "Too many attempts. Please wait and try again.";
+$admin_lang_pw_reset_link       				= "Open this link to choose a new password:";
+$admin_lang_pw_reset_expire     				= "\n\nThis link expires in one hour. If you did not request a reset, you can ignore this message.";
+$admin_lang_pw_reset_sent       				= "An email is sent to your email address with a password reset link. \n<br />  Check your email address at ";
+$admin_lang_pw_reset_invalid    				= "This password reset link is invalid or has expired.";
+$admin_lang_pw_reset_mismatch   				= "Type the same password of at least 6 characters in both fields.";
+$admin_lang_pw_reset_done       				= "Your password has been changed. You can now log in.";
+$admin_lang_pw_reset_intro      				= "Choose a new admin password.";
+$admin_lang_pw_reset_submit     				= "Save new password";
 
 // Admin Menu
 $admin_lang_new_image          					= "New Image";

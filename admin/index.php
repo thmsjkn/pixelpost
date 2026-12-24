@@ -43,6 +43,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 require_once('../includes/php8_compat.php');
 require_once('../includes/db.php');
+require_once('../includes/auth.php');
 pp_apply_error_reporting();
 
 /**
@@ -64,13 +65,13 @@ if(isset($_GET["loginmessage"]) || !isset($_GET["loginmessage"])  || isset($_POS
 // variable saying we are inside admin panel (i.e. to use in addons)
 $admin_panel = 1;
 
-session_start();
+pp_session_start();
 
-if (isset($_GET['errors']) && $_SESSION["pixelpost_admin"])
+if (isset($_GET['errors']) && pp_is_admin())
 {
 	error_reporting(E_ALL ^ E_NOTICE);	
 }
-elseif(isset($_GET['errorsall']) && $_SESSION["pixelpost_admin"])
+elseif(isset($_GET['errorsall']) && pp_is_admin())
 {
 	error_reporting(E_ALL);
 }
@@ -168,58 +169,46 @@ else
 
 /************************ BEGINNING OF LOGIN STUFF ************************/
 
-// forgot password?
-include_once('pass_recovery.php');
+pp_try_remember_login($cfgrow);
 
-// autologin data are valid and cookies are set for a week (604800 seconds)
-if(($cfgrow['admin'] == isset($_COOKIE['pp_user'])) AND (sha1($cfgrow['password'].$_SERVER["REMOTE_ADDR"]) === $_COOKIE['pp_password']) AND !isset($_SESSION["pixelpost_admin"]))
+if(isset($_GET['x']) AND $_GET['x'] == "logout")
 {
-  unset($login);
-  $_SESSION["pixelpost_admin"] = $cfgrow['password'];
-  setcookie( "pp_user", $_COOKIE['pp_user'], time()+604800);
-  setcookie( "pp_password", sha1($cfgrow['password'].$_SERVER["REMOTE_ADDR"]), time()+604800);
+	pp_logout_admin();
+	header("Location:index.php");
+	exit;
 }
+
+// forgot password and reset-token handling
+include_once('pass_recovery.php');
 
 if(isset($_GET['x'],$_POST['user'],$_POST['password']) AND $_GET['x'] == "login")
 {
-	$cfgrow_password = md5($_POST['password']);
-	if(($cfgrow['admin'] == $_POST['user']) AND ($cfgrow_password == $cfgrow['password']))
+	pp_require_csrf();
+	if (pp_auth_rate_limited('login', PP_LOGIN_MAX_ATTEMPTS, PP_LOGIN_WINDOW_SECONDS))
 	{
-		// login is valid, set session
+		$loginmessage = "$admin_lang_login_rate_limited <br /><br />";
+	}
+	elseif(($cfgrow['admin'] === $_POST['user']) AND pp_password_verify($_POST['password'], $cfgrow['password']))
+	{
 		unset($login);
-		$_SESSION["pixelpost_admin"]  = $cfgrow_password;
-
-		// set autologin cookie
-		if(isset($_POST['remember']) AND $_POST['remember'] == 'on')
-		{
-			setcookie( "pp_user", clean($_POST['user']), time()+604800);
-			setcookie( "pp_password", sha1($cfgrow_password.$_SERVER["REMOTE_ADDR"]), time()+604800);
-		}
+		pp_login_admin(isset($_POST['remember']) AND $_POST['remember'] == 'on');
 		header("Location:index.php");
+		exit;
 	}
 	else
 	{
+		pp_auth_record_attempt('login');
 		$loginmessage = "$admin_start_userpw <br /><a href='#' onclick=\"flip('askforpass'); return false;\">$admin_start_pw_forgot</a><br /><br />";
 	}
 }
 
-if(isset($_GET['x']) AND $_GET['x'] == "logout")
+if(!pp_is_admin())
 {
-	unset($_SESSION["pixelpost_admin"]);
-	setcookie( "pp_user", "", time()-36000);
-	setcookie( "pp_password", "", time()-36000);
-	header("Location:index.php");
-}
-
-if(!isset($_SESSION["pixelpost_admin"]))
-{
-	// cookie is not set, send them to a form
 	$login = "true";
 }
-else
+elseif($_SERVER['REQUEST_METHOD'] === 'POST')
 {
-	// cookie exists, check for validity
-	if($cfgrow['password'] != $_SESSION["pixelpost_admin"])	$login = "true";
+	pp_require_csrf();
 }
 
 /************************ END OF LOGIN STUFF ************************/
@@ -232,7 +221,7 @@ refresh_addons_table(ADDON_DIR);
 $addon_admin_functions = array(0 => array('function_name' => '','workspace' => '','menu_name' => '','submenu_name' => ''));
 create_admin_addon_array();
 
-if($cfgrow['crop']=="12c" && isset($_SESSION["pixelpost_admin"]))
+if($cfgrow['crop']=="12c" && pp_is_admin())
 {
 	require("../includes/12cropimageinc.php");
 }
@@ -294,6 +283,7 @@ eval_addon_admin_workspace_menu('admin_html_head');
 <?php
 if(isset($login) && $login == "true")
 {
+    ob_start();
     ?>
 	<div id="header">
 <a href="index.php"><?php echo $admin_start_admin_1;?></a>&nbsp;<?php echo $admin_start_admin_2;?> <a href="../" title="<?php echo $admin_start_pp_tit;?>"><?php echo $cfgrow['sitetitle']; ?></a>
@@ -306,6 +296,7 @@ if(isset($login) && $login == "true")
     </div>
     <div class="content">
     <form method="post" action="<?php echo PHP_SELF; ?>?x=login" accept-charset="UTF-8">
+    <?php echo pp_csrf_field(); ?>
     <?php echo $admin_start_username;?> <br />
     <input type="text" name="user" class="input" /><br /><br />
     <?php echo $admin_start_pw;?> <br />
@@ -319,6 +310,7 @@ if(isset($login) && $login == "true")
     <hr />
     <?php echo $admin_start_pw_recover;?>
     <form method='post' action='?x=passreminder' accept-charset='UTF-8'>
+    <?php echo pp_csrf_field(); ?>
     <?php echo $admin_start_username;?><br /> <input type="text" name="user" class="input" /><br /><br />
     <?php echo $admin_start_email;?><br /> <input type='text' name='reminderemail' value='<?php echo $admin_start_email_button;?>' />
     <input type='submit' value='<?php echo $admin_start_pw_button;?>' />
@@ -326,8 +318,11 @@ if(isset($login) && $login == "true")
     </div></div>
 	 </body></html>
     <?php
+    echo ob_get_clean();
     exit();
 }
+
+ob_start();
 ?>
 
 <div id="header">
@@ -374,3 +369,5 @@ eval_addon_admin_workspace_menu('admin_main_menu_contents');
 ?>
 </div>
 </body></html>
+<?php
+echo pp_csrf_inject_forms(ob_get_clean());

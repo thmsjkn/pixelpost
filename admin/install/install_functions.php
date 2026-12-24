@@ -43,7 +43,7 @@ $supported_langs = array(
  */
 if(isset($_POST['language'])) {
 	$lang = pp_eregi_replace('[^a-zA-Z]+','',$_POST['language']);
-	setcookie('pp_install_lang', $lang, false, '/', false, 0);
+	pp_set_cookie('pp_install_lang', $lang, 0, '/');
 }
 
 /**
@@ -1030,7 +1030,7 @@ function ConvertPassword($prefix) {
 
 		$adm_pass = base64_decode($row['password']);
 
-		pp_query("UPDATE `{$prefix}config` SET `password` = MD5(?) LIMIT 1", array($adm_pass))or die("MySQL Error: ". pp_db_error());
+		pp_query("UPDATE `{$prefix}config` SET `password` = ? LIMIT 1", array(pp_password_hash($adm_pass)))or die("MySQL Error: ". pp_db_error());
 
 		$create_status['convert_psw_success'] = "$lang_convert_psw<br />$lang_convert_psw_suc";
 		$cssClass = "success";

@@ -5,6 +5,8 @@
 
 if(!defined('PP_INSTALL')) { die(header("Location: ../index.php")); }
 
+require_once __DIR__ . '/auth.php';
+
 $prefix = preg_replace('/[^A-Za-z0-9_]/', '', (string) $pixelpost_db_prefix);
 
 function Create13Tables($prefix) {
@@ -15,7 +17,7 @@ function Create13Tables($prefix) {
 	// Config table
 	pp_query("CREATE TABLE IF NOT EXISTS `{$prefix}config` (
 				 `admin` VARCHAR(20) NOT NULL DEFAULT '',
-				 `password` VARCHAR(90) NOT NULL DEFAULT '',
+				 `password` VARCHAR(255) NOT NULL DEFAULT '',
 				 `email` VARCHAR(90) NOT NULL DEFAULT '',
 				 `commentemail` VARCHAR(3) NOT NULL DEFAULT '',
 				 `template` VARCHAR(150) NOT NULL DEFAULT '',
@@ -110,12 +112,12 @@ function Set_Configuration($prefix) {
 	$images_path = "../images/";
 	
 	$admin     = $data['admin_username'];
-	$password  = decode($data['admin_password1']);
+	$password  = pp_password_hash(decode($data['admin_password1']));
 	
 	$query = pp_query("INSERT INTO `{$prefix}config`
 	
 	(`admin` , `password`       ,  `email`  , `commentemail`  , `template`  ,  `imagepath`     ,   `siteurl`   ,  `sitetitle`  ,  `langfile`  ,   `calendar`    ,  `crop`  ,  `thumbwidth`  ,  `thumbheight`  ,  `thumbnumber`  ,  `compression`  ,    `dateformat`   )VALUES
-	(?, MD5(?),    ''     ,      'no'       , 'simple'    , ?   ,  ?  ,  'Pixelpost'  ,   'english'  ,  'No Calendar'  ,  'yes'   ,     '100'      ,      '75'       ,       '5'       ,      '75'       ,    'Y-m-d H:i:s'  )
+	(?, ?,    ''     ,      'no'       , 'simple'    , ?   ,  ?  ,  'Pixelpost'  ,   'english'  ,  'No Calendar'  ,  'yes'   ,     '100'      ,      '75'       ,       '5'       ,      '75'       ,    'Y-m-d H:i:s'  )
 	
 	", array($admin, $password, $images_path, $site_url)) or die("MySQL Error: ". pp_db_error());
 	
@@ -581,6 +583,24 @@ function UpgradeTo171($prefix, $newversion) {
 						 ));
 		pp_query("UPDATE `{$prefix}localization` SET `user_supp_lang` = ?", array($user_supp_lang)) or die("MySQL Error: ". pp_db_error());
 	}
+
+	pp_query("ALTER TABLE `{$prefix}config` MODIFY `password` VARCHAR(255) NOT NULL DEFAULT ''") or die("MySQL Error: ". pp_db_error());
+	pp_query("ALTER TABLE `{$prefix}config` ADD `remember_selector` VARCHAR(32) NOT NULL DEFAULT ''") or die("MySQL Error: ". pp_db_error());
+	pp_query("ALTER TABLE `{$prefix}config` ADD `remember_validator` VARCHAR(64) NOT NULL DEFAULT ''") or die("MySQL Error: ". pp_db_error());
+	pp_query("ALTER TABLE `{$prefix}config` ADD `remember_expires` DATETIME NULL DEFAULT NULL") or die("MySQL Error: ". pp_db_error());
+	pp_query("ALTER TABLE `{$prefix}config` ADD `reset_selector` VARCHAR(32) NOT NULL DEFAULT ''") or die("MySQL Error: ". pp_db_error());
+	pp_query("ALTER TABLE `{$prefix}config` ADD `reset_validator` VARCHAR(64) NOT NULL DEFAULT ''") or die("MySQL Error: ". pp_db_error());
+	pp_query("ALTER TABLE `{$prefix}config` ADD `reset_expires` DATETIME NULL DEFAULT NULL") or die("MySQL Error: ". pp_db_error());
+	pp_query("
+		CREATE TABLE IF NOT EXISTS `{$prefix}auth_log` (
+			`id` INT(11) NOT NULL auto_increment,
+			`ip` VARCHAR(45) NOT NULL DEFAULT '',
+			`action` VARCHAR(20) NOT NULL DEFAULT '',
+			`attempted_at` DATETIME NOT NULL,
+			PRIMARY KEY (`id`),
+			KEY `ip_action` (`ip`, `action`, `attempted_at`)
+		) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+	") or die("MySQL Error: ". pp_db_error());
 	
 	// Update version
 	pp_query("INSERT INTO `{$prefix}version` (version) VALUES ($newversion)")or die("MySQL Error: ". pp_db_error());
