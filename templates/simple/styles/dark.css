@@ -200,6 +200,24 @@ h3 {
 	border:1px solid #333;
 	}
 
+#page h2 {
+	font-weight:bold;
+	font-size:11px;
+	letter-spacing:1px;
+	color:#ccc;
+	text-align:left;
+	margin:16px 0 6px 0;
+	}
+
+#page p,
+#page ul {
+	margin:0 0 10px 0;
+	}
+
+#page li {
+	margin:0 0 4px 0;
+	}
+
 .column{
 	width:50%;
 	text-align:left;
@@ -310,6 +328,7 @@ h3 {
 #footer {
    text-align:center;
    margin-bottom:20px;
+   line-height:16px;
    }
 
 /* .............................. */
