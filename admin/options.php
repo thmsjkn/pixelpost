@@ -2001,8 +2001,6 @@ function options_anti_spam_html($additional_msg)
 		$admin_lang_spam_content
 		<br /><br />
 		
-		<!-- <form method="post" action="{$_SERVER['PHP_SELF']}?{$_SERVER['QUERY_STRING']}#banlist"> -->
-		
 			<table id="banlist" name="banlist" summary="Banlists">
 				<tr >
 					<td style="padding-right:5px;">
@@ -2036,11 +2034,6 @@ function options_anti_spam_html($additional_msg)
 			</table >
 			
 			<input type="hidden" name="banlistupdate" value="1" />
-			<!--
-			<input type="submit" value="$admin_lang_spam_updateblacklist" />
-			
-		</form>
-		-->
 		
 		$additional_msg
 EOE;
