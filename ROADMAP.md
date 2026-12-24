@@ -107,6 +107,7 @@ The local stack is in place. Confirm it before the first code change, then keep 
 Confirmed local facts:
 
 - PHP 8.4.29 CLI, with Apache module `php8.4`
+- Apache PHP `display_errors = On` and `error_reporting = E_ALL`
 - Extensions: `pdo_mysql`, `mysqli`, `gd`, `mbstring`, `xml`, `curl`, `exif`, `fileinfo`
 - Apache 2.4, document root `/var/www/html`, writable by the local user
 - MariaDB 11.8, database `test`, reachable on localhost
@@ -128,7 +129,7 @@ Exit criteria:
 - `phpunit --version` reports PHPUnit 11
 - Apache serves a PHP script from `/var/www/html`
 - A MariaDB connection from PHP to database `test` succeeds
-- Chromium can open `http://127.0.0.1/`
+- Chromium can open `http://127.0.0.1/` and currently shows the PHP 8.4 parse error from the synced 1.7 tree
 
 ---
 
@@ -239,9 +240,9 @@ Work:
 Tests:
 
 - Smoke test that PHPUnit runs
-- Smoke test that Apache returns the splash or installer page from `/var/www/html`
+- Smoke test that Apache and Chromium show the PHP 8.4 parse error from `includes/functions.php` line 129 for `/` and `/admin/install.php`. Local Apache has `display_errors` On, so the parse error is visible in the HTTP body.
 
-Exit: local stack matches section 6, and the empty PHPUnit harness runs.
+Exit: local stack matches section 6, and the PHPUnit harness runs.
 
 ### Phase 1 — Boot on PHP 8.4 and 8.6
 

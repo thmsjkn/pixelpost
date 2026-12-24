@@ -1,0 +1,12 @@
+<?php
+declare(strict_types=1);
+
+return [
+    'db_host' => 'localhost',
+    'db_name' => 'test',
+    'db_user' => 'tom',
+    'db_pass' => 'replace_me',
+    'base_url' => 'http://127.0.0.1',
+    'docroot' => '/var/www/html',
+    'chromium' => 'chromium',
+];
