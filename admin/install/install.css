@@ -102,6 +102,7 @@ a {
 
 .tableHeading { 	font-size: 11px; 	font-weight: bold; 	color: #fff; 	padding: 7px 6px 7px 6px; 	background: #768E9D url(images/bg_tablehead.gif) repeat-x left bottom;}
 
+th.tableHeading.value,
 td.tableHeading.value {
 	width: 200px;
 	text-align: left;

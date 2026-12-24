@@ -3,7 +3,10 @@
 // SVN file version:
 // $Id$
 
-if(!defined('PP_INSTALL')) { die(header("Location: ../index.php")); }
+if(!defined('PP_INSTALL')) {
+	header("Location: ../index.php");
+	exit;
+}
 
 $prefix = preg_replace('/[^A-Za-z0-9_]/', '', (string) $pixelpost_db_prefix);
 

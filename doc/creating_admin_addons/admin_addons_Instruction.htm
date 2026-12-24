@@ -4,7 +4,7 @@
 SVN file version:
 $Id$
 -->
-<html>
+<html lang="en">
 <head>
   <meta http-equiv="Content-Language" content="en-us">
   <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
@@ -38,7 +38,14 @@ body {
   .red {color:red;}
   .green {color:green;}
   .code {padding-left:20px;}
-  .php-codes{padding:11px;background-color:#FFFCD9;font-family:courier;}
+  .php-codes{padding:11px;background-color:#FFFCD9;font-family:courier, monospace;}
+  .doc-small { font-size: 10px; }
+  .doc-white { color: #FFFFFF; }
+  .doc-green { color: #008000; }
+  .doc-navy { color: #000080; }
+  .doc-red { color: #FF0000; }
+  .doc-blue { color: #0000FF; }
+
   </style>
 </head>
 
@@ -143,55 +150,55 @@ body {
       <p dir="ltr">All of the above different types of functions will be assigned through a single interface. The interface is the function named <i>add_admin_functions().</i><br>
       Below, the syntax for using the interface function is decribed:</p>
 
-      <p dir="ltr"><b><font size="1">add_admin_functions ($function_name <font color="#008000">as string</font> ,$workspace <font color="#008000">as string</font> ,$menu <font color="#008000">as string</font> ,$admin_submenu <font color="#008000">as string</font> );</font></b></p>
+      <p dir="ltr"><b><span class="doc-small">add_admin_functions ($function_name <span class="doc-green">as string</span> ,$workspace <span class="doc-green">as string</span> ,$menu <span class="doc-green">as string</span> ,$admin_submenu <span class="doc-green">as string</span> );</span></b></p>
 
       <table border="1" cellpadding="3" cellspacing="3" style="border-collapse: collapse" width="94%" id="table2" bgcolor="#ECECEC">
         <tr>
-          <td width="12" bgcolor="#000000">&nbsp;</td>
+          <th width="12" bgcolor="#000000">&nbsp;</th>
 
-          <td width="472" bgcolor="#000000"><b><font color="#FFFFFF">Syntax</font></b></td>
+          <th width="472" bgcolor="#000000"><b><span class="doc-white">Syntax</span></b></th>
 
-          <td bgcolor="#000000"><b><font color="#FFFFFF">Description</font></b></td>
+          <th bgcolor="#000000"><b><span class="doc-white">Description</span></b></th>
         </tr>
 
         <tr>
           <td width="12"><b>1</b></td>
 
-          <td width="472"><font size="1"><b>add_admin_functions</b> (<font color="#000080">$function_name</font><font color="#008000">,</font><font color="#FF0000">'admin_html_head'</font>,<font color="#FF0000">''</font>,<font color="#FF0000">''</font>);</font></td>
+          <td width="472"><span class="doc-small"><b>add_admin_functions</b> (<span class="doc-navy">$function_name</span><span class="doc-green">,</span><span class="doc-red">'admin_html_head'</span>,<span class="doc-red">''</span>,<span class="doc-red">''</span>);</span></td>
 
-          <td><font size="1">This can be used to echo some additional HTML codes into the place between &lt;head&gt; and &lt;/head&gt; inside all page of admin area. For instance, the function with name as string in variable $function_name, could have simple code like: echo '&lt;script language="javascript" type="text/javascript"&gt;somescript code... &lt;/script&gt;';</font></td>
+          <td><span class="doc-small">This can be used to echo some additional HTML codes into the place between &lt;head&gt; and &lt;/head&gt; inside all page of admin area. For instance, the function with name as string in variable $function_name, could have simple code like: echo '&lt;script language="javascript" type="text/javascript"&gt;somescript code... &lt;/script&gt;';</span></td>
         </tr>
 
         <tr>
           <td width="12"><b>2</b></td>
 
-          <td width="472"><font size="1"><b>add_admin_functions</b> (<font color="#000080">$function_name</font>,<font color="#000080">$workspace</font>,<font color="#FF0000">''</font>,<font color="#FF0000">''</font>);</font></td>
+          <td width="472"><span class="doc-small"><b>add_admin_functions</b> (<span class="doc-navy">$function_name</span>,<span class="doc-navy">$workspace</span>,<span class="doc-red">''</span>,<span class="doc-red">''</span>);</span></td>
 
-          <td><font size="1">This can be used to assign a function (with name as string in variable $function_name) to a predefined <a href="#H-1">workspace</a> ($workspace as string) in the admin code without setting a specific menu or submenu for it. The second and third arguments are set to empty strings.</font></td>
+          <td><span class="doc-small">This can be used to assign a function (with name as string in variable $function_name) to a predefined <a href="#H-1">workspace</a> ($workspace as string) in the admin code without setting a specific menu or submenu for it. The second and third arguments are set to empty strings.</span></td>
         </tr>
 
         <tr>
           <td width="12"><b>3</b></td>
 
-          <td width="472"><font size="1"><b>add_admin_functions</b> (<font color="#000080">$function_name</font>,<font color="#000080">$workspace</font>,<font color="#000080">$menu</font>,<font color="#000080">$submenu</font>);</font></td>
+          <td width="472"><span class="doc-small"><b>add_admin_functions</b> (<span class="doc-navy">$function_name</span>,<span class="doc-navy">$workspace</span>,<span class="doc-navy">$menu</span>,<span class="doc-navy">$submenu</span>);</span></td>
 
-          <td><font size="1">This will can be used to assign a function to the place in the code that user has selected a menu and/or submenu in the admin area. If you pass only menu string and leave submenu variable string as an empty string the function will be called just when menu is selected. If both menu and submenu strings are set the function will directly called when the submenu of the selected menu is visited. If the submenu you mention in this function does not exist in the package it will create that submenu automatically. The list of available menu and submenus is provided below this table.</font></td>
+          <td><span class="doc-small">This will can be used to assign a function to the place in the code that user has selected a menu and/or submenu in the admin area. If you pass only menu string and leave submenu variable string as an empty string the function will be called just when menu is selected. If both menu and submenu strings are set the function will directly called when the submenu of the selected menu is visited. If the submenu you mention in this function does not exist in the package it will create that submenu automatically. The list of available menu and submenus is provided below this table.</span></td>
         </tr>
 
         <tr>
           <td width="12" height="27"><b>4</b></td>
 
-          <td width="472" height="27"><font size="1"><b>add_admin_functions</b> (<font color="#FF0000">''</font><font color="#008000">,</font><font color="#FF0000">'admin_main_menu'</font>,<font color="#000080">$menu</font>,<font color="#FF0000">''</font>);</font></td>
+          <td width="472" height="27"><span class="doc-small"><b>add_admin_functions</b> (<span class="doc-red">''</span><span class="doc-green">,</span><span class="doc-red">'admin_main_menu'</span>,<span class="doc-navy">$menu</span>,<span class="doc-red">''</span>);</span></td>
 
-          <td height="27"><font size="1">This function call will create a new menu item with a link to a newpage. The $menu variable will indicate the title of the page in the menu as well as the link to that new page in the admin area. For instance if $menu is newitem, the link to the new page will end with index.php?x=newitem.</font></td>
+          <td height="27"><span class="doc-small">This function call will create a new menu item with a link to a newpage. The $menu variable will indicate the title of the page in the menu as well as the link to that new page in the admin area. For instance if $menu is newitem, the link to the new page will end with index.php?x=newitem.</span></td>
         </tr>
 
         <tr>
           <td width="12" height="27"><b>5</b></td>
 
-          <td width="472" height="27"><font size="1"><b>add_admin_functions</b> (<font color="#000080">$function_name</font><font color="#008000">,</font><font color="#FF0000">'admin_main_menu_contents'</font>,<font color="#000080">$menu</font>,<font color="#FF0000">''</font>);</font></td>
+          <td width="472" height="27"><span class="doc-small"><b>add_admin_functions</b> (<span class="doc-navy">$function_name</span><span class="doc-green">,</span><span class="doc-red">'admin_main_menu_contents'</span>,<span class="doc-navy">$menu</span>,<span class="doc-red">''</span>);</span></td>
 
-          <td height="27"><font size="1">This function call will assign a function to print the content of a new page with name specified in $menu variable as string. The function with the name as string inside $function_name variable should will be called when the menu item as $menu is selected.</font></td>
+          <td height="27"><span class="doc-small">This function call will assign a function to print the content of a new page with name specified in $menu variable as string. The function with the name as string inside $function_name variable should will be called when the menu item as $menu is selected.</span></td>
         </tr>
       </table>
 
@@ -200,117 +207,117 @@ body {
 
       <table border="1" cellpadding="3" cellspacing="3" style="border-collapse: collapse" width="93%" id="table3" bgcolor="#ECECEC">
         <tr>
-          <td width="127" bgcolor="#000000" align="center"><b><font size="1" color="#FFFFFF">menu name</font></b></td>
+          <th width="127" bgcolor="#000000" align="center"><b><span class="doc-small doc-white">menu name</span></b></th>
 
-          <td bgcolor="#000000" align="center"><b><font size="1" color="#FFFFFF">menu variable string</font></b></td>
+          <th bgcolor="#000000" align="center"><b><span class="doc-small doc-white">menu variable string</span></b></th>
 
-          <td width="128" bgcolor="#000000" align="center"><b><font size="1" color="#FFFFFF">submenu name</font></b></td>
+          <th width="128" bgcolor="#000000" align="center"><b><span class="doc-small doc-white">submenu name</span></b></th>
 
-          <td width="152" bgcolor="#000000" align="center"><b><font size="1" color="#FFFFFF">submenu variable strings</font></b></td>
+          <th width="152" bgcolor="#000000" align="center"><b><span class="doc-small doc-white">submenu variable strings</span></b></th>
 
-          <td width="387" bgcolor="#000000" align="center"><b><font size="1" color="#FFFFFF">link</font></b></td>
+          <th width="387" bgcolor="#000000" align="center"><b><span class="doc-small doc-white">link</span></b></th>
         </tr>
 
         <tr>
-          <td width="127" align="center"><font size="1">New Image</font></td>
+          <td width="127" align="center"><span class="doc-small">New Image</span></td>
 
-          <td align="center"><font size="1">-</font></td>
+          <td align="center"><span class="doc-small">-</span></td>
 
-          <td width="128" align="center"><font size="1">-</font></td>
+          <td width="128" align="center"><span class="doc-small">-</span></td>
 
-          <td width="152" align="center"><font size="1">-</font></td>
+          <td width="152" align="center"><span class="doc-small">-</span></td>
 
-          <td width="387"><font size="1">index.php</font></td>
+          <td width="387"><span class="doc-small">index.php</span></td>
         </tr>
 
         <tr>
-          <td width="127" bgcolor="#FCFCFC" align="center"><font size="1">Options</font></td>
+          <td width="127" bgcolor="#FCFCFC" align="center"><span class="doc-small">Options</span></td>
 
-          <td bgcolor="#FCFCFC" align="center"><font size="1">options</font></td>
+          <td bgcolor="#FCFCFC" align="center"><span class="doc-small">options</span></td>
 
-          <td width="128" bgcolor="#FCFCFC" align="center"><font size="1">General</font></td>
+          <td width="128" bgcolor="#FCFCFC" align="center"><span class="doc-small">General</span></td>
 
-          <td width="152" bgcolor="#FCFCFC" align="center"><font size="1">general</font></td>
+          <td width="152" bgcolor="#FCFCFC" align="center"><span class="doc-small">general</span></td>
 
-          <td width="387" bgcolor="#FCFCFC"><font size="1">index.php?x=options&amp;optionsview=general</font></td>
+          <td width="387" bgcolor="#FCFCFC"><span class="doc-small">index.php?x=options&amp;optionsview=general</span></td>
         </tr>
 
         <tr>
-          <td width="127" bgcolor="#FCFCFC" align="center"><font size="1">Options</font></td>
+          <td width="127" bgcolor="#FCFCFC" align="center"><span class="doc-small">Options</span></td>
 
-          <td bgcolor="#FCFCFC" align="center"><font size="1">options</font></td>
+          <td bgcolor="#FCFCFC" align="center"><span class="doc-small">options</span></td>
 
-          <td width="128" bgcolor="#FCFCFC" align="center"><font size="1">Template</font></td>
+          <td width="128" bgcolor="#FCFCFC" align="center"><span class="doc-small">Template</span></td>
 
-          <td width="152" bgcolor="#FCFCFC" align="center"><font size="1">template</font></td>
+          <td width="152" bgcolor="#FCFCFC" align="center"><span class="doc-small">template</span></td>
 
-          <td width="387" bgcolor="#FCFCFC"><font size="1">index.php?x=options&amp;optionsview=template</font></td>
+          <td width="387" bgcolor="#FCFCFC"><span class="doc-small">index.php?x=options&amp;optionsview=template</span></td>
         </tr>
 
         <tr>
-          <td width="127" dir="ltr" bgcolor="#FCFCFC" align="center"><font size="1">Options</font></td>
+          <td width="127" dir="ltr" bgcolor="#FCFCFC" align="center"><span class="doc-small">Options</span></td>
 
-          <td dir="ltr" bgcolor="#FCFCFC" align="center"><font size="1">options</font></td>
+          <td dir="ltr" bgcolor="#FCFCFC" align="center"><span class="doc-small">options</span></td>
 
-          <td width="128" dir="ltr" bgcolor="#FCFCFC" align="center"><font size="1">Thumbnails</font></td>
+          <td width="128" dir="ltr" bgcolor="#FCFCFC" align="center"><span class="doc-small">Thumbnails</span></td>
 
-          <td width="152" dir="ltr" bgcolor="#FCFCFC" align="center"><font size="1">thumb</font></td>
+          <td width="152" dir="ltr" bgcolor="#FCFCFC" align="center"><span class="doc-small">thumb</span></td>
 
           <td width="387" dir="ltr" bgcolor="#FCFCFC">
-            <p dir="ltr"><font size="1">index.php?x=options&amp;optionsview=thumb</font></p>
+            <p dir="ltr"><span class="doc-small">index.php?x=options&amp;optionsview=thumb</span></p>
           </td>
         </tr>
 
         <tr>
-          <td width="127" dir="ltr" bgcolor="#FCFCFC" align="center"><font size="1">Options</font></td>
+          <td width="127" dir="ltr" bgcolor="#FCFCFC" align="center"><span class="doc-small">Options</span></td>
 
-          <td dir="ltr" bgcolor="#FCFCFC" align="center"><font size="1">options</font></td>
+          <td dir="ltr" bgcolor="#FCFCFC" align="center"><span class="doc-small">options</span></td>
 
-          <td width="128" dir="ltr" bgcolor="#FCFCFC" align="center"><font size="1">Spam Control</font></td>
+          <td width="128" dir="ltr" bgcolor="#FCFCFC" align="center"><span class="doc-small">Spam Control</span></td>
 
-          <td width="152" dir="ltr" bgcolor="#FCFCFC" align="center"><font size="1">antispam</font></td>
+          <td width="152" dir="ltr" bgcolor="#FCFCFC" align="center"><span class="doc-small">antispam</span></td>
 
-          <td width="387" dir="ltr" bgcolor="#FCFCFC"><font size="1">index.php?x=options&amp;optionsview=antispam</font></td>
+          <td width="387" dir="ltr" bgcolor="#FCFCFC"><span class="doc-small">index.php?x=options&amp;optionsview=antispam</span></td>
         </tr>
 
         <tr>
-          <td width="127" dir="ltr" bgcolor="#FCFCFC" align="center"><font size="1">Options</font></td>
+          <td width="127" dir="ltr" bgcolor="#FCFCFC" align="center"><span class="doc-small">Options</span></td>
 
-          <td dir="ltr" bgcolor="#FCFCFC" align="center"><font size="1">options</font></td>
+          <td dir="ltr" bgcolor="#FCFCFC" align="center"><span class="doc-small">options</span></td>
 
-          <td width="128" dir="ltr" bgcolor="#FCFCFC" align="center"><font size="1">&lt;custom submenu&gt;</font></td>
+          <td width="128" dir="ltr" bgcolor="#FCFCFC" align="center"><span class="doc-small">&lt;custom submenu&gt;</span></td>
 
-          <td width="152" dir="ltr" bgcolor="#FCFCFC" align="center"><font size="1">&lt;customsubmenu&gt;</font></td>
+          <td width="152" dir="ltr" bgcolor="#FCFCFC" align="center"><span class="doc-small">&lt;customsubmenu&gt;</span></td>
 
-          <td width="387" dir="ltr" bgcolor="#FCFCFC"><font size="1">index.php?x=options&amp;optionsview=customsubmenu</font></td>
+          <td width="387" dir="ltr" bgcolor="#FCFCFC"><span class="doc-small">index.php?x=options&amp;optionsview=customsubmenu</span></td>
         </tr>
 
         <tr>
-          <td width="127" align="center"><font size="1">Images</font></td>
+          <td width="127" align="center"><span class="doc-small">Images</span></td>
 
-          <td align="center"><font size="1">images</font></td>
+          <td align="center"><span class="doc-small">images</span></td>
 
-          <td width="128" align="center"><font size="1">-</font></td>
+          <td width="128" align="center"><span class="doc-small">-</span></td>
 
-          <td width="152" align="center"><font size="1">-</font></td>
+          <td width="152" align="center"><span class="doc-small">-</span></td>
 
-          <td width="387"><font size="1">index.php?view=images</font></td>
+          <td width="387"><span class="doc-small">index.php?view=images</span></td>
         </tr>
 
         <tr>
-          <td width="127" align="center"><font size="1">Images</font></td>
+          <td width="127" align="center"><span class="doc-small">Images</span></td>
 
-          <td align="center"><font size="1">images</font></td>
+          <td align="center"><span class="doc-small">images</span></td>
 
-          <td width="128" align="center"><font size="1">&lt;custom submenu&gt;</font></td>
+          <td width="128" align="center"><span class="doc-small">&lt;custom submenu&gt;</span></td>
 
-          <td width="152" align="center"><font size="1">&lt;customsubmenu&gt;</font></td>
+          <td width="152" align="center"><span class="doc-small">&lt;customsubmenu&gt;</span></td>
 
-          <td width="387"><font size="1">index.php?view=images&amp;imagesview=customsubmenu</font></td>
+          <td width="387"><span class="doc-small">index.php?view=images&amp;imagesview=customsubmenu</span></td>
         </tr>
       </table>
 
-      <p>As it is presented in the above table with a distinct color, if you want to add new submenus to images or options page the link these pages will be automatically created as index.php?view=images&amp;imagesview=<font size="1">customsubmenu and index.php?x=options&amp;optionsview=customsubmenu</font> respectively where you can replace the "<font size="1">customsubmenu" with the name of your choice.</font></p>
+      <p>As it is presented in the above table with a distinct color, if you want to add new submenus to images or options page the link these pages will be automatically created as index.php?view=images&amp;imagesview=<span class="doc-small">customsubmenu and index.php?x=options&amp;optionsview=customsubmenu</span> respectively where you can replace the "<span class="doc-small">customsubmenu" with the name of your choice.</span></p>
     </li>
 
     <li>
@@ -386,38 +393,38 @@ body {
             <li>Call the assinging function:<br>
             add_admin_functions(<span class="red">''</span>,$addon_workspace,$addon_menu,<span class="red">''</span>);</li>
 
-            <li>Now it's time to create the content of the new page. To do that choose <font color="#FF0000">admin_main_menu_contents</font> workspace and write a function that works when user visits the new-item page.<br>
+            <li>Now it's time to create the content of the new page. To do that choose <span class="doc-red">admin_main_menu_contents</span> workspace and write a function that works when user visits the new-item page.<br>
               &nbsp;
 
               <div class='php-codes'>
-                <p dir="ltr"><font color="#008000">// add the function</font><br>
-                $addon_workspace = <font color="#FF0000">'admin_main_menu_contents'</font>;<br>
-                $addon_function_name = <font color="#FF0000">'new_item_show_page'</font>;<br>
-                $addon_admin_submenu = <font color="#FF0000">""</font>;<br>
-                $$addon_menu = <font color="#FF0000">"NEWITEM"</font>;<br>
+                <p dir="ltr"><span class="doc-green">// add the function</span><br>
+                $addon_workspace = <span class="doc-red">'admin_main_menu_contents'</span>;<br>
+                $addon_function_name = <span class="doc-red">'new_item_show_page'</span>;<br>
+                $addon_admin_submenu = <span class="doc-red">""</span>;<br>
+                $$addon_menu = <span class="doc-red">"NEWITEM"</span>;<br>
                 add_admin_functions($addon_function_name,$addon_workspace,$addon_menu,$addon_admin_submenu);</p>
 
-                <p dir="ltr"><font color="#008000">// the function to act on the new page</font> <font color="#0000FF"><br>
-                function</font> new_item_show_page()<br>
+                <p dir="ltr"><span class="doc-green">// the function to act on the new page</span> <span class="doc-blue"><br>
+                function</span> new_item_show_page()<br>
                 {<br>
-                <font color="#008000">global</font> $addon_admin_functions;<br>
-                <font color="#008000">global</font> $pixelpost_db_prefix;<br>
-                <font color="#0000FF">if</font> ($_GET[<font color="#FF0000">'view'</font>]==<font color="#FF0000">'</font><span class="red">newitem</span><font color="#FF0000">'</font>){<br>
-                <font color="#0000FF">echo</font> <font color="#FF0000">"<br>
+                <span class="doc-green">global</span> $addon_admin_functions;<br>
+                <span class="doc-green">global</span> $pixelpost_db_prefix;<br>
+                <span class="doc-blue">if</span> ($_GET[<span class="doc-red">'view'</span>]==<span class="doc-red">'</span><span class="red">newitem</span><span class="doc-red">'</span>){<br>
+                <span class="doc-blue">echo</span> <span class="doc-red">"<br>
                 &lt;div class='caption'&gt;<br>
                 NEWITEM<br>
                 &lt;/div&gt;<br>
                 &lt;div class='jcaption'&gt;<br>
                 Some Section Title...<br>
                 &lt;/div&gt;<br>
-                "</font>;</p>
+                "</span>;</p>
               </div>
             </li>
 
             <li style="list-style: none">
               <br>
-              <font color="#0000FF">echo</font> <font color="#FF0000">"&lt;p/&gt; This is really a &lt;b&gt;new page&lt;/b&gt;!!"</font>;<br>
-              }<font color="#008000">// end if</font>
+              <span class="doc-blue">echo</span> <span class="doc-red">"&lt;p/&gt; This is really a &lt;b&gt;new page&lt;/b&gt;!!"</span>;<br>
+              }<span class="doc-green">// end if</span>
 
               <p>}</p>
             </li>
@@ -430,8 +437,8 @@ body {
               &nbsp;
 
               <div class='php-codes'>
-                <p dir="ltr"><font color="#008000">&lt;?php<br>
-                <br></font> // add the new page title to the main menu<br>
+                <p dir="ltr"><span class="doc-green">&lt;?php<br>
+                <br></span> // add the new page title to the main menu<br>
                 $addon_workspace = "admin_main_menu";<br>
                 $addon_menu = "NEWITEM";<br>
                 add_admin_functions('',$addon_workspace,$addon_menu,'');<br>
@@ -550,11 +557,11 @@ body {
       <a name="G" id="G"><b>Do Admin-Addons work exclusively on the Admin-Panel or can they add new functions to the browsing side of a Pixelpost photoblog?</b></a><br>
       They can add new functionalities to the browsing side of a Pixelpost photoblog as well! Every script that is written inside every type of addon will be executed when someone is browsing the photoblog and this is the same for admin addons. BUT the codes for admin new features are encapsulated into separated functions and these function are assigned to specific workspaces. Thus, in the admin addons the functions that are assigned to workspaces will run on admin page but you can always put some code there to add some new tags to the visiting side of photoblog too.<br>
       <br>
-      For example: you can add these lines to an Admin-Addon called admin_newitem.php to replace the current date with tag <font color="#FF0000">&lt;NEWITEM_DATE&gt;</font><br>
+      For example: you can add these lines to an Admin-Addon called admin_newitem.php to replace the current date with tag <span class="doc-red">&lt;NEWITEM_DATE&gt;</span><br>
 
       <div class='php-codes'>
-        $newitem_time = <font color="#0000FF">date</font>();<br>
-        $tpl = <font color="#0000FF">ereg_replace</font>(<font color="#FF0000">"&lt;NEWITEM_DATE&gt;"</font>,$newitem_time,$tpl);
+        $newitem_time = <span class="doc-blue">date</span>();<br>
+        $tpl = <span class="doc-blue">ereg_replace</span>(<span class="doc-red">"&lt;NEWITEM_DATE&gt;"</span>,$newitem_time,$tpl);
       </div><br>
       <a href="#top">^</a>
     </li>
@@ -570,241 +577,241 @@ body {
 
       <table border="1" cellpadding="3" style="border-collapse: collapse" width="100%" id="table1" bgcolor="#ECECEC" cellspacing="3">
         <tr>
-          <td width="179" align="center" bgcolor="#000000">
-            <p align="center"><b><font size="1" color="#FFFFFF">Workspace Name</font></b></p>
-          </td>
+          <th width="179" align="center" bgcolor="#000000">
+            <p align="center"><b><span class="doc-small doc-white">Workspace Name</span></b></p>
+          </th>
 
-          <td align="center" bgcolor="#000000"><b><font size="1" color="#FFFFFF">Menu Name</font></b></td>
+          <th align="center" bgcolor="#000000"><b><span class="doc-small doc-white">Menu Name</span></b></th>
 
-          <td width="137" align="center" bgcolor="#000000"><b><font size="1" color="#FFFFFF">file/ near line</font></b></td>
+          <th width="137" align="center" bgcolor="#000000"><b><span class="doc-small doc-white">file/ near line</span></b></th>
 
-          <td width="528" align="center" bgcolor="#000000"><b><font size="1" color="#FFFFFF">Description</font></b></td>
+          <th width="528" align="center" bgcolor="#000000"><b><span class="doc-small doc-white">Description</span></b></th>
         </tr>
 
         <tr>
-          <td width="179" align="center"><p><b><font size="1">image_edit</font></b></p>
+          <td width="179" align="center"><p><b><span class="doc-small">image_edit</span></b></p>
           </td>
 
-          <td align="center"><font size="1">images</font></td>
+          <td align="center"><span class="doc-small">images</span></td>
 
-          <td width="137" align="center"><font size="1">images_edit.php/267</font></td>
+          <td width="137" align="center"><span class="doc-small">images_edit.php/267</span></td>
 
-          <td width="528" align="left"><font size="1">Place that executes the code when admin tries to edit an image. Useful when you want to add new submenus to the image edit page. Admin_12CropImage sample addon uses this workspace.</font></td>
+          <td width="528" align="left"><span class="doc-small">Place that executes the code when admin tries to edit an image. Useful when you want to add new submenus to the image edit page. Admin_12CropImage sample addon uses this workspace.</span></td>
         </tr>
 	<tr>
 	
-          <td width="179" align="center"><p><b><font size="1">image_edit_form</font></b></p>
+          <td width="179" align="center"><p><b><span class="doc-small">image_edit_form</span></b></p>
           </td>
 
-          <td align="center"><font size="1">images</font></td>
+          <td align="center"><span class="doc-small">images</span></td>
 
-          <td width="137" align="center"><font size="1">images_edit.php/274</font></td>
+          <td width="137" align="center"><span class="doc-small">images_edit.php/274</span></td>
 
-          <td width="528" align="left"><font size="1">To add any new input to the form for the editing of an individual image. </font></td>
+          <td width="528" align="left"><span class="doc-small">To add any new input to the form for the editing of an individual image. </span></td>
 	</tr>
 	
 	<tr>
 	
-          <td width="179" align="center"><p><b><font size="1">image_update</font></b></p>
+          <td width="179" align="center"><p><b><span class="doc-small">image_update</span></b></p>
           </td>
 
-          <td align="center"><font size="1">images</font></td>
+          <td align="center"><span class="doc-small">images</span></td>
 
-          <td width="137" align="center"><font size="1">images_edit.php/73</font></td>
+          <td width="137" align="center"><span class="doc-small">images_edit.php/73</span></td>
 
-          <td width="528" align="left"><font size="1">Place that executes the code when admin updates an image via the editing page. Useful when adding new functions to editing images. </font></td>
+          <td width="528" align="left"><span class="doc-small">Place that executes the code when admin updates an image via the editing page. Useful when adding new functions to editing images. </span></td>
 	</tr>
 
 	<tr>
-          <td width="179" align="center"><b><font size="1">image_deleted</font></b></td>
+          <td width="179" align="center"><b><span class="doc-small">image_deleted</span></b></td>
 
-          <td align="center"><font size="1">images</font></td>
+          <td align="center"><span class="doc-small">images</span></td>
 
-          <td width="137" align="center"><font size="1">images_edit.php/120</font></td>
+          <td width="137" align="center"><span class="doc-small">images_edit.php/120</span></td>
 
-          <td width="528" align="left"><font size="1">Place that executes the code when admin deleted an image. Useful when you want to add new submenus to the image edit page. </font></td>
+          <td width="528" align="left"><span class="doc-small">Place that executes the code when admin deleted an image. Useful when you want to add new submenus to the image edit page. </span></td>
         </tr>
 
         <tr>
-          <td width="179" align="center"><b><font size="1">admin_html_head</font></b></td>
+          <td width="179" align="center"><b><span class="doc-small">admin_html_head</span></b></td>
 
-          <td align="center"><font size="1">-</font></td>
+          <td align="center"><span class="doc-small">-</span></td>
 
-          <td width="137" align="center"><font size="1">index.php/187</font></td>
+          <td width="137" align="center"><span class="doc-small">index.php/187</span></td>
 
-          <td width="528" align="left"><font size="1">Executes when code is producing HTML to be placed between &lt;head&gt; and &lt;/head&gt; tags and will work for every page of Admin-Panel.</font></td>
+          <td width="528" align="left"><span class="doc-small">Executes when code is producing HTML to be placed between &lt;head&gt; and &lt;/head&gt; tags and will work for every page of Admin-Panel.</span></td>
         </tr>
 
         <tr>
-          <td width="179" align="center"><b><font size="1">admin_main_menu</font></b></td>
+          <td width="179" align="center"><b><span class="doc-small">admin_main_menu</span></b></td>
 
-          <td align="center"><font size="1">-</font></td>
+          <td align="center"><span class="doc-small">-</span></td>
 
-          <td width="137" align="center"><font size="1">index.php/244</font></td>
+          <td width="137" align="center"><span class="doc-small">index.php/244</span></td>
 
-          <td width="528" align="left"><font size="1">Place that executes the code to automatically produce the menu items.</font></td>
+          <td width="528" align="left"><span class="doc-small">Place that executes the code to automatically produce the menu items.</span></td>
         </tr>
 
         <tr>
-          <td width="179" align="center"><b><font size="1">admin_main_menu_contents</font></b></td>
+          <td width="179" align="center"><b><span class="doc-small">admin_main_menu_contents</span></b></td>
 
-          <td align="center"><font size="1">-</font></td>
+          <td align="center"><span class="doc-small">-</span></td>
 
-          <td width="137" align="center"><font size="1">index.php/271</font></td>
+          <td width="137" align="center"><span class="doc-small">index.php/271</span></td>
 
-          <td width="528" align="left"><font size="1">Place that executes the code to show the contents of every new page in the Admin-Panel.</font></td>
+          <td width="528" align="left"><span class="doc-small">Place that executes the code to show the contents of every new page in the Admin-Panel.</span></td>
         </tr>
 
         <tr>
-          <td width="179" align="center"><b><font size="1">new_image_form</font></b></td>
+          <td width="179" align="center"><b><span class="doc-small">new_image_form</span></b></td>
 
-          <td align="center"><font size="1">-</font></td>
+          <td align="center"><span class="doc-small">-</span></td>
 
-          <td width="137" align="center"><font size="1">new_image.php/127</font></td>
+          <td width="137" align="center"><span class="doc-small">new_image.php/127</span></td>
 
-          <td width="528" align="left"><font size="1">To add any new element to the HTML form in the New Image page you can use this workspace.</font></td>
+          <td width="528" align="left"><span class="doc-small">To add any new element to the HTML form in the New Image page you can use this workspace.</span></td>
         </tr>
 
         <tr>
-          <td width="179" align="center"><b><font size="1">image_uploaded</font></b></td>
+          <td width="179" align="center"><b><span class="doc-small">image_uploaded</span></b></td>
 
-          <td align="center"><font size="1">-</font></td>
+          <td align="center"><span class="doc-small">-</span></td>
 
           <td width="137" align="center">
-            <p dir="ltr"><font size="1">new_image.php/228</font></p>
+            <p dir="ltr"><span class="doc-small">new_image.php/228</span></p>
           </td>
 
-          <td width="528" align="left"><font size="1">A part of code that will execute JUST after the successful uploading of an image.</font></td>
+          <td width="528" align="left"><span class="doc-small">A part of code that will execute JUST after the successful uploading of an image.</span></td>
         </tr>
 
         <tr>
-          <td width="179" align="center"><b><font size="1">thumb_created</font></b></td>
+          <td width="179" align="center"><b><span class="doc-small">thumb_created</span></b></td>
 
-          <td align="center"><font size="1">-</font></td>
+          <td align="center"><span class="doc-small">-</span></td>
 
-          <td width="137" align="center"><font size="1">new_image.php/255</font></td>
+          <td width="137" align="center"><span class="doc-small">new_image.php/255</span></td>
 
-          <td width="528" align="left"><font size="1">A part of code that will execute right after uploading a new file and the creation of the thumbnail image. This is useful when you want to add new tools or information after file upload. For example, Admin_FlashCrop addon uses this to let you crop the image for creation of a thumbnail in a Flash screen below the uploaded page.</font></td>
+          <td width="528" align="left"><span class="doc-small">A part of code that will execute right after uploading a new file and the creation of the thumbnail image. This is useful when you want to add new tools or information after file upload. For example, Admin_FlashCrop addon uses this to let you crop the image for creation of a thumbnail in a Flash screen below the uploaded page.</span></td>
         </tr>
 
         <tr>
-          <td width="179" align="center" height="55"><b><font size="1">options</font></b></td>
+          <td width="179" align="center" height="55"><b><span class="doc-small">options</span></b></td>
 
-          <td align="center" height="55"><font size="1">options</font></td>
+          <td align="center" height="55"><span class="doc-small">options</span></td>
 
-          <td width="137" align="center" height="55"><font size="1">options.php/186</font></td>
+          <td width="137" align="center" height="55"><span class="doc-small">options.php/186</span></td>
 
-          <td width="528" align="left" height="55"><font size="1">A part of code which executes when admin browses to the options page. You may use this to create new option pages with submenus to the option page.</font></td>
+          <td width="528" align="left" height="55"><span class="doc-small">A part of code which executes when admin browses to the options page. You may use this to create new option pages with submenus to the option page.</span></td>
         </tr>
 
         <tr>
-          <td width="179" align="center" height="55"><b><font size="1">info</font></b></td>
+          <td width="179" align="center" height="55"><b><span class="doc-small">info</span></b></td>
 
-          <td align="center" height="55"><font size="1">info</font></td>
+          <td align="center" height="55"><span class="doc-small">info</span></td>
 
-          <td width="137" align="center" height="55"><font size="1">view_info.php/16</font></td>
+          <td width="137" align="center" height="55"><span class="doc-small">view_info.php/16</span></td>
 
-          <td width="528" align="left" height="55"><font size="1">A part of code which executes when admin browses to the general info page. You may use this to create new general info pages with submenus to the general info page.</font></td>
+          <td width="528" align="left" height="55"><span class="doc-small">A part of code which executes when admin browses to the general info page. You may use this to create new general info pages with submenus to the general info page.</span></td>
         </tr>
         
         <tr>
-					<td align="center" width="179"><p><b><font size="1">image_list</font></b></p></td>
+					<td align="center" width="179"><p><b><span class="doc-small">image_list</span></b></p></td>
 						
-					<td align="center"><font size="1">images</font></td>
+					<td align="center"><span class="doc-small">images</span></td>
 					
-					<td align="center" width="137"><font size="1">images_edit.php/330</font></td>
+					<td align="center" width="137"><span class="doc-small">images_edit.php/330</span></td>
 					
-					<td align="left" width="528"><font size="1">Place that executes the code for each image in the image overview of "images". Useful if you want to add new information for each image in the image list.</font></td>
+					<td align="left" width="528"><span class="doc-small">Place that executes the code for each image in the image overview of "images". Useful if you want to add new information for each image in the image list.</span></td>
 				</tr>
         
         <tr>
-					<td align="center" width="179"><p><b><font size="1">image_upload_start</font></b></p></td>
+					<td align="center" width="179"><p><b><span class="doc-small">image_upload_start</span></b></p></td>
 						
-					<td align="center"><font size="1">images</font></td>
+					<td align="center"><span class="doc-small">images</span></td>
 					
-					<td align="center" width="137"><font size="1">new_image.php/279</font></td>
+					<td align="center" width="137"><span class="doc-small">new_image.php/279</span></td>
 					
-					<td align="left" width="528"><font size="1">Place that executes the code before the image is actually moved to the images folder when uploading an image.</font></td>
+					<td align="left" width="528"><span class="doc-small">Place that executes the code before the image is actually moved to the images folder when uploading an image.</span></td>
 				</tr>
 				
 				<tr>
-					<td align="center" width="179"><p><b><font size="1">image_upload_succesful</font></b></p></td>
+					<td align="center" width="179"><p><b><span class="doc-small">image_upload_succesful</span></b></p></td>
 						
-					<td align="center"><font size="1">images</font></td>
+					<td align="center"><span class="doc-small">images</span></td>
 					
-					<td align="center" width="137"><font size="1">new_image.php/279</font></td>
+					<td align="center" width="137"><span class="doc-small">new_image.php/279</span></td>
 					
-					<td align="left" width="528"><font size="1">Place that executes the code when the uploading of an image was succesful.(Note: this is similar to "image_uploaded" workspace but for sake of compatibility both workspaces remain active.)</font></td>
+					<td align="left" width="528"><span class="doc-small">Place that executes the code when the uploading of an image was succesful.(Note: this is similar to "image_uploaded" workspace but for sake of compatibility both workspaces remain active.)</span></td>
 				</tr>
 				
 				<tr>
-					<td align="center" width="179"><p><b><font size="1">image_upload_failed</font></b></p></td>
+					<td align="center" width="179"><p><b><span class="doc-small">image_upload_failed</span></b></p></td>
 						
-					<td align="center"><font size="1">images</font></td>
+					<td align="center"><span class="doc-small">images</span></td>
 					
-					<td align="center" width="137"><font size="1">new_image.php/279</font></td>
+					<td align="center" width="137"><span class="doc-small">new_image.php/279</span></td>
 					
-					<td align="left" width="528"><font size="1">Place that executes the code when the uploading of an image failed.</font></td>
+					<td align="left" width="528"><span class="doc-small">Place that executes the code when the uploading of an image failed.</span></td>
 				</tr>
                 
         <tr>
-					<td align="center" width="179"><p><b><font size="1">image_reupload_start</font></b></p></td>
+					<td align="center" width="179"><p><b><span class="doc-small">image_reupload_start</span></b></p></td>
 						
-					<td align="center"><font size="1">images</font></td>
+					<td align="center"><span class="doc-small">images</span></td>
 					
-					<td align="center" width="137"><font size="1">images_edit.php/206</font></td>
+					<td align="center" width="137"><span class="doc-small">images_edit.php/206</span></td>
 					
-					<td align="left" width="528"><font size="1">Place that executes the code before the image is actually moved to the images folder when reuploading an image.</font></td>
+					<td align="left" width="528"><span class="doc-small">Place that executes the code before the image is actually moved to the images folder when reuploading an image.</span></td>
 				</tr>
 				
 				<tr>
-					<td align="center" width="179"><p><b><font size="1">image_reupload_succesful</font></b></p></td>
+					<td align="center" width="179"><p><b><span class="doc-small">image_reupload_succesful</span></b></p></td>
 						
-					<td align="center"><font size="1">images</font></td>
+					<td align="center"><span class="doc-small">images</span></td>
 					
-					<td align="center" width="137"><font size="1">images_edit.php/219</font></td>
+					<td align="center" width="137"><span class="doc-small">images_edit.php/219</span></td>
 					
-					<td align="left" width="528"><font size="1">Place that executes the code when the reuploading of an image was succesful.</font></td>
+					<td align="left" width="528"><span class="doc-small">Place that executes the code when the reuploading of an image was succesful.</span></td>
 				</tr>
 				
 				<tr>
-					<td align="center" width="179"><p><b><font size="1">image_reupload_failed</font></b></p></td>
+					<td align="center" width="179"><p><b><span class="doc-small">image_reupload_failed</span></b></p></td>
 						
-					<td align="center"><font size="1">images</font></td>
+					<td align="center"><span class="doc-small">images</span></td>
 					
-					<td align="center" width="137"><font size="1">new_image.php/424</font></td>
+					<td align="center" width="137"><span class="doc-small">new_image.php/424</span></td>
 					
-					<td align="left" width="528"><font size="1">Place that executes the code when the uploading of an image AND the creation of a thumbnail have finished.</font></td>
+					<td align="left" width="528"><span class="doc-small">Place that executes the code when the uploading of an image AND the creation of a thumbnail have finished.</span></td>
 				</tr>
 				
 				<tr>
-					<td align="center" width="179"><p><b><font size="1">upload_finished</font></b></p></td>
+					<td align="center" width="179"><p><b><span class="doc-small">upload_finished</span></b></p></td>
 						
-					<td align="center"><font size="1">images</font></td>
+					<td align="center"><span class="doc-small">images</span></td>
 					
-					<td align="center" width="137"><font size="1">images_edit.php/237</font></td>
+					<td align="center" width="137"><span class="doc-small">images_edit.php/237</span></td>
 					
-					<td align="left" width="528"><font size="1">Place that executes the code when the reuploading of an image failed.</font></td>
+					<td align="left" width="528"><span class="doc-small">Place that executes the code when the reuploading of an image failed.</span></td>
 				</tr>
         
         <tr>
-					<td align="center" width="179"><p><b><font size="1">new_image_form_def_lang</font></b></p></td>
+					<td align="center" width="179"><p><b><span class="doc-small">new_image_form_def_lang</span></b></p></td>
 						
-					<td align="center"><font size="1">images</font></td>
+					<td align="center"><span class="doc-small">images</span></td>
 					
-					<td align="center" width="137"><font size="1">new_images.php/237</font></td>
+					<td align="center" width="137"><span class="doc-small">new_images.php/237</span></td>
 					
-					<td align="left" width="528"><font size="1">Show more options when uploading a file (default language).</font></td>
+					<td align="left" width="528"><span class="doc-small">Show more options when uploading a file (default language).</span></td>
 				</tr>
 				
 				<tr>
-					<td align="center" width="179"><p><b><font size="1">new_image_form_alt_lang</font></b></p></td>
+					<td align="center" width="179"><p><b><span class="doc-small">new_image_form_alt_lang</span></b></p></td>
 						
-					<td align="center"><font size="1">images</font></td>
+					<td align="center"><span class="doc-small">images</span></td>
 					
-					<td align="center" width="137"><font size="1">new_image.php/189</font></td>
+					<td align="center" width="137"><span class="doc-small">new_image.php/189</span></td>
 					
-					<td align="left" width="528"><font size="1">Show more options when uploading a file (alternative language).</font></td>
+					<td align="left" width="528"><span class="doc-small">Show more options when uploading a file (alternative language).</span></td>
 				</tr>
       </table>
 
@@ -818,8 +825,8 @@ body {
        just append the name of the admin code where you want to place the anchor with call of function eval_addon_admin_workspace_menu:<br>
 
       <div class='php-codes'>
-        eval_addon_admin_workspace_menu(<font color="#FF0000">'new_workspace','menu_name'</font>);
-      </div>where <font color="#FF0000">new_workspace</font> is the name of new workspace and <font color="#FF0000">'menu_name'</font> is the name of the menu that this workspace is working under. If you don't need to have submenu in that workspace/anchor you can only pass the first argument to the above function (e.g. eval_addon_admin_workspace_menu(<font color="#FF0000">'new_workspace'</font>); ).<br>
+        eval_addon_admin_workspace_menu(<span class="doc-red">'new_workspace','menu_name'</span>);
+      </div>where <span class="doc-red">new_workspace</span> is the name of new workspace and <span class="doc-red">'menu_name'</span> is the name of the menu that this workspace is working under. If you don't need to have submenu in that workspace/anchor you can only pass the first argument to the above function (e.g. eval_addon_admin_workspace_menu(<span class="doc-red">'new_workspace'</span>); ).<br>
       <a href="#top">^</a>
     </li>
 

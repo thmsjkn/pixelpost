@@ -52,5 +52,18 @@ final class BanlistUpdateTest extends TestCase
         $root = dirname(__DIR__, 2);
         $this->assertStringContainsString('<html lang="en">', (string) file_get_contents($root . '/admin/index.html'));
         $this->assertStringContainsString('<html lang="en">', (string) file_get_contents($root . '/admin/install/index.html'));
+        $admin = (string) file_get_contents($root . '/admin/index.php');
+        $this->assertStringContainsString('lang="<?php echo pp_h($admin_html_lang); ?>"', $admin);
+        $this->assertStringContainsString('xml:lang="<?php echo pp_h($admin_html_lang); ?>"', $admin);
+        $this->assertStringContainsString('for="admin-user"', $admin);
+        $this->assertStringContainsString('id="admin-user"', $admin);
+        $this->assertStringContainsString('for="admin-password"', $admin);
+        $this->assertStringContainsString('id="admin-password"', $admin);
+        $this->assertStringContainsString('for="admin-remember"', $admin);
+        $this->assertStringContainsString('id="admin-remember"', $admin);
+        $this->assertStringContainsString('for="recover-user"', $admin);
+        $this->assertStringContainsString('id="recover-user"', $admin);
+        $this->assertStringContainsString('for="recover-email"', $admin);
+        $this->assertStringContainsString('id="recover-email"', $admin);
     }
 }

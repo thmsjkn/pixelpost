@@ -316,7 +316,8 @@ hr {
    text-align:center;
    }
 
-#datetable td {
+#datetable td,
+#datetable th {
    width:30px;
    }
 

@@ -99,6 +99,10 @@ final class SecurityHelpersTest extends TestCase
         pp_send_template('');
         pp_send_template(null);
         $this->assertSame('<p>Safe page</p>', ob_get_clean());
+        $this->assertSame('de', pp_admin_html_lang('german'));
+        $this->assertSame('en', pp_admin_html_lang('english'));
+        $this->assertSame('zh', pp_admin_html_lang('simplified_chinese'));
+        $this->assertSame('en', pp_admin_html_lang('unknown'));
 
         if ($https === null) {
             unset($_SERVER['HTTPS']);

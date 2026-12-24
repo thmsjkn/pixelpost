@@ -104,6 +104,7 @@ if(isset($_POST['dlconfig'])) {
 
 <form method="post" action="" enctype="multipart/form-data" accept-charset="UTF-8">
 	
+<label for="lang_select">Language</label>
 <select name="language" id="lang_select">
 <?php langOptions($lang); ?>
 </select>
@@ -126,27 +127,27 @@ if(isset($_POST['dlconfig'])) {
 
 <table border='0'  cellspacing='0' cellpadding='0' style='width:100%;' id="menu">
 <tr>
-	<td  class='nav_cell' >
+	<th  class='nav_cell' >
 		&nbsp;
-	</td>
-	<td class='nav_cell' width='14%'>
+	</th>
+	<th class='nav_cell' width='14%'>
 		<a href="./install.php?view=overview&amp;cat=introduction">
 		<div<?php isActive($cat,'introduction') ?> id='introduction'><?php echo $lang_menu_intro; ?></div>
 		</a>
-	</td>
-	<td class='nav_cell' width='14%'>
+	</th>
+	<th class='nav_cell' width='14%'>
 		<a href="./install.php?view=overview&amp;cat=license">
 			<div<?php isActive($cat,'license') ?> id='license'><?php echo $lang_menu_lic; ?></div>
 		</a>
-	</td>
-	<td class='nav_cell' width='14%'>
+	</th>
+	<th class='nav_cell' width='14%'>
 		<a href="install.php?view=overview&amp;cat=support">
 			<div<?php isActive($cat,'support') ?> id='support'><?php echo $lang_menu_support; ?></div>
 		</a>
-	</td>
-	<td  class='nav_cell' >
+	</th>
+	<th  class='nav_cell' >
 		&nbsp;
-	</td>
+	</th>
 </tr>
 </table>
       
@@ -154,51 +155,51 @@ if(isset($_POST['dlconfig'])) {
     
 <table border='0'  cellspacing='0' cellpadding='0' style='width:100%;' id="sub_menu">
 <tr>
-	<td  class='nav_cell' >
+	<th  class='nav_cell' >
 		&nbsp;
-	</td>
-	<td class='nav_cell' width='14%'>
+	</th>
+	<th class='nav_cell' width='14%'>
 		<div<?php isActive($cat, 'introduction') ?> id='introduction'><?php echo $lang_menu_intro; ?></div>
-	</td>
-	<td class='nav_cell' width='14%'>
+	</th>
+	<th class='nav_cell' width='14%'>
 		<div<?php isActive($cat, 'requirements') ?> id='requirements'><?php echo $lang_menu_req; ?></div>
-	</td>
-	<td class='nav_cell' width='14%'>
+	</th>
+	<th class='nav_cell' width='14%'>
 		<div<?php isActive($cat,     'database') ?> id='database'><?php echo $lang_menu_db; ?></div>
-	</td>
-	<td class='nav_cell' width='14%'>
+	</th>
+	<th class='nav_cell' width='14%'>
 		<div<?php isActive($cat,'administrator') ?> id='administrator'><?php echo $lang_menu_admin; ?></div>
-	</td>
-	<td class='nav_cell' width='14%'>
+	</th>
+	<th class='nav_cell' width='14%'>
 			<div<?php isActive($cat, 'settings') ?> id='settings'><?php echo $lang_menu_settings; ?></div>
-	</td>
-	<td class='nav_cell' width='14%'>
+	</th>
+	<th class='nav_cell' width='14%'>
 		<div<?php isActive($cat,'configuration') ?> id='configuration'><?php echo $lang_menu_config; ?></div>
-	</td>
-	<td class='nav_cell' width='14%'>
+	</th>
+	<th class='nav_cell' width='14%'>
 		<div<?php isActive($cat,     'finalize') ?> id='finalize'><?php echo $lang_menu_pop; ?></div>
-	</td>
-	<td  class='nav_cell' >
+	</th>
+	<th  class='nav_cell' >
 		&nbsp;
-	</td>
+	</th>
 </tr>
 </table>
 <?php }elseif(isset($_GET['view']) && $_GET['view'] == "db_fix") { ?>
 
 <table border='0'  cellspacing='0' cellpadding='0' style='width:100%;' id="sub_menu">
 <tr>
-	<td  class='nav_cell' >
+	<th  class='nav_cell' >
 		&nbsp;
-	</td>
-	<td class='nav_cell' width='14%'>
+	</th>
+	<th class='nav_cell' width='14%'>
 		<div<?php isActive($cat,      'database') ?> id='database'><?php echo $lang_menu_db; ?></div>
-	</td>
-	<td class='nav_cell' width='14%'>
+	</th>
+	<th class='nav_cell' width='14%'>
 		<div<?php isActive($cat, 'configuration') ?> id='configuration'><?php echo $lang_menu_config; ?></div>
-	</td>
-	<td  class='nav_cell' >
+	</th>
+	<th  class='nav_cell' >
 		&nbsp;
-	</td>
+	</th>
 </tr>
 </table>
 
@@ -259,12 +260,12 @@ $submit = (!in_array(false, $passed)) ? $lang_start_btn." &raquo;" : $lang_retes
 
 <table border='0' cellspacing='0' cellpadding='0' style='width:100%;' class='tableBorder'>
 	<tr>
-		<td class='tableHeading'>
+		<th class='tableHeading'>
 			<?php echo $lang_req_php; ?>
-		</td>
-		<td class='tableHeading value'>
+		</th>
+		<th class='tableHeading value'>
 			<?php echo $lang_value; ?> 
-		</td>
+		</th>
 	</tr>
 	<tr>
 		<td class='cellTwo'>
@@ -324,12 +325,12 @@ $submit = (!in_array(false, $passed)) ? $lang_start_btn." &raquo;" : $lang_retes
 
 <table border='0' cellspacing='0' cellpadding='0' style='width:100%;' class='tableBorder' summary='Pixelpost Folder Requirements'>
 	<tr>
-		<td class='tableHeading'>
+		<th class='tableHeading'>
 			<?php echo $lang_files_folders; ?>
-		</td>
-		<td class='tableHeading value'>
+		</th>
+		<th class='tableHeading value'>
 			<?php echo $lang_value; ?>
-		</td>
+		</th>
 	</tr>
 	<tr>
 		<td class='cellTwo'>
@@ -407,12 +408,12 @@ if(isset($_POST['db_check'])) { ?>
 
 <table border='0' cellspacing='0' cellpadding='0' style='width:100%;' class='tableBorder'>
 	<tr>
-		<td class='tableHeading'>
+		<th class='tableHeading'>
 			<?php echo $lang_db_conf; ?>
-		</td>
-		<td class='tableHeading value'>
+		</th>
+		<th class='tableHeading value'>
 			<?php echo $lang_value; ?> 
-		</td>
+		</th>
 	</tr>
 	<tr>
 		<td class='cellTwo'>
@@ -507,16 +508,16 @@ $checked2   = (isset($_POST['send_email']) && $_POST['send_email'] == '0') ? ' c
 
 <table border='0' cellspacing='0' cellpadding='0' style='width:100%;' class='tableBorder'>
 	<tr>
-		<td class='tableHeading'>
+		<th class='tableHeading'>
 			<?php echo $lang_admin_conf; ?>
-		</td>
-		<td class='tableHeading value'>
+		</th>
+		<th class='tableHeading value'>
 			<?php echo $lang_value; ?> 
-		</td>
+		</th>
 	</tr>
 	<tr>
 		<td class='cellTwo'>
-			<label for="db_host" class='defaultBold'><?php echo $lang_admin_lang; ?></label>
+			<label for="admin_language" class='defaultBold'><?php echo $lang_admin_lang; ?></label>
 		</td>
 		<td class='cellTwo'>
 			<select name="admin_language" id="admin_language"<?php echo $disabled; ?>><?php adminLangOptions($lang,$admin_language); ?></select>
@@ -524,7 +525,7 @@ $checked2   = (isset($_POST['send_email']) && $_POST['send_email'] == '0') ? ' c
 	</tr>
 	<tr>
 		<td class='cellOne'>
-			<label for="db_name" class='defaultBold'><?php echo $lang_admin_user; ?></label> 
+			<label for="admin_username" class='defaultBold'><?php echo $lang_admin_user; ?></label> 
 			<div class="explain"><?php echo $lang_admin_user_msg; ?></div>
 		</td>
 		<td class='cellOne'>
@@ -533,7 +534,7 @@ $checked2   = (isset($_POST['send_email']) && $_POST['send_email'] == '0') ? ' c
 	</tr>
 	<tr>
 		<td class='cellTwo'>
-			<label for="db_user" class='defaultBold'><?php echo $lang_admin_pass1; ?></label>
+			<label for="admin_password1" class='defaultBold'><?php echo $lang_admin_pass1; ?></label>
 			<div class="explain"><?php echo $lang_admin_pass1_msg; ?></div>
 		</td>
 		<td class='cellTwo'>
@@ -542,7 +543,7 @@ $checked2   = (isset($_POST['send_email']) && $_POST['send_email'] == '0') ? ' c
 	</tr>
 	<tr>
 		<td class='cellOne'>
-			<label for="db_pass" class='defaultBold'><?php echo $lang_admin_pass2; ?></label>
+			<label for="admin_password2" class='defaultBold'><?php echo $lang_admin_pass2; ?></label>
 		</td>
 		<td class='cellOne'>
 			<input type="password" name="admin_password2" id="admin_password2" value="<?php echo $pswvalue ."\"".$disabled; ?> class="input" />
@@ -550,7 +551,7 @@ $checked2   = (isset($_POST['send_email']) && $_POST['send_email'] == '0') ? ' c
 	</tr>
 	<tr>
 		<td class='cellTwo'>
-			<label for="tbl_prefix" class='defaultBold'><?php echo $lang_admin_email1; ?></label>
+			<label for="admin_email1" class='defaultBold'><?php echo $lang_admin_email1; ?></label>
 		</td>
 		<td class='cellTwo'>
 			<input type="text" name="admin_email1" id="admin_email1" value="<?php echo $admin_email1 ."\"".$disabled; ?> class="input" />
@@ -558,7 +559,7 @@ $checked2   = (isset($_POST['send_email']) && $_POST['send_email'] == '0') ? ' c
 	</tr>
 	<tr>
 		<td class='cellOne'>
-			<label for="db_pass" class='defaultBold'><?php echo $lang_admin_email2; ?></label>
+			<label for="admin_email2" class='defaultBold'><?php echo $lang_admin_email2; ?></label>
 		</td>
 		<td class='cellOne'>
 			<input type="text" name="admin_email2" id="admin_email2" value="<?php echo $emvalue ."\"".$disabled; ?> class="input" />
@@ -566,11 +567,11 @@ $checked2   = (isset($_POST['send_email']) && $_POST['send_email'] == '0') ? ' c
 	</tr>
 	<tr>
 		<td class='cellTwo'>
-			<label for="tbl_prefix" class='defaultBold'><?php echo $lang_email_cred; ?></label>
+			<span class='defaultBold'><?php echo $lang_email_cred; ?></span>
 			<div class="explain"><?php echo $lang_email_cred_msg; ?></div>
 		</td>
 		<td class='cellTwo'>
-			<input type="radio" name="send_email" id="send_email_yes" value="1"<?php echo $checked1; ?> />&nbsp;<?php echo $lang_yes; ?><br /><input type="radio" name="send_email" id="send_email_no" value="0"<?php echo $checked2; ?> />&nbsp;<?php echo $lang_no; ?>
+			<input type="radio" name="send_email" id="send_email_yes" value="1"<?php echo $checked1; ?> /><label for="send_email_yes">&nbsp;<?php echo $lang_yes; ?></label><br /><input type="radio" name="send_email" id="send_email_no" value="0"<?php echo $checked2; ?> /><label for="send_email_no">&nbsp;<?php echo $lang_no; ?></label>
 		</td>
 	</tr>
 </table>
@@ -616,16 +617,16 @@ $msgBoxCSS = ($settings_passed) ? 'success' : 'error';
 
 <table border='0' cellspacing='0' cellpadding='0' style='width:100%;' class='tableBorder'>
 	<tr>
-		<td class='tableHeading'>
+		<th class='tableHeading'>
 			<?php echo $lang_menu_settings; ?>
-		</td>
-		<td class='tableHeading value'>
+		</th>
+		<th class='tableHeading value'>
 			<?php echo $lang_value; ?> 
-		</td>
+		</th>
 	</tr>
 	<tr>
 		<td class='cellTwo'>
-			<label for="db_host" class='defaultBold'><?php echo $lang_set_title; ?></label>
+			<label for="pp_title" class='defaultBold'><?php echo $lang_set_title; ?></label>
 		</td>
 		<td class='cellTwo'>
 			<input type="text" name="pp_title" id="pp_title" value="<?php echo $pp_title ."\"".$disabled; ?> class="input" />
@@ -633,7 +634,7 @@ $msgBoxCSS = ($settings_passed) ? 'success' : 'error';
 	</tr>
 	<tr>
 		<td class='cellOne'>
-			<label for="db_name" class='defaultBold'><?php echo $lang_set_sub_title; ?></label> 
+			<label for="pp_sub_title" class='defaultBold'><?php echo $lang_set_sub_title; ?></label> 
 		</td>
 		<td class='cellOne'>
 			<input type="text" name="pp_sub_title" id="pp_sub_title" value="<?php echo $pp_sub_title ."\"".$disabled; ?> class="input" />
@@ -641,7 +642,7 @@ $msgBoxCSS = ($settings_passed) ? 'success' : 'error';
 	</tr>
 	<tr>
 		<td class='cellTwo'>
-			<label for="db_user" class='defaultBold'><?php echo $lang_set_path; ?></label>
+			<label for="pp_path" class='defaultBold'><?php echo $lang_set_path; ?></label>
 		</td>
 		<td class='cellTwo'>
 			<input type="text" name="pp_path" id="pp_path" value="<?php echo $pp_path ."\"".$disabled; ?> class="input" />
@@ -649,7 +650,7 @@ $msgBoxCSS = ($settings_passed) ? 'success' : 'error';
 	</tr>
 	<tr>
 		<td class='cellOne'>
-			<label for="db_pass" class='defaultBold'><?php echo $lang_set_timezone; ?></label>
+			<label for="pp_timezone" class='defaultBold'><?php echo $lang_set_timezone; ?></label>
 			<div class="explain"><?php echo $lang_set_timezone_msg; ?></div>
 		</td>
 		<td class='cellOne'>
@@ -658,11 +659,11 @@ $msgBoxCSS = ($settings_passed) ? 'success' : 'error';
 	</tr>
 	<tr>
 		<td class='cellOne'>
-			<label for="db_pass" class='defaultBold'><?php echo $lang_set_tz_dst; ?></label>
+			<span class='defaultBold'><?php echo $lang_set_tz_dst; ?></span>
 			<div class="explain"><?php echo $lang_set_tz_dst_msg; ?></div>
 		</td>
 		<td class='cellOne'>
-			<input type="radio" name="pp_timezone_dst" id="pp_timezone_dst_yes" value="1"<?php echo $checked1; ?> />&nbsp;<?php echo $lang_yes; ?><br /><input type="radio" name="pp_timezone_dst" id="pp_timezone_dst_no" value="0"<?php echo $checked2; ?> />&nbsp;<?php echo $lang_no; ?>
+			<input type="radio" name="pp_timezone_dst" id="pp_timezone_dst_yes" value="1"<?php echo $checked1; ?> /><label for="pp_timezone_dst_yes">&nbsp;<?php echo $lang_yes; ?></label><br /><input type="radio" name="pp_timezone_dst" id="pp_timezone_dst_no" value="0"<?php echo $checked2; ?> /><label for="pp_timezone_dst_no">&nbsp;<?php echo $lang_no; ?></label>
 		</td>
 	</tr>
 </table>
@@ -720,12 +721,12 @@ $msgBoxCSS = (!isset($result['error']) || $result['verifed'] == true) ? 'success
 
 <table border='0' cellspacing='0' cellpadding='0' style='width:100%;' class='tableBorder' summary='Pixelpost Folder Requirements'>
 	<tr>
-		<td class='tableHeading'>
+		<th class='tableHeading'>
 			<?php echo $lang_files_folders; ?>
-		</td>
-		<td class='tableHeading value'>
+		</th>
+		<th class='tableHeading value'>
 			<?php echo $lang_value; ?>
-		</td>
+		</th>
 	</tr>
 	<tr>
 		<td class='cellTwo'>
@@ -742,12 +743,12 @@ $msgBoxCSS = (!isset($result['error']) || $result['verifed'] == true) ? 'success
 
 <table border='0' cellspacing='0' cellpadding='0' style='width:100%;' class='tableBorder'>
 	<tr>
-		<td class='tableHeading'>
+		<th class='tableHeading'>
 			<?php echo $lang_config_config; ?>
-		</td>
-		<td class='tableHeading value'>
+		</th>
+		<th class='tableHeading value'>
 			<?php echo $lang_value; ?> 
-		</td>
+		</th>
 	</tr>
 	<tr>
 		<td class='cellTwo'>
@@ -829,12 +830,12 @@ if($installed_version != 0) { store_vars($pixelpost_db_prefix); } ?>
 
 <table border='0' cellspacing='0' cellpadding='0' style='width:100%;' class='tableBorder'>
 	<tr>
-		<td class='tableHeading'>
+		<th class='tableHeading'>
 			<?php echo $lang_process; ?>
-		</td>
-		<td class='tableHeading value'>
+		</th>
+		<th class='tableHeading value'>
 			<?php echo $lang_status; ?> 
-		</td>
+		</th>
 	</tr>
 	<?php echo createTableStatus($ins_data); ?>
 </table>
@@ -849,18 +850,18 @@ if($installed_version != 0) { store_vars($pixelpost_db_prefix); } ?>
 
 <table border='0'  cellspacing='0' cellpadding='0' style='width:100%;' id="menu">
 <tr>
-	<td  class='nav_cell' >
+	<th  class='nav_cell' >
 		&nbsp;
-	</td>
-	<td class='nav_cell' width='14%'>
+	</th>
+	<th class='nav_cell' width='14%'>
 		<div<?php isActive($cat,'introduction') ?> id='introduction'><?php echo $lang_menu_intro; ?></div>
-	</td>
-	<td class='nav_cell' width='14%'>
+	</th>
+	<th class='nav_cell' width='14%'>
 		<div<?php isActive($cat,'upgrade') ?> id='upgrade'><?php echo $lang_menu_upgrade; ?></div>
-	</td>
-	<td  class='nav_cell' >
+	</th>
+	<th  class='nav_cell' >
 		&nbsp;
-	</td>
+	</th>
 </tr>
 </table>
 
@@ -900,12 +901,12 @@ $submit    = ($installed_version == PP_VERSION) ? $lang_finished_btn." &raquo;" 
 
 <table border='0' cellspacing='0' cellpadding='0' style='width:100%;' class='tableBorder'>
 	<tr>
-		<td class='tableHeading'>
+		<th class='tableHeading'>
 			<?php echo $lang_process; ?>
-		</td>
-		<td class='tableHeading value'>
+		</th>
+		<th class='tableHeading value'>
 			<?php echo $lang_status; ?> 
-		</td>
+		</th>
 	</tr>
 	<?php echo createTableStatus($ins_data); ?>
 </table>

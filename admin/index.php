@@ -141,7 +141,7 @@ if($cfgrow = sql_array("SELECT * FROM `".$pixelpost_db_prefix."config`"))
 		{
 			echo '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
 					 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-					<html>
+					<html lang="en" xml:lang="en">
 					<head><title="Error, missing language file"></head><body>
 					<hr/><p style="color:black;font-weight:bold;margin-left:20%;font-family:verdana,arial,sans-serif;">Attention! Take care, that at least the file <br /><br />
 					<i style="color:red;font-size:bigger">admin-lang-english.php</i><br />
@@ -240,11 +240,12 @@ if(isset($_GET['x']) AND $_GET['x'] == "update" && !isset($_POST['comments_setti
 
 // Prevent misuse of HTML in the title
 $cfgrow['sitetitle'] = htmlspecialchars($cfgrow['sitetitle'],ENT_NOQUOTES);
+$admin_html_lang = pp_admin_html_lang(isset($cfgrow['admin_langfile']) ? $cfgrow['admin_langfile'] : 'english');
 ?>
 
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
   "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="<?php echo pp_h($admin_html_lang); ?>" xml:lang="<?php echo pp_h($admin_html_lang); ?>">
 <head>
 <title><?php echo $cfgrow['sitetitle'];?> <?php echo $admin_start_browser_title;?></title>
 <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
@@ -299,12 +300,12 @@ if(isset($login) && $login == "true")
     <div class="content">
     <form method="post" action="<?php echo PHP_SELF; ?>?x=login" accept-charset="UTF-8">
     <?php echo pp_csrf_field(); ?>
-    <?php echo $admin_start_username;?> <br />
-    <input type="text" name="user" class="input" /><br /><br />
-    <?php echo $admin_start_pw;?> <br />
-    <input type="password" name="password" class="input" /><br /><br />
-    <?php echo $admin_start_remember;?>
-    <input type="checkbox" name="remember" class="input" /><br /><br />
+    <label for="admin-user"><?php echo $admin_start_username;?></label> <br />
+    <input type="text" name="user" id="admin-user" class="input" /><br /><br />
+    <label for="admin-password"><?php echo $admin_start_pw;?></label> <br />
+    <input type="password" name="password" id="admin-password" class="input" /><br /><br />
+    <label for="admin-remember"><?php echo $admin_start_remember;?></label>
+    <input type="checkbox" name="remember" id="admin-remember" class="input" /><br /><br />
     <input type="submit" value="Login" /><br /><br />
     <?php echo $loginmessage; ?>
     </form>
@@ -313,8 +314,8 @@ if(isset($login) && $login == "true")
     <?php echo $admin_start_pw_recover;?>
     <form method='post' action='?x=passreminder' accept-charset='UTF-8'>
     <?php echo pp_csrf_field(); ?>
-    <?php echo $admin_start_username;?><br /> <input type="text" name="user" class="input" /><br /><br />
-    <?php echo $admin_start_email;?><br /> <input type='text' name='reminderemail' value='<?php echo $admin_start_email_button;?>' />
+    <label for="recover-user"><?php echo $admin_start_username;?></label><br /> <input type="text" name="user" id="recover-user" class="input" /><br /><br />
+    <label for="recover-email"><?php echo $admin_start_email;?></label><br /> <input type='text' name='reminderemail' id="recover-email" value='<?php echo $admin_start_email_button;?>' />
     <input type='submit' value='<?php echo $admin_start_pw_button;?>' />
     </form></div>
     </div></div>

@@ -3,7 +3,10 @@
 // SVN file version:
 // $Id$
 
-if(!defined('PP_INSTALL')) { die(header("Location: ../index.php")); }
+if(!defined('PP_INSTALL')) {
+	header("Location: ../index.php");
+	exit;
+}
 
 ////////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////////
@@ -803,7 +806,6 @@ function tz_select($default = '-5', $truncate = false, $chars = '80') {
 			$zone = $zone." ";
 			$zone = substr($zone,0,$chars);
 			$zone = substr($zone,0,strrpos($zone,' '));
-			$zone = $zone;
 		}
 
 		if(is_numeric($offset)) {

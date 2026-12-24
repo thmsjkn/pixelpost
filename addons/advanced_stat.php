@@ -127,7 +127,10 @@ $addon_description .= 'Number of all visitors: '.$pixelpost_visitors ." -- Numbe
 // functions
 function create_stat_table($pixelpost_db_prefix)
 {
-	global $cfgrow;
+	global $cfgrow, $somestates;
+	if (!isset($somestates) || !is_string($somestates)) {
+		$somestates = '';
+	}
 	$tz = $cfgrow['timezone'];
 	$thismonth = gmdate("Y-m",gmdate("U")+(3600 * $tz));
 	//$thismonth .="-00 00:00:00";
@@ -276,17 +279,10 @@ function stat_update_month($pixelpost_db_prefix,$thismonth)
 	$query = pp_query("select id as id from ".$pixelpost_db_prefix."stats where month = ? LIMIT 0,1", array($thismonth));
 	$monthexist = pp_fetch_row($query);
 
+	$message = '';
 	if (is_array($monthexist) && !empty($monthexist['id']))
 	{
-		//if this month exist it's an error!
-		/*
-		$row = pp_fetch_array($query);
-		$updatequery = build_update_query_for_month($thismonth,row['id']);
-		if(pp_query($updatequery))
-		$message = "ok";//Month ".$thismonth." is updated!";
-		else
-		$message = "Updating Month ".$thismonth." failed!";
-		*/
+		$message = "ok";
 	}// end if this month exist
 	else
 	{
@@ -302,6 +298,7 @@ function stat_update_month($pixelpost_db_prefix,$thismonth)
 ///----------------------------------------
 function build_update_query_for_month($themonth,$id)
 {
+	global $pixelpost_db_prefix;
 	$where = " where DATE_FORMAT(datetime, '%Y-%m') <= '".$themonth."'";
 	// count all visitors
 	$query = "select count(*) as count from ".$pixelpost_db_prefix."visitors" .$where;

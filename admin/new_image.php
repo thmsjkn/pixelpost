@@ -247,13 +247,13 @@ if (!isset($_GET['view']) or $_GET['view'] == '')
 		<div id="caption"><b><?php echo $admin_lang_new_image; ?></b></div>
 		<div class="jcaption"><?php echo $admin_lang_ni_post_a_new_image; ?></div>
 		<div class="content">
-	<?php echo $admin_lang_ni_image ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-   <input name="userfile" type="file" size="76"/><p/>
-	<?php echo $admin_lang_ni_image_title; ?>&nbsp;&nbsp;&nbsp;
-   <input type="text" name="headline" style="width:550px;" value="<?php if (isset($status) && $status != 'ok')
+	<label for="userfile"><?php echo $admin_lang_ni_image ?></label>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+   <input name="userfile" id="userfile" type="file" size="76"/><p/>
+	<label for="headline"><?php echo $admin_lang_ni_image_title; ?></label>&nbsp;&nbsp;&nbsp;
+   <input type="text" name="headline" id="headline" style="width:550px;" value="<?php if (isset($status) && $status != 'ok')
             echo pp_h(pp_post_text('headline')); ?>"/><p/>
-	<?php echo $admin_lang_ni_tags; ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-   <input type="text" name="tags" style="width:550px;" value="<?php if (isset($status) && $status != 'ok')
+	<label for="tags"><?php echo $admin_lang_ni_tags; ?></label>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+   <input type="text" name="tags" id="tags" style="width:550px;" value="<?php if (isset($status) && $status != 'ok')
             echo pp_h(pp_post_text('tags')); ?>"/><br/>
    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<?php echo $admin_lang_ni_tags_desc; ?><p/>
   	<?php
@@ -278,7 +278,7 @@ if (!isset($_GET['view']) or $_GET['view'] == '')
 ?>
 </div>
 
-    <div class='jcaption'><?php echo $admin_lang_ni_description; ?></div>
+    <div class='jcaption'><label for="body"><?php echo $admin_lang_ni_description; ?></label></div>
     <div class='content'>
     <?php if ($cfgrow['markdown'] == 'T')
         {
@@ -290,7 +290,7 @@ if (!isset($_GET['view']) or $_GET['view'] == '')
     <a href='http://daringfireball.net/projects/markdown/syntax' title='<?php echo $admin_lang_ni_markdown_syntax; ?>' target='_blank'><?php echo $admin_lang_ni_markdown_syntax; ?></a><?php } ?>
     <p/>
 	<div style="text-align:center;">
-    <textarea name="body" style="width:97%;height:100px;" rows="" cols=""><?php if (isset($status) && $status != 'ok')
+    <textarea name="body" id="body" style="width:97%;height:100px;" rows="" cols=""><?php if (isset($status) && $status != 'ok')
             echo pp_h(pp_post_text('body')); ?></textarea><p/>
 	</div>
     </div>
@@ -314,10 +314,10 @@ if (!isset($_GET['view']) or $_GET['view'] == '')
 
 	 <table id="datetable">
 	 <tr>
-	 <td><?php echo $admin_lang_ni_year; ?></td><td style="width:5px;">-</td><td><?php echo $admin_lang_ni_month; ?></td><td style="width:5px;">-</td><td><?php echo $admin_lang_ni_day; ?></td><td><img src='../includes/spacer.gif' height='1' width='30' alt=""/></td><td><?php echo $admin_lang_ni_hour; ?></td><td style="width:5px;">-</td><td><?php echo $admin_lang_ni_min; ?></td>
+	 <th><label for="post_year"><?php echo $admin_lang_ni_year; ?></label></th><td style="width:5px;">-</td><th><label for="post_month"><?php echo $admin_lang_ni_month; ?></label></th><td style="width:5px;">-</td><th><label for="post_day"><?php echo $admin_lang_ni_day; ?></label></th><td><img src='../includes/spacer.gif' height='1' width='30' alt=""/></td><th><label for="post_hour"><?php echo $admin_lang_ni_hour; ?></label></th><td style="width:5px;">-</td><th><label for="post_minute"><?php echo $admin_lang_ni_min; ?></label></th>
  </tr>
  <tr><td>
-  <select name='post_year' onchange="return ondatechange()" >
+  <select name='post_year' id='post_year' onchange="return ondatechange()" >
 	<option value='<?php echo $cur_year; ?>'><?php echo $cur_year; ?></option>
 	<?php
         $lc = 2002;
@@ -335,7 +335,7 @@ if (!isset($_GET['view']) or $_GET['view'] == '')
 	</td>
 	<td style="width:5px;">-</td>
 	<td>
-	<select name='post_month' onchange="return ondatechange()">
+	<select name='post_month' id='post_month' onchange="return ondatechange()">
 	<option value='<?php echo gmdate("m", time() + (3600 * $tz)); ?>'><?php echo gmdate("m", time() + (3600 * $tz)); ?></option>
 	<?php
         $lc = 1;
@@ -357,7 +357,7 @@ if (!isset($_GET['view']) or $_GET['view'] == '')
 	</td>
 	<td style="width:5px;">-</td>
 	<td>
-	<select name='post_day' onchange="return ondatechange()">
+	<select name='post_day' id='post_day' onchange="return ondatechange()">
 	<option value='<?php echo gmdate("d", time() + (3600 * $tz)); ?>'><?php echo gmdate("d", time() + (3600 * $tz)); ?></option>
 	<?php
         $lc = 1;
@@ -379,7 +379,7 @@ if (!isset($_GET['view']) or $_GET['view'] == '')
 	</td>
 	<td><img src='../includes/spacer.gif' height='1' width='30' alt=""/></td>
 	<td>
-	<select name='post_hour' onchange="return ondatechange()">
+	<select name='post_hour' id='post_hour' onchange="return ondatechange()">
 	<option value='<?php echo gmdate("H", time() + (3600 * $tz)); ?>'><?php echo gmdate("H", time() + (3600 * $tz)); ?></option>
 	<?php
         $lc = 0;
@@ -401,7 +401,7 @@ if (!isset($_GET['view']) or $_GET['view'] == '')
 	</td>
 	<td style="width:5px;">-</td>
 	<td>
-	<select name='post_minute' onchange="return ondatechange()">
+	<select name='post_minute' id='post_minute' onchange="return ondatechange()">
 	<option value='<?php echo gmdate("i", time() + (3600 * $tz)); ?>'><?php echo gmdate("i", time() + (3600 * $tz)); ?></option>
 	<?php
         $lc = 0;

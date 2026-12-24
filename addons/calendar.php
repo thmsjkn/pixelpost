@@ -203,11 +203,7 @@ while($day_count <= $total_days[$curr_month]) {
 	if($day_count <= 9) { $day_count = "0$day_count"; }
 	$thismonth = $curr_month;
 	if($curr_month <= 9) { $thismonth = "0$curr_month"; }
-	if($day_count <= date("j") && $curr_year == date("Y") && $curr_month == date("n") OR ($curr_month < date("m") AND $curr_year <= date("Y"))) {
-		$class = "td-calendar-days-vz";
-		} else {
-		$class = "td-calendar-days-vz";
-		}
+	$class = "td-calendar-days-vz";
 	$image_search = "$curr_year-$thismonth-$day_count"; // correct queryformat to check if any image are present the current day
 	$link = ""; // forgot, dare not delete yet
 	$link2 = ""; // forgot, dare not delete yet
@@ -272,11 +268,7 @@ while($day_count <= $total_days[$curr_month]) {
 	if($day_count <= 9) { $day_count = "0$day_count"; }
 	$thismonth = $curr_month;
 	if($curr_month <= 9) { $thismonth = "0$curr_month"; }
-	if($day_count <= date("j") && $curr_year == date("Y") && $curr_month == date("n") OR ($curr_month < date("m") AND $curr_year <= date("Y"))) {
-		$class = "td-calendar-days";
-		} else {
-		$class = "td-calendar-days";
-		}
+	$class = "td-calendar-days";
 	$image_search = "$curr_year-$thismonth-$day_count"; // correct queryformat to check if any image are present the current day
 	$link = "";
 	$link2 = "";

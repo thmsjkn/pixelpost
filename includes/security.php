@@ -240,3 +240,25 @@ function pp_send_template($tpl)
 	}
 	echo $tpl;
 }
+
+function pp_admin_html_lang($language)
+{
+	$codes = array(
+		'danish' => 'da',
+		'dutch' => 'nl',
+		'english' => 'en',
+		'french' => 'fr',
+		'german' => 'de',
+		'hungarian' => 'hu',
+		'italian' => 'it',
+		'japanese' => 'ja',
+		'norwegian' => 'no',
+		'polish' => 'pl',
+		'romanian' => 'ro',
+		'simplified_chinese' => 'zh',
+		'spanish' => 'es',
+		'swedish' => 'sv',
+	);
+	$language = strtolower((string) $language);
+	return isset($codes[$language]) ? $codes[$language] : 'en';
+}
