@@ -287,7 +287,7 @@ if(isset($_GET['x'])&&$_GET['x'] == "save_comment")
 <!DOCTYPE html
      PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
      "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-	<html><head>
+	<html lang="<?php echo pp_h(isset($language_abr) ? $language_abr : 'en'); ?>"><head>
 	<meta http-equiv="refresh" content="8; URL=<?php echo $comment_redirect_url; ?>" />
 	<title><?php echo $lang_comment_page_title; ?></title>
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />

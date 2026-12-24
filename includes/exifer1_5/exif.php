@@ -159,123 +159,183 @@ function intel2Moto($intel) {
 // Looks up the name of the tag
 //================================================================================================
 //================================================================================================
-function lookup_tag($tag) {
+function lookup_tag($tag, $ifd_name = '') {
+	if ($ifd_name === 'IFD1') {
+		switch ($tag) {
+			case "0100": return "ImageWidth";
+			case "0101": return "ImageLength";
+			case "0102": return "BitsPerSample";
+			case "0103": return "Compression";
+			case "0106": return "PhotometricInterpretation";
+			case "010e": return "ThumbnailDescription";
+			case "010f": return "ThumbnailMake";
+			case "0110": return "ThumbnailModel";
+			case "0111": return "StripOffsets";
+			case "0112": return "ThumbnailOrientation";
+			case "0115": return "SamplesPerPixel";
+			case "0116": return "RowsPerStrip";
+			case "0117": return "StripByteCounts";
+			case "011a": return "ThumbnailXResolution";
+			case "011b": return "ThumbnailYResolution";
+			case "011c": return "PlanarConfiguration";
+			case "0128": return "ThumbnailResolutionUnit";
+			case "0201": return "JpegIFOffset";
+			case "0202": return "JpegIFByteCount";
+			case "0212": return "YCbCrSubSampling";
+		}
+	}
+
+	if ($ifd_name === 'InteroperabilityIFD') {
+		switch ($tag) {
+			case "0001": return "InteroperabilityIndex";
+			case "0002": return "InteroperabilityVersion";
+			case "1000": return "RelatedImageFileFormat";
+			case "1001": return "RelatedImageWidth";
+			case "1002": return "RelatedImageLength";
+		}
+	}
+
+	if ($ifd_name === 'SubIFD') {
+		switch ($tag) {
+			case "829a": return "ExposureTime";
+			case "829d": return "FNumber";
+			case "8822": return "ExposureProgram";
+			case "8824": return "SpectralSensitivity";
+			case "8827": return "ISOSpeedRatings";
+			case "9000": return "ExifVersion";
+			case "9003": return "DateTimeOriginal";
+			case "9004": return "DateTimedigitized";
+			case "9101": return "ComponentsConfiguration";
+			case "9102": return "CompressedBitsPerPixel";
+			case "9201": return "ShutterSpeedValue";
+			case "9202": return "ApertureValue";
+			case "9203": return "BrightnessValue";
+			case "9204": return "ExposureBiasValue";
+			case "9205": return "MaxApertureValue";
+			case "9206": return "SubjectDistance";
+			case "9207": return "MeteringMode";
+			case "9208": return "LightSource";
+			case "9209": return "Flash";
+			case "920a": return "FocalLength";
+			case "9213": return "ImageHistory";
+			case "927c": return "MakerNote";
+			case "9286": return "UserComment";
+			case "9290": return "SubsecTime";
+			case "9291": return "SubsecTimeOriginal";
+			case "9292": return "SubsecTimeDigitized";
+			case "a000": return "FlashPixVersion";
+			case "a001": return "ColorSpace";
+			case "a002": return "ExifImageWidth";
+			case "a003": return "ExifImageHeight";
+			case "a004": return "RelatedSoundFile";
+			case "a005": return "ExifInteroperabilityOffset";
+			case "a20c": return "SpacialFreqResponse";
+			case "a20b": return "FlashEnergy";
+			case "a20e": return "FocalPlaneXResolution";
+			case "a20f": return "FocalPlaneYResolution";
+			case "a210": return "FocalPlaneResolutionUnit";
+			case "a214": return "SubjectLocation";
+			case "a215": return "ExposureIndex";
+			case "a217": return "SensingMethod";
+			case "a300": return "FileSource";
+			case "a301": return "SceneType";
+			case "a302": return "CFAPattern";
+			case "a401": return "CustomerRender";
+			case "a402": return "ExposureMode";
+			case "a403": return "WhiteBalance";
+			case "a404": return "DigitalZoomRatio";
+			case "a405": return "FocalLengthIn35mmFilm";
+			case "a406": return "SceneCaptureMode";
+			case "a407": return "GainControl";
+			case "a408": return "Contrast";
+			case "a409": return "Saturation";
+			case "a40a": return "Sharpness";
+		}
+	}
+
 	switch($tag) {
-	
 			//used by IFD0 "Camera Tags"
-		case "000b": $tag = "ACDComment";break;						//text string up to 999 bytes long
-		case "00fe": $tag = "ImageType";break;						//integer -2147483648 to 2147483647
-		case "0106": $tag = "PhotometricInterpret";break;			//?? Please send sample image with this tag
-		case "010e": $tag = "ImageDescription";break;				//text string up to 999 bytes long
-		case "010f": $tag = "Make";break;							//text string up to 999 bytes long
-		case "0110": $tag = "Model";break;							//text string up to 999 bytes long
-		case "0112": $tag = "Orientation";break;					//integer values 1-9
-		case "0115": $tag = "SamplePerPixel";break;					//integer 0-65535
-		case "011a": $tag = "xResolution";break;					//positive rational number
-		case "011b": $tag = "yResolution";break;					//positive rational number
-		case "011c": $tag = "PlanarConfig";break;					//integer values 1-2
-		case "0128": $tag = "ResolutionUnit";break;					//integer values 1-3
-		case "0131": $tag = "Software";break;						//text string up to 999 bytes long
-		case "0132": $tag = "DateTime";break;						//YYYY:MM:DD HH:MM:SS
-		case "013b": $tag = "Artist";break;							//text string up to 999 bytes long
-		case "013c": $tag = "HostComputer";break;					//text string
-		case "013e": $tag = "WhitePoint";break;						//two positive rational numbers
-		case "013f": $tag = "PrimaryChromaticities";break;			//six positive rational numbers
-		case "0211": $tag = "YCbCrCoefficients";break;				//three positive rational numbers
-		case "0213": $tag = "YCbCrPositioning";break;				//integer values 1-2
-		case "0214": $tag = "ReferenceBlackWhite";break;			//six positive rational numbers
-		case "8298": $tag = "Copyright";break;						//text string up to 999 bytes long
-		case "8649": $tag = "PhotoshopSettings";break;				//??	
+		case "000b": $tag = "ACDComment";break;
+		case "00fe": $tag = "ImageType";break;
+		case "0106": $tag = "PhotometricInterpret";break;
+		case "010e": $tag = "ImageDescription";break;
+		case "010f": $tag = "Make";break;
+		case "0110": $tag = "Model";break;
+		case "0112": $tag = "Orientation";break;
+		case "0115": $tag = "SamplePerPixel";break;
+		case "011a": $tag = "xResolution";break;
+		case "011b": $tag = "yResolution";break;
+		case "011c": $tag = "PlanarConfig";break;
+		case "0128": $tag = "ResolutionUnit";break;
+		case "0131": $tag = "Software";break;
+		case "0132": $tag = "DateTime";break;
+		case "013b": $tag = "Artist";break;
+		case "013c": $tag = "HostComputer";break;
+		case "013e": $tag = "WhitePoint";break;
+		case "013f": $tag = "PrimaryChromaticities";break;
+		case "0211": $tag = "YCbCrCoefficients";break;
+		case "0213": $tag = "YCbCrPositioning";break;
+		case "0214": $tag = "ReferenceBlackWhite";break;
+		case "8298": $tag = "Copyright";break;
+		case "8649": $tag = "PhotoshopSettings";break;
 		case "8825": $tag = "GPSInfoOffset";break;
-		case "9286": $tag = "UserCommentOld";break;					//??
-		case "8769": $tag = "ExifOffset";break;						//positive integer
-		
-			//used by Exif SubIFD "Image Tags"
-		case "829a": $tag = "ExposureTime";break;					//seconds or fraction of seconds 1/x
-		case "829d": $tag = "FNumber";break;						//positive rational number
-		case "8822": $tag = "ExposureProgram";break;				//integer value 1-9
-		case "8824": $tag = "SpectralSensitivity";break;			//??
-		case "8827": $tag = "ISOSpeedRatings";break;				//integer 0-65535
-		case "9000": $tag = "ExifVersion";break;					//??
-		case "9003": $tag = "DateTimeOriginal";break;				//YYYY:MM:DD HH:MM:SS
-		case "9004": $tag = "DateTimedigitized";break;				//YYYY:MM:DD HH:MM:SS
-		case "9101": $tag = "ComponentsConfiguration";break;		//??
-		case "9102": $tag = "CompressedBitsPerPixel";break;			//positive rational number
-		case "9201": $tag = "ShutterSpeedValue";break;				//seconds or fraction of seconds 1/x
-		case "9202": $tag = "ApertureValue";break;					//positive rational number
-		case "9203": $tag = "BrightnessValue";break;				//positive rational number
-		case "9204": $tag = "ExposureBiasValue";break;				//positive rational number (EV)
-		case "9205": $tag = "MaxApertureValue";break;				//positive rational number
-		case "9206": $tag = "SubjectDistance";break;				//positive rational number (meters)
-		case "9207": $tag = "MeteringMode";break;					//integer 1-6 and 255
-		case "9208": $tag = "LightSource";break;					//integer 1-255
-		case "9209": $tag = "Flash";break;							//integer 1-255
-		case "920a": $tag = "FocalLength";break;					//positive rational number (mm)
-		case "9213": $tag = "ImageHistory";break;					//text string up to 999 bytes long
-		case "927c": $tag = "MakerNote";break;						//a bunch of data
-		case "9286": $tag = "UserComment";break;					//text string
-		case "9290": $tag = "SubsecTime";break;						//text string up to 999 bytes long
-		case "9291": $tag = "SubsecTimeOriginal";break;				//text string up to 999 bytes long
-		case "9292": $tag = "SubsecTimeDigitized";break;			//text string up to 999 bytes long
-		case "a000": $tag = "FlashPixVersion";break;				//??
-		case "a001": $tag = "ColorSpace";break;						//values 1 or 65535
-		case "a002": $tag = "ExifImageWidth";break;					//ingeter 1-65535
-		case "a003": $tag = "ExifImageHeight";break;				//ingeter 1-65535
-		case "a004": $tag = "RelatedSoundFile";break;				//text string 12 bytes long
-		case "a005": $tag = "ExifInteroperabilityOffset";break;		//positive integer
-		case "a20c": $tag = "SpacialFreqResponse";break;			//??
-		case "a20b": $tag = "FlashEnergy";break;					//positive rational number
-		case "a20e": $tag = "FocalPlaneXResolution";break;			//positive rational number
-		case "a20f": $tag = "FocalPlaneYResolution";break;			//positive rational number
-		case "a210": $tag = "FocalPlaneResolutionUnit";break;		//values 1-3
-		case "a214": $tag = "SubjectLocation";break;				//two integers 0-65535
-		case "a215": $tag = "ExposureIndex";break;					//positive rational number
-		case "a217": $tag = "SensingMethod";break;					//values 1-8
-		case "a300": $tag = "FileSource";break;						//integer
-		case "a301": $tag = "SceneType";break;						//integer
-		case "a302": $tag = "CFAPattern";break;						//undefined data type
-		
-		case "a401": $tag = "CustomerRender";break;					//values 0 or 1
-		case "a402": $tag = "ExposureMode";break;					//values 0-2
-		case "a403": $tag = "WhiteBalance";break;					//values 0 or 1
-		case "a404": $tag = "DigitalZoomRatio";break;				//positive rational number
-		case "a405": $tag = "FocalLengthIn35mmFilm";break;				//??
-		case "a406": $tag = "SceneCaptureMode";break;				//values 0-3
-		case "a407": $tag = "GainControl";break;					//values 0-4
-		case "a408": $tag = "Contrast";break;						//values 0-2
-		case "a409": $tag = "Saturation";break;						//values 0-2
-		case "a40a": $tag = "Sharpness";break;						//values 0-2
+		case "9286": $tag = "UserCommentOld";break;
+		case "8769": $tag = "ExifOffset";break;
 
+			//used by Exif SubIFD when the IFD name is not supplied
+		case "829a": $tag = "ExposureTime";break;
+		case "829d": $tag = "FNumber";break;
+		case "8822": $tag = "ExposureProgram";break;
+		case "8824": $tag = "SpectralSensitivity";break;
+		case "8827": $tag = "ISOSpeedRatings";break;
+		case "9000": $tag = "ExifVersion";break;
+		case "9003": $tag = "DateTimeOriginal";break;
+		case "9004": $tag = "DateTimedigitized";break;
+		case "9101": $tag = "ComponentsConfiguration";break;
+		case "9102": $tag = "CompressedBitsPerPixel";break;
+		case "9201": $tag = "ShutterSpeedValue";break;
+		case "9202": $tag = "ApertureValue";break;
+		case "9203": $tag = "BrightnessValue";break;
+		case "9204": $tag = "ExposureBiasValue";break;
+		case "9205": $tag = "MaxApertureValue";break;
+		case "9206": $tag = "SubjectDistance";break;
+		case "9207": $tag = "MeteringMode";break;
+		case "9208": $tag = "LightSource";break;
+		case "9209": $tag = "Flash";break;
+		case "920a": $tag = "FocalLength";break;
+		case "9213": $tag = "ImageHistory";break;
+		case "927c": $tag = "MakerNote";break;
+		case "9290": $tag = "SubsecTime";break;
+		case "9291": $tag = "SubsecTimeOriginal";break;
+		case "9292": $tag = "SubsecTimeDigitized";break;
+		case "a000": $tag = "FlashPixVersion";break;
+		case "a001": $tag = "ColorSpace";break;
+		case "a002": $tag = "ExifImageWidth";break;
+		case "a003": $tag = "ExifImageHeight";break;
+		case "a004": $tag = "RelatedSoundFile";break;
+		case "a005": $tag = "ExifInteroperabilityOffset";break;
+		case "a20c": $tag = "SpacialFreqResponse";break;
+		case "a20b": $tag = "FlashEnergy";break;
+		case "a20e": $tag = "FocalPlaneXResolution";break;
+		case "a20f": $tag = "FocalPlaneYResolution";break;
+		case "a210": $tag = "FocalPlaneResolutionUnit";break;
+		case "a214": $tag = "SubjectLocation";break;
+		case "a215": $tag = "ExposureIndex";break;
+		case "a217": $tag = "SensingMethod";break;
+		case "a300": $tag = "FileSource";break;
+		case "a301": $tag = "SceneType";break;
+		case "a302": $tag = "CFAPattern";break;
+		case "a401": $tag = "CustomerRender";break;
+		case "a402": $tag = "ExposureMode";break;
+		case "a403": $tag = "WhiteBalance";break;
+		case "a404": $tag = "DigitalZoomRatio";break;
+		case "a405": $tag = "FocalLengthIn35mmFilm";break;
+		case "a406": $tag = "SceneCaptureMode";break;
+		case "a407": $tag = "GainControl";break;
+		case "a408": $tag = "Contrast";break;
+		case "a409": $tag = "Saturation";break;
+		case "a40a": $tag = "Sharpness";break;
 
-			//used by Interoperability IFD
-		case "0001": $tag = "InteroperabilityIndex";break; 			//text string 3 bytes long
-		case "0002": $tag = "InteroperabilityVersion";break; 		//datatype undefined
-		case "1000": $tag = "RelatedImageFileFormat";break;			//text string up to 999 bytes long
-		case "1001": $tag = "RelatedImageWidth";break;				//integer in range 0-65535
-		case "1002": $tag = "RelatedImageLength";break;				//integer in range 0-65535
-		
-			//used by IFD1 "Thumbnail"
-		case "0100": $tag = "ImageWidth";break;						//integer in range 0-65535
-		case "0101": $tag = "ImageLength";break;					//integer in range 0-65535
-		case "0102": $tag = "BitsPerSample";break;					//integers in range 0-65535
-		case "0103": $tag = "Compression";break;					//values 1 or 6
-		case "0106": $tag = "PhotometricInterpretation";break;		//values 0-4
-		case "010e": $tag = "ThumbnailDescription";break;			//text string up to 999 bytes long
-		case "010f": $tag = "ThumbnailMake";break;					//text string up to 999 bytes long
-		case "0110": $tag = "ThumbnailModel";break;					//text string up to 999 bytes long
-		case "0111": $tag = "StripOffsets";break;					//??
-		case "0112": $tag = "ThumbnailOrientation";break;			//integer 1-9
-		case "0115": $tag = "SamplesPerPixel";break;				//??
-		case "0116": $tag = "RowsPerStrip";break;					//??
-		case "0117": $tag = "StripByteCounts";break;				//??
-		case "011a": $tag = "ThumbnailXResolution";break;			//positive rational number
-		case "011b": $tag = "ThumbnailYResolution";break;			//positive rational number
-		case "011c": $tag = "PlanarConfiguration";break;			//values 1 or 2
-		case "0128": $tag = "ThumbnailResolutionUnit";break;		//values 1-3		
-		case "0201": $tag = "JpegIFOffset";break;				
-		case "0202": $tag = "JpegIFByteCount";break;
-		case "0212": $tag = "YCbCrSubSampling";break;
-	
 			//misc
 		case "00ff": $tag = "SubfileType";break;
 		case "012d": $tag = "TransferFunction";break;
@@ -291,7 +351,6 @@ function lookup_tag($tag) {
 		case "828f": $tag = "BatteryLevel";break;
 		case "83bb": $tag = "IPTC/NAA";break;
 		case "8773": $tag = "InterColorProfile";break;
-		
 		case "8828": $tag = "OECF";break;
 		case "8829": $tag = "Interlace";break;
 		case "882a": $tag = "TimeZoneOffset";break;
@@ -304,9 +363,7 @@ function lookup_tag($tag) {
 		case "9214": $tag = "SubjectLocation";break;
 		case "9215": $tag = "ExposureIndex";break;
 		case "9216": $tag = "TIFF/EPStandardID";break;
-		case "a20b": $tag = "FlashEnergy";break;
-		
-		//default: $tag = "unknown:".$tag;break;
+
 		default: $tag = "unknown";break;
 	}
 	return $tag;
@@ -467,7 +524,6 @@ function formatData($type,$tag,$intel,$data) {
 			else if($data==13) $data = "Day White Fluorescent (N 4600 - 5400K)";
 			else if($data==14) $data = "Cool White Fluorescent (W 3900 -4500K)";
 			else if($data==15) $data = "White Fluorescent (WW 3200 - 3700K)";
-			else if($data==10) $data = "Flash";
 			else if($data==17) $data = "Standard Light A";
 			else if($data==18) $data = "Standard Light B";
 			else if($data==19) $data = "Standard Light C";
@@ -582,7 +638,7 @@ function read_entry(&$result,$in,$seek,$intel,$ifd_name,$globalOffset) {
 	//2 byte tag
 	$tag = bin2hex(fread( $in, 2 ));
 	if($intel==1) $tag = intel2Moto($tag);
-	$tag_name = lookup_tag($tag);
+	$tag_name = lookup_tag($tag, $ifd_name);
 	
 	//2 byte datatype
 	$type = bin2hex(fread( $in, 2 ));

@@ -2,7 +2,12 @@
 require_once __DIR__ . '/../deny_direct.php';
 pp_deny_direct_file(__FILE__);
 ?>
-<html><body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Exifer sample</title>
+</head>
+<body>
 <?php
 
 // SVN file version:

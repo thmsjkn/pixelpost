@@ -38,7 +38,8 @@
 
 <div id="addcomment">
 <form method='post' action='index.php?x=save_comment' name='commentform' accept-charset='UTF-8'>
-<textarea name='message' rows='2' cols='40' onfocus="clearBox(this);">Type your comment here.</textarea><br /><br />
+<label for="message">Comment</label><br />
+<textarea name='message' id='message' rows='2' cols='40' onfocus="clearBox(this);">Type your comment here.</textarea><br /><br />
 <input type='text' name='name' class='input' value='<VINFO_NAME>' id="name"/>&nbsp;&nbsp;&nbsp; <label for="name">Name</label><br /><br />
 <input type='text' name='url' class='input' value='<VINFO_URL>' id="url"/>&nbsp;&nbsp;&nbsp; <label for="url">Website URL, if any</label><br /><br />
 <input class='input' type='text' name='email' value='<VINFO_EMAIL>' id="email"/>&nbsp;&nbsp;&nbsp; <label for="email">Email (not visible to others)</label><br /><br />

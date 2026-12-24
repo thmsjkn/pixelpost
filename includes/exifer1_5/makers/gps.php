@@ -180,7 +180,7 @@ function parseGPS($block,&$result,$offset,$seek, $globalOffset) {
 		
 	$v = fseek($seek,$globalOffset+$offset);  //offsets are from TIFF header which is 12 bytes from the start of the file
 	if($v==-1) {
-		$result['Errors'] = $result['Errors']++;
+		$result['Errors']++;
 	}
 
 	$num = bin2hex(fread( $seek, 2 ));
@@ -221,7 +221,7 @@ function parseGPS($block,&$result,$offset,$seek, $globalOffset) {
 			if($v==0 && $bytesofdata < $GLOBALS['exiferFileSize']) {
 				$data = fread($seek, $bytesofdata);
 			} else {
-				$result['Errors'] = $result['Errors']++;
+				$result['Errors']++;
 			}
 		}
 			

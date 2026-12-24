@@ -1539,23 +1539,11 @@ function moderate_past_with_list()
 		$banlist = explode("\n",$banlist);
 
 		$params = array();
-		if(is_array($banlist))
+		foreach($banlist as $entry)
 		{
-			foreach($banlist as $entry)
-			{
-				if($entry==''){ continue; }
-				
-				$entry  = trim($entry);
-				$where .= " `message` LIKE ? OR `name` LIKE ? OR `ip` LIKE ? OR ";
-				$like = '%'.$entry.'%';
-				$params[] = $like;
-				$params[] = $like;
-				$params[] = $like;
-			}
-		}
-		else
-		{
-			$entry  = trim($ref_banlist);
+			if($entry==''){ continue; }
+			
+			$entry  = trim($entry);
 			$where .= " `message` LIKE ? OR `name` LIKE ? OR `ip` LIKE ? OR ";
 			$like = '%'.$entry.'%';
 			$params[] = $like;
@@ -1576,8 +1564,6 @@ function moderate_past_with_list()
 			$additional_msg = $admin_lang_spam_com_upd.'<br />';
 		}
 	}
-	
-	$additional_msg = $additional_msg;
 	
 	return $additional_msg;
 }
@@ -1601,23 +1587,11 @@ function delete_past_with_list()
 		$banlist = explode("\n",$banlist);
 
 		$params = array();
-		if(is_array($banlist))
+		foreach($banlist as $entry)
 		{
-			foreach($banlist as $entry)
-			{
-				if($entry==''){ continue; }
-				
-				$entry  = trim($entry);
-				$where .= " `message` LIKE ? OR `name` LIKE ? OR `ip` LIKE ? OR ";
-				$like = '%'.$entry.'%';
-				$params[] = $like;
-				$params[] = $like;
-				$params[] = $like;
-			}
-		}
-		else
-		{
-			$entry  = trim($ref_banlist);
+			if($entry==''){ continue; }
+			
+			$entry  = trim($entry);
 			$where .= " `message` LIKE ? OR `name` LIKE ? OR `ip` LIKE ? OR ";
 			$like = '%'.$entry.'%';
 			$params[] = $like;
@@ -1637,8 +1611,6 @@ function delete_past_with_list()
 		}
 	}
 
-	$additional_msg = $additional_msg;
-	
 	return $additional_msg;
 }
 
@@ -1661,23 +1633,15 @@ function delete_from_badreferer_list()
 		$banlist = explode("\n",$banlist);
 
 		$params = array();
-		if(is_array($banlist))
+		foreach($banlist as $entry)
 		{
-			foreach($banlist as $entry)
-			{
-				if($entry==''){ continue; }
-				
-				$entry  = trim($entry);
-				$where .= " `referer` LIKE ? OR ";
-				$params[] = '%'.$entry.'%';
-			}// end for each
-		}
-		else
-		{
-			$entry  = trim($ref_banlist);
+			if($entry==''){ continue; }
+			
+			$entry  = trim($entry);
 			$where .= " `referer` LIKE ? OR ";
 			$params[] = '%'.$entry.'%';
 		}
+
 		$where .= ' 0 ';
 
 		pp_query("DELETE FROM `{$pixelpost_db_prefix}visitors` WHERE $where ", $params);
@@ -1691,8 +1655,6 @@ function delete_from_badreferer_list()
 		}
 	}
 
-	$additional_msg = $additional_msg;
-	
 	return $additional_msg;
 }
 

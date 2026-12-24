@@ -37,7 +37,7 @@ function lib_bwcheck(){
   this.ie4=(document.all && !this.dom && !this.opera5)?1:0;
   this.ie=this.ie4||this.ie5||this.ie6
   this.mac=this.agent.indexOf("Mac")>-1
-  this.ns6=(this.dom && parseInt(this.ver) >= 5) ?1:0;
+  this.ns6=(this.dom && Number.parseInt(this.ver) >= 5) ?1:0;
   this.ns4=(document.layers && !this.dom)?1:0;
   this.bw=(this.ie6||this.ie5||this.ie4||this.ns4||this.ns6||this.opera5)
   return this
@@ -61,8 +61,8 @@ function lib_obj(obj,nest)
     +'- \nIf your using Netscape please check the nesting of your tags!')
   this.css=bw.dom||bw.ie4?this.evnt.style:this.evnt;
   this.ref=bw.dom||bw.ie4?document:this.css.document;
-  this.x=parseInt(this.css.left)||this.css.pixelLeft||this.evnt.offsetLeft||0;
-  this.y=parseInt(this.css.top)||this.css.pixelTop||this.evnt.offsetTop||0
+  this.x=Number.parseInt(this.css.left)||this.css.pixelLeft||this.evnt.offsetLeft||0;
+  this.y=Number.parseInt(this.css.top)||this.css.pixelTop||this.evnt.offsetTop||0
   this.w=this.evnt.offsetWidth||this.css.clip.width||
     this.ref.width||this.css.pixelWidth||0;
   this.h=this.evnt.offsetHeight||this.css.clip.height||
@@ -72,7 +72,7 @@ function lib_obj(obj,nest)
 	{
 	  this.c=this.css.clip; this.c=this.c.slice(5,this.c.length-1);
 	  this.c=this.c.split(' ');
-	  for(var i=0;i<4;i++){this.c[i]=parseInt(this.c[i])}
+	  for(var i=0;i<4;i++){this.c[i]=Number.parseInt(this.c[i])}
   }
   this.ct=this.css.clip.top||this.c[0]||0;
   this.cr=this.css.clip.right||this.c[1]||this.w||0

@@ -120,7 +120,7 @@ function formatCanonData($type,$tag,$intel,$data,$exif,&$result) {
 				case 1: $result['DriveMode'] = "Continuous"; break;
 				default: $result['DriveMode'] = "Unknown";
 			}
-			$result['Unknown']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//6
+			$place+=4;//6
 			$result['FocusMode']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//7
 			switch($result['FocusMode']) {
 				case 0: $result['FocusMode'] = "One-Shot"; break;
@@ -132,8 +132,8 @@ function formatCanonData($type,$tag,$intel,$data,$exif,&$result) {
 				case 6: $result['FocusMode'] = "Manual Focus"; break;
 				default: $result['FocusMode'] = "Unknown";
 			}
-			$result['Unknown']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//8
-			$result['Unknown']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//9
+			$place+=4;//8
+			$place+=4;//9
 			$result['ImageSize']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//10
 			switch($result['ImageSize']) {
 				case 0: $result['ImageSize'] = "Large"; break;
@@ -232,16 +232,16 @@ function formatCanonData($type,$tag,$intel,$data,$exif,&$result) {
 				case 5: $result['ExposureMode'] = "Auto-DEP"; break;
 				default: $result['ExposureMode'] = "Unknown";
 			}
-			$result['Unknown']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//21
-			$result['Unknown']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//22
+			$place+=4;//21
+			$place+=4;//22
 			$result['LongFocalLength']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//23
 				$result['LongFocalLength'] .= " focal units";
 			$result['ShortFocalLength']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//24
 				$result['ShortFocalLength'] .= " focal units";
 			$result['FocalUnits']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//25
 				$result['FocalUnits'] .= " per mm";
-			$result['Unknown']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//26
-			$result['Unknown']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//27
+			$place+=4;//26
+			$place+=4;//27
 			$result['FlashActivity']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//28
 			switch($result['FlashActivity']) {
 				case 0: $result['FlashActivity'] = "Flash Did Not Fire"; break;
@@ -256,8 +256,8 @@ function formatCanonData($type,$tag,$intel,$data,$exif,&$result) {
 				if (substr($result['FlashDetails'], 8, 1) == 1) { $flashDetails[] = '2nd(rear)-curtain sync used'; }
 				if (substr($result['FlashDetails'], 12, 1) == 1) { $flashDetails[] = '1st curtain sync'; }
 				$result['FlashDetails']=implode(",", $flashDetails);
-			$result['Unknown']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//30
-			$result['Unknown']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//31
+			$place+=4;//30
+			$place+=4;//31
 			$anotherFocusMode=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//32
 			if(strpos(strtoupper($exif['IFD0']['Model']), "G1") !== false) {
 				switch($anotherFocusMode) {
@@ -270,12 +270,12 @@ function formatCanonData($type,$tag,$intel,$data,$exif,&$result) {
 		} else if($tag=="0004") { //second chunk
 			$result['Bytes']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//0
 			if ($result['Bytes'] != strlen($data) / 2) return $result; //Bad chunk
-			$result['Unknown']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//1
-			$result['Unknown']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//2
-			$result['Unknown']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//3
-			$result['Unknown']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//4
-			$result['Unknown']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//5
-			$result['Unknown']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//6
+			$place+=4;//1
+			$place+=4;//2
+			$place+=4;//3
+			$place+=4;//4
+			$place+=4;//5
+			$place+=4;//6
 			$result['WhiteBalance']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//7
 			switch($result['WhiteBalance']) {
 				case 0: $result['WhiteBalance'] = "Auto"; break;
@@ -287,12 +287,12 @@ function formatCanonData($type,$tag,$intel,$data,$exif,&$result) {
 				case 6: $result['WhiteBalance'] = "Custom"; break;
 				default: $result['WhiteBalance'] = "Unknown";
 			}
-			$result['Unknown']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//8
+			$place+=4;//8
 			$result['SequenceNumber']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//9
-			$result['Unknown']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//10
-			$result['Unknown']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//11
-			$result['Unknown']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//12
-			$result['Unknown']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//13
+			$place+=4;//10
+			$place+=4;//11
+			$place+=4;//12
+			$place+=4;//13
 			$result['AFPointUsed']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//14
 				$afPointUsed = array();
 				if ($result['AFPointUsed'] & 0x0001) $afPointUsed[] = "Right"; //bit 0
@@ -324,9 +324,9 @@ function formatCanonData($type,$tag,$intel,$data,$exif,&$result) {
 				case '0040': $result['FlashBias'] = "2 EV"; break;
 				default: $result['FlashBias'] = "Unknown";
 			}
-			$result['Unknown']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//16
-			$result['Unknown']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//17
-			$result['Unknown']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//18
+			$place+=4;//16
+			$place+=4;//17
+			$place+=4;//18
 			$result['SubjectDistance']=hexdec(intel2Moto(substr($data,$place,4)));$place+=4;//19
 				$result['SubjectDistance'] .= "/100 m";
 			
@@ -407,7 +407,7 @@ function parseCanon($block,&$result,$seek, $globalOffset) {
 			if($v==0 && $bytesofdata < $GLOBALS['exiferFileSize']) {
 				$data = fread($seek, $bytesofdata);
 			} else if($v==-1) {
-				$result['Errors'] = $result['Errors']++;
+				$result['Errors']++;
 			}
 		}
 		$formated_data = formatCanonData($type,$tag,$intel,$data,$result,$result['SubIFD']['MakerNote'][$tag_name]);

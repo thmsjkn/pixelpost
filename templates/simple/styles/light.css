@@ -166,6 +166,8 @@ h3 {
 	vertical-align:top;
 	padding-left:0;
 	padding-right:0;
+	font-weight:normal;
+	text-align:left;
 	}
 	
 #image-exif {
@@ -175,6 +177,7 @@ h3 {
     text-align:right;
 	width:25%;
 	vertical-align:top;
+	font-weight:normal;
 	}
 
 .addcomment {
@@ -231,6 +234,7 @@ h3 {
 	text-align:left;
 	vertical-align:top;
 	padding:5px;
+	font-weight:normal;
 	}
 	
 .thumbnails {

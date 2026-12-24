@@ -150,7 +150,7 @@ function parseSanyo($block,&$result,$seek, $globalOffset) {
 			if($v==0 && $bytesofdata < $GLOBALS['exiferFileSize']) {
 				$data = fread($seek, $bytesofdata);
 			} else {
-				$result['Errors'] = $result['Errors']++;
+				$result['Errors']++;
 			}
 		}
 		$formated_data = formatSanyoData($type,$tag,$intel,$data);

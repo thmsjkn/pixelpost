@@ -649,7 +649,7 @@ if(!isset($_GET['x']))
 	}
 	else
 	{   //admin
-		$last_image_row = sql_array("SELECT `id`,`headline`,`alt_headline`,`image`,`datetime` FROM `".$pixelpost_db_prefix."pixelpost` WHERE (`datetime` <= '$cdate') ORDER BY `datetime` DESC LIMIT 0,1");
+		$last_image_row = sql_array("SELECT `id`,`headline`,`alt_headline`,`image`,`datetime` FROM `".$pixelpost_db_prefix."pixelpost` ORDER BY `datetime` DESC LIMIT 0,1");
 	}
 
 	if(!is_array($last_image_row)){ $last_image_row = array('id' => '', 'headline' => '', 'alt_headline' => '', 'image' => '', 'datetime' => ''); }

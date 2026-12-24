@@ -4,7 +4,10 @@ pp_deny_direct_file(__FILE__);
 // SVN file version:
 // $Id$
 
-if(!defined('PP_INSTALL')) { die(header("Location: ../index.php")); }
+if(!defined('PP_INSTALL')) {
+	header("Location: ../index.php");
+	exit;
+}
 
 require_once __DIR__ . '/auth.php';
 
