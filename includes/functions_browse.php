@@ -8,13 +8,14 @@ if(isset($_GET['x']) && $_GET['x'] == "browse")
 	$thumb_output = "";
 	$where = "";
 	
-	$headline_selection = ($language_abr == $default_language_abr) ? 'headline' : 'alt_headline';
-	
+	$headline_selection = pp_sql_headline_column($language_abr, $default_language_abr);
+	$sort_by = pp_sql_order_column($cfgrow['display_sort_by']);
 	$display_order = ($cfgrow['display_order']=='default') ? 'DESC' : 'ASC';
+	$display_order = pp_sql_order_direction($display_order);
 	
 	if(isset($_GET['category']))
 	{
-		$pp_cat = addslashes($_GET['category']);
+		$pp_cat = $_GET['category'];
 	}
 	else
 	{
@@ -24,75 +25,67 @@ if(isset($_GET['x']) && $_GET['x'] == "browse")
 	if(is_numeric($pp_cat) && $pp_cat != "")
 	{
 		// Modified from Mark Lewin's hack for multiple categories
-		$query = mysql_query(
+		$query = pp_query(
 		"SELECT 1,t2.id,{$headline_selection},image,datetime FROM  {$pixelpost_db_prefix}catassoc as t1
 			INNER JOIN {$pixelpost_db_prefix}pixelpost t2 on t2.id = t1.image_id
-		WHERE t1.cat_id = '".$pp_cat."' AND (datetime<='$cdate')
-		ORDER BY ".$cfgrow['display_sort_by']." ".$display_order
-		);
+		WHERE t1.cat_id = ? AND (datetime<=?)
+		ORDER BY ".$sort_by." ".$display_order
+		, array((int) $pp_cat, $cdate));
 		
 		$lookingfor = 1;
 	}
 	elseif(isset($_GET['archivedate']) && pp_eregi("^[0-9]{4}-[0-9]{2}$", $_GET['archivedate']))
 	{
-		$where = "AND (DATE_FORMAT(datetime, '%Y-%m')='".$_GET['archivedate']."')"; //DATE_FORMAT(foo, '%Y-%m-%d')
-		$query = mysql_query("SELECT 1,id,{$headline_selection},image, datetime FROM ".$pixelpost_db_prefix."pixelpost WHERE (datetime<='$cdate') $where ORDER BY ".$cfgrow['display_sort_by']." ".$display_order);
+		$query = pp_query("SELECT 1,id,{$headline_selection},image, datetime FROM ".$pixelpost_db_prefix."pixelpost WHERE (datetime<=?) AND (DATE_FORMAT(datetime, '%Y-%m')=?) ORDER BY ".$sort_by." ".$display_order, array($cdate, $_GET['archivedate']));
 		$lookingfor = 1;
 	}
-	elseif(isset($_POST['category']))
+	elseif(isset($_POST['category']) && is_array($_POST['category']))
 	{
 		$lookingfor = 0;
-		$where = "(";
+		$params = array($cdate);
+		$placeholders = array();
 
 		foreach( $_POST['category'] as $cat)
 		{
-			$cat = clean($cat);
-			$where .= "t1.cat_id='$cat' OR ";
+			$placeholders[] = "t1.cat_id=?";
+			$params[] = (int) $cat;
 			$lookingfor++;
 		}
 
-		$where .= " 0)";
+		$where = $placeholders ? '('.implode(' OR ', $placeholders).')' : '0';
 		$querystr = "SELECT COUNT(t1.id), t2.id,{$headline_selection},image,datetime
 									FROM {$pixelpost_db_prefix}catassoc AS t1
 									INNER JOIN {$pixelpost_db_prefix}pixelpost t2 ON t2.id = t1.image_id
-									WHERE (datetime<='$cdate') AND
+									WHERE (datetime<=?) AND
 									$where
 									GROUP BY t2.id
-									ORDER BY ".$cfgrow['display_sort_by']." ".$display_order;
-		$query = mysql_query($querystr);
+									ORDER BY ".$sort_by." ".$display_order;
+		$query = pp_query($querystr, $params);
 	}
 	elseif(isset($_GET['tag']) && pp_eregi("[a-zA-Z 0-9_]+",$_GET['tag']))
 	{
 		$lookingfor = 1;
 		$default_language_abr = strtolower($PP_supp_lang[$cfgrow['langfile']][0]);
-
-  	if ($language_abr == $default_language_abr)
-  	{
-  		$tag_selection = "AND (t2.tag = '" . addslashes($_GET['tag']) . "')";
-	  }
-	  else
-	  {
-  		$tag_selection = "AND (t2.alt_tag = '" . addslashes($_GET['tag']) . "')";
-  	}
+		$tag_column = pp_sql_tag_column($language_abr, $default_language_abr);
 
 		$querystr = "SELECT 1, t1.id,t1.{$headline_selection},t1.image, t1.datetime
 		FROM {$pixelpost_db_prefix}pixelpost AS t1, {$pixelpost_db_prefix}tags AS t2
-		WHERE (t1.datetime<='$cdate')
+		WHERE (t1.datetime<=?)
 		$where
 		AND (t1.id = t2.img_id)
-		$tag_selection
+		AND (t2.`{$tag_column}` = ?)
 		GROUP BY t1.id
-		ORDER BY t1.".$cfgrow['display_sort_by']." ".$display_order;
-		$query = mysql_query($querystr);
+		ORDER BY t1.".$sort_by." ".$display_order;
+		$query = pp_query($querystr, array($cdate, $_GET['tag']));
 	}
 	else
 	{
 		$lookingfor = 1;
- 		$query = mysql_query("SELECT 1,id,{$headline_selection},image,datetime FROM ".$pixelpost_db_prefix."pixelpost WHERE (datetime<='$cdate') ORDER BY ".$cfgrow['display_sort_by']." ".$display_order);
+ 		$query = pp_query("SELECT 1,id,{$headline_selection},image,datetime FROM ".$pixelpost_db_prefix."pixelpost WHERE (datetime<=?) ORDER BY ".$sort_by." ".$display_order, array($cdate));
 	}
 
 
-	while(list($count,$id,$title,$name,$datetime) = mysql_fetch_row($query))
+	while(list($count,$id,$title,$name,$datetime) = pp_fetch_row($query))
 	{
 		if( $count != $lookingfor) continue;   // Major hack for the browse filters.
 
@@ -110,9 +103,9 @@ if(isset($_GET['x']) && $_GET['x'] == "browse")
 
 // build browse menu
 $browse_select = "<select name='browse' onchange='self.location.href=this.options[this.selectedIndex].value;'><option value=''>$lang_browse_select_category</option><option value='index.php?x=browse&amp;category='>$lang_browse_all</option>";
-$query = mysql_query("SELECT * FROM ".$pixelpost_db_prefix."categories ORDER BY name");
+$query = pp_query("SELECT * FROM ".$pixelpost_db_prefix."categories ORDER BY name");
 
-while(list($id,$name, $alt_name) = mysql_fetch_row($query))
+while(list($id,$name, $alt_name) = pp_fetch_row($query))
 {
 	if ($language_abr == $default_language_abr)
 	{
@@ -131,9 +124,9 @@ $browse_order_by = ($language_abr == $default_language_abr) ? 'name' : 'alt_name
 
 // build browse checkboxes
 $checkboxes = "<form method='post' action='index.php?x=browse'>";
-$query = mysql_query("SELECT * FROM ".$pixelpost_db_prefix."categories ORDER BY ".$browse_order_by);
+$query = pp_query("SELECT * FROM ".$pixelpost_db_prefix."categories ORDER BY ".$browse_order_by);
 
-while(list($id,$name,$alt_name) = mysql_fetch_row($query))
+while(list($id,$name,$alt_name) = pp_fetch_row($query))
 {
 	if ($language_abr == $default_language_abr)
 	{

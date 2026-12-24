@@ -58,25 +58,44 @@ if(isset($_GET['view']) AND $_GET['view'] == "options")
 			 */
 			sql_query("
 			UPDATE `".$pixelpost_db_prefix."config` SET
-			`sitetitle`				=  '".clean($_POST['new_site_title'])."',
-			`subtitle`				=  '".clean($_POST['new_sub_title'])."',
-			`siteurl`				=  '".clean($site_url)."',
-			`commentemail`			=  '".clean($_POST['new_commentemail'])."',
-			`htmlemailnote`			=  '".clean($_POST['new_htmlemailnote'])."',
-			`global_comments`		=  '".clean($_POST['global_comments'])."',
-			`markdown`				=  '".clean($_POST['markdown'])."',
-			`exif`					=  '".clean($_POST['exif'])."',
-			`visitorbooking`		=  '".clean($_POST['visitorbooking'])."',
-			`daysafterlastpost`		=  '".(int) $_POST['daysafterlastpost']."',
-			`rsstype`				=  '".clean($_POST['rsstype'])."',
-			`feed_discovery`		=  '".clean($_POST['feed_discovery'])."',
-			`feeditems`				=  '".(int) $_POST['feeditems']."',
-			`feed_title`			=  '".clean($_POST['feed_title'])."',
-			`feed_description`		=  '".clean($_POST['feed_description'])."',
-			`feed_copyright`		=  '".clean($_POST['feed_copyright'])."',
-			`allow_comment_feed`	=  '".clean($_POST['allow_comment_feed'])."',
-			`feed_enclosure`		=  '".clean($_POST['allow_feed_enclosure'])."'
-			");
+			`sitetitle`				=  ?,
+			`subtitle`				=  ?,
+			`siteurl`				=  ?,
+			`commentemail`			=  ?,
+			`htmlemailnote`			=  ?,
+			`global_comments`		=  ?,
+			`markdown`				=  ?,
+			`exif`					=  ?,
+			`visitorbooking`		=  ?,
+			`daysafterlastpost`		=  ?,
+			`rsstype`				=  ?,
+			`feed_discovery`		=  ?,
+			`feeditems`				=  ?,
+			`feed_title`			=  ?,
+			`feed_description`		=  ?,
+			`feed_copyright`		=  ?,
+			`allow_comment_feed`	=  ?,
+			`feed_enclosure`		=  ?
+			", array(
+				$_POST['new_site_title'],
+				$_POST['new_sub_title'],
+				$site_url,
+				$_POST['new_commentemail'],
+				$_POST['new_htmlemailnote'],
+				$_POST['global_comments'],
+				$_POST['markdown'],
+				$_POST['exif'],
+				$_POST['visitorbooking'],
+				(int) $_POST['daysafterlastpost'],
+				$_POST['rsstype'],
+				$_POST['feed_discovery'],
+				(int) $_POST['feeditems'],
+				$_POST['feed_title'],
+				$_POST['feed_description'],
+				$_POST['feed_copyright'],
+				$_POST['allow_comment_feed'],
+				$_POST['allow_feed_enclosure']
+			));
 			
 			/**
 			 * Update default and alternative languages
@@ -86,9 +105,9 @@ if(isset($_GET['view']) AND $_GET['view'] == "options")
 			{
 				sql_query("
 				UPDATE `".$pixelpost_db_prefix."config` SET
-				`langfile`		=  '".clean($_POST['new_lang'])."',
-				`altlangfile`	=  '".clean($_POST['alt_lang'])."'
-				");
+				`langfile`		=  ?,
+				`altlangfile`	=  ?
+				", array($_POST['new_lang'], $_POST['alt_lang']));
 			}
 			else
 			{
@@ -104,9 +123,9 @@ if(isset($_GET['view']) AND $_GET['view'] == "options")
 			{
 				sql_query("
 				UPDATE `".$pixelpost_db_prefix."config` SET
-				`feed_external`			=  '".clean($_POST['feed_external'])."',
-				`feed_external_type`	=  '".clean($_POST['feed_external_type'])."'
-				");
+				`feed_external`			=  ?,
+				`feed_external_type`	=  ?
+				", array($_POST['feed_external'], $_POST['feed_external_type']));
 			}
 			
 			/**
@@ -135,17 +154,17 @@ if(isset($_GET['view']) AND $_GET['view'] == "options")
          	 *
          	 */
 			sql_query("UPDATE `".$pixelpost_db_prefix."config` SET
-			`template`		=  '".clean($_POST['new_template'])."',
-			`dateformat`	=  '".clean($_POST['new_dateformat'])."',
-			`calendar`		=  '".clean($_POST['cal'])."'
-			");
+			`template`		=  ?,
+			`dateformat`	=  ?,
+			`calendar`		=  ?
+			", array($_POST['new_template'], $_POST['new_dateformat'], $_POST['cal']));
 			
 			if($_POST['catformat'] != '')
 			{
 				if($_POST['catformat'] != 'custom')
 				{	// selected from the drop box
 					$startcatformat	= '';
-					$endcatformat	= clean($_POST['catformat']);
+					$endcatformat	= $_POST['catformat'];
 					if($_POST['catformat'] == '[')
 					{
 						$startcatformat	= '[';
@@ -154,15 +173,15 @@ if(isset($_GET['view']) AND $_GET['view'] == "options")
 				}
 				else
 				{	// custom format
-					$startcatformat	= clean($_POST['startcatformat']);
-					$endcatformat	= clean($_POST['endcatformat']);
+					$startcatformat	= $_POST['startcatformat'];
+					$endcatformat	= $_POST['endcatformat'];
 				}
 				
 				sql_query("
 				UPDATE `".$pixelpost_db_prefix."config` SET
-				`catgluestart`	=  '" .$startcatformat ."',
-				`catglueend`	=  '" .$endcatformat ."'
-				");
+				`catgluestart`	=  ?,
+				`catglueend`	=  ?
+				", array($startcatformat, $endcatformat));
 			}
 			
 			/**
@@ -192,13 +211,13 @@ if(isset($_GET['view']) AND $_GET['view'] == "options")
          	 *
          	 */
 			sql_query("UPDATE `".$pixelpost_db_prefix."config` SET
-			`thumbnumber`		=  '".clean($_POST['thumbnumber'])."',
-			`crop`				=  '".clean($_POST['new_crop'])."',
-			`thumbwidth`		=  '".clean($_POST['thumbwidth'])."',
-			`thumbheight`		=  '".clean($_POST['thumbheight'])."',
-			`compression`		=  '".clean($_POST['new_compression'])."',
-			`thumb_sharpening`	=  '".clean($_POST['new_thumb_sharpening'])."'
-			");
+			`thumbnumber`		=  ?,
+			`crop`				=  ?,
+			`thumbwidth`		=  ?,
+			`thumbheight`		=  ?,
+			`compression`		=  ?,
+			`thumb_sharpening`	=  ?
+			", array($_POST['thumbnumber'], $_POST['new_crop'], $_POST['thumbwidth'], $_POST['thumbheight'], $_POST['new_compression'], $_POST['new_thumb_sharpening']));
 			        	
         }	// END updateuser
         elseif(isset($_GET['optaction']) AND $_GET['optaction'] == 'updatethumb' AND isset($_POST['regenerate']) AND isset($_POST['do']) AND $_POST['do'] == 'do')
@@ -209,9 +228,9 @@ if(isset($_GET['view']) AND $_GET['view'] == "options")
          	 *
          	 */
 			sql_query("UPDATE `".$pixelpost_db_prefix."config` SET
-			`thumbwidth`		=  '".clean($_POST['thumbwidth'])."',
-			`thumbheight`		=  '".clean($_POST['thumbheight'])."'
-			");
+			`thumbwidth`		=  ?,
+			`thumbheight`		=  ?
+			", array($_POST['thumbwidth'], $_POST['thumbheight']));
 			
 			/**
          	 * Temporarily raise memory limit to 65M
@@ -228,12 +247,12 @@ if(isset($_GET['view']) AND $_GET['view'] == "options")
          	 */
 			if(function_exists('gd_info'))
 			{
-				$image	= mysql_query("SELECT `image` FROM `{$pixelpost_db_prefix}pixelpost`");
+				$image	= pp_query("SELECT `image` FROM `{$pixelpost_db_prefix}pixelpost`");
 
 				$dir	= rtrim($cfgrow['imagepath'],"/");
 
 				$thumbnail_counter = 0;
-				while($row = mysql_fetch_assoc($image))
+				while($row = pp_fetch_assoc($image))
 				{	
 					if(file_exists($dir.'/'.$row['image']))
 					{
@@ -282,11 +301,11 @@ if(isset($_GET['view']) AND $_GET['view'] == "options")
     		 */
     		sql_query("
     		UPDATE `".$pixelpost_db_prefix."config` SET
-    		`token`					=  '".clean($_POST['token'])."',
-    		`token_time`			=  '".(int) $_POST['token_time']."',
-    		`comment_timebetween`	=  '".(int) $_POST['comment_timebetween']."',
-    		`max_uri_comments`		=  '".(int) $_POST['max_uri_comment']."'
-    		");
+    		`token`					=  ?,
+    		`token_time`			=  ?,
+    		`comment_timebetween`	=  ?,
+    		`max_uri_comments`		=  ?
+    		", array($_POST['token'], (int) $_POST['token_time'], (int) $_POST['comment_timebetween'], (int) $_POST['max_uri_comment']));
     		
     		/**
 			 * Refresh the settings
@@ -319,9 +338,9 @@ if(isset($_GET['view']) AND $_GET['view'] == "options")
                 	
                 	sql_query("
                 	UPDATE `".$pixelpost_db_prefix."config` SET
-                	`admin`		=  '".clean($_POST['new_admin_user'])."',
-                	`password`	=  '$new_pass'
-                	");
+                	`admin`		=  ?,
+                	`password`	=  ?
+                	", array($_POST['new_admin_user'], $new_pass));
                 	
                 	echo "<div class='content confirm'>$admin_lang_optn_pass_chngd_txt</div>";
                 	
@@ -343,10 +362,10 @@ if(isset($_GET['view']) AND $_GET['view'] == "options")
          	 */
         	sql_query("
         	UPDATE `".$pixelpost_db_prefix."config` SET
-        	`timezone`			=  '".clean($_POST['timezone'])."',
-        	`email`				=  '".clean($_POST['new_email'])."',
-        	`admin_langfile`	=  '".clean($_POST['new_admin_lang'])."'
-        	");
+        	`timezone`			=  ?,
+        	`email`				=  ?,
+        	`admin_langfile`	=  ?
+        	", array($_POST['timezone'], $_POST['new_email'], $_POST['new_admin_lang']));
 			
 			
 			/**
@@ -379,12 +398,12 @@ if(isset($_GET['view']) AND $_GET['view'] == "options")
 			 */
 			sql_query("
 			UPDATE `".$pixelpost_db_prefix."config` SET
-			`thumbnailpath`		=  '".clean($_POST['new_thumbnail_path'])."',
-			`imagepath`			=  '".clean($_POST['new_image_path'])."',
-			`timestamp`			=  '".clean($_POST['timestamp'])."',
-			`display_sort_by`	=  '".clean($_POST['display_sort_by'])."',
-			`display_order`		=  '".clean($_POST['display_order'])."'
-			");
+			`thumbnailpath`		=  ?,
+			`imagepath`			=  ?,
+			`timestamp`			=  ?,
+			`display_sort_by`	=  ?,
+			`display_order`		=  ?
+			", array($_POST['new_thumbnail_path'], $_POST['new_image_path'], $_POST['timestamp'], $_POST['display_sort_by'], $_POST['display_order']));
 			
 			/**
 			 * Refresh the settings
@@ -438,14 +457,14 @@ if(isset($_GET['view']) AND $_GET['view'] == "options")
 				 * Query the database and pullout the default pixelpost language array.
 				 *
 				 */
-				$query = mysql_query("SELECT * FROM `".$pixelpost_db_prefix."localization`");
-				$row   = mysql_fetch_array($query,MYSQL_ASSOC);
+				$query = pp_query("SELECT * FROM `".$pixelpost_db_prefix."localization`");
+				$row   = pp_fetch_array($query,MYSQL_ASSOC);
 				
 				/**
 				 * Unserialize the defualt language array using the UTF8 safe unserialize function, mb_unserialize.
 				 *
 				 */
-				$pp_supp_lang = mb_unserialize(stripslashes($row['pp_supp_lang']));
+				$pp_supp_lang = mb_unserialize($row['pp_supp_lang']);
 				
 				/**
 				 * If a user supplied language array exists,
@@ -455,7 +474,7 @@ if(isset($_GET['view']) AND $_GET['view'] == "options")
 				 */
 				if(!empty($row['user_supp_lang']))
 				{
-					$user_supp_lang = mb_unserialize(stripslashes($row['user_supp_lang']));
+					$user_supp_lang = mb_unserialize($row['user_supp_lang']);
 					$pp_supp_lang   = array_merge($pp_supp_lang, $user_supp_lang);
 				}
 				
@@ -490,8 +509,8 @@ if(isset($_GET['view']) AND $_GET['view'] == "options")
 					 * Query the database and pullout the user supplied language array.
 					 *
 					 */
-					$query = mysql_query("SELECT `user_supp_lang` FROM `".$pixelpost_db_prefix."localization`");
-					$row   = mysql_fetch_array($query,MYSQL_ASSOC);
+					$query = pp_query("SELECT `user_supp_lang` FROM `".$pixelpost_db_prefix."localization`");
+					$row   = pp_fetch_array($query,MYSQL_ASSOC);
 					
 					/**
 					 * If a user supplied language array already exists,
@@ -501,7 +520,7 @@ if(isset($_GET['view']) AND $_GET['view'] == "options")
 					 */
 					if(!empty($row['user_supp_lang']))
 					{
-						$user_supp_lang = mb_unserialize(stripslashes($row['user_supp_lang']));
+						$user_supp_lang = mb_unserialize($row['user_supp_lang']);
 						$user_supp_lang_new = array_merge($user_supp_lang, $user_supp_lang_new);
 					}
 					
@@ -509,11 +528,11 @@ if(isset($_GET['view']) AND $_GET['view'] == "options")
 					 * Serialize the new array and insert it back into the database
 					 *
 					 */
-					$user_supp_lang_new = addslashes(serialize($user_supp_lang_new));
+					$user_supp_lang_new = serialize($user_supp_lang_new);
 					
 					//var_dump($user_supp_lang_new);
 					
-					$query = mysql_query("UPDATE `".$pixelpost_db_prefix."localization` SET `user_supp_lang` = '$user_supp_lang_new' WHERE `id` = '1'");
+					$query = pp_query("UPDATE `".$pixelpost_db_prefix."localization` SET `user_supp_lang` = ? WHERE `id` = '1'", array($user_supp_lang_new));
 					
 					/**
 					 * Flag that clears the text boxes upon successfully adding a new language
@@ -531,14 +550,14 @@ if(isset($_GET['view']) AND $_GET['view'] == "options")
 			 * Query the database and pullout the default pixelpost language array.
 			 *
 			 */
-			$query = mysql_query("SELECT `user_supp_lang` FROM `".$pixelpost_db_prefix."localization`");
-			$row   = mysql_fetch_array($query,MYSQL_ASSOC);
+			$query = pp_query("SELECT `user_supp_lang` FROM `".$pixelpost_db_prefix."localization`");
+			$row   = pp_fetch_array($query,MYSQL_ASSOC);
 			
 			/**
 			 * Unserialize the defualt language array using the UTF8 safe unserialize function, mb_unserialize.
 			 *
 			 */
-			$user_supp_lang = mb_unserialize(stripslashes($row['user_supp_lang']));
+			$user_supp_lang = mb_unserialize($row['user_supp_lang']);
 			
 			
 			$user_supp_lang_new = array();
@@ -554,11 +573,11 @@ if(isset($_GET['view']) AND $_GET['view'] == "options")
 			 * Serialize the new array and insert it back into the database
 			 *
 			 */
-			$user_supp_lang_new = addslashes(serialize($user_supp_lang_new));
+			$user_supp_lang_new = serialize($user_supp_lang_new);
 			
 			//var_dump($user_supp_lang_new);
 			
-			$query = mysql_query("UPDATE `".$pixelpost_db_prefix."localization` SET `user_supp_lang` = '$user_supp_lang_new' WHERE `id` = '1'");
+			$query = pp_query("UPDATE `".$pixelpost_db_prefix."localization` SET `user_supp_lang` = ? WHERE `id` = '1'", array($user_supp_lang_new));
 		}
 	}	// END advanced / localization
 	
@@ -679,9 +698,9 @@ if(isset($_GET['view']) AND $_GET['view'] == "options")
 	 * Get the config row again after updates
 	 *
 	 */
-	if($cfgquery = mysql_query("SELECT * FROM `".$pixelpost_db_prefix."config`"))
+	if($cfgquery = pp_query("SELECT * FROM `".$pixelpost_db_prefix."config`"))
 	{
-		$cfgrow = mysql_fetch_assoc($cfgquery);
+		$cfgrow = pp_fetch_assoc($cfgquery);
 	}
 	
 	eval_addon_admin_workspace_menu("options","options");
@@ -1810,14 +1829,14 @@ EOE;
 		 * Query the database and pullout the language array(s).
 		 *
 		 */
-		$query = mysql_query("SELECT * FROM `".$pixelpost_db_prefix."localization`");
-		$row   = mysql_fetch_array($query,MYSQL_ASSOC);
+		$query = pp_query("SELECT * FROM `".$pixelpost_db_prefix."localization`");
+		$row   = pp_fetch_array($query,MYSQL_ASSOC);
 		
 		/**
 		 * Unserialize the defualt language array using the UTF8 safe unserialize function, mb_unserialize.
 		 *
 		 */
-		$pp_supp_lang = mb_unserialize(stripslashes($row['pp_supp_lang']));
+		$pp_supp_lang = mb_unserialize($row['pp_supp_lang']);
 		
 		/**
 		 * If a user supplied language array exists,
@@ -1827,7 +1846,7 @@ EOE;
 		 */
 		if(!empty($row['user_supp_lang']))
 		{
-			$user_supp_lang = mb_unserialize(stripslashes($row['user_supp_lang']));
+			$user_supp_lang = mb_unserialize($row['user_supp_lang']);
 			$pp_supp_lang   = array_merge($pp_supp_lang, $user_supp_lang);
 		}
 		
@@ -1972,8 +1991,8 @@ function options_anti_spam_html($additional_msg)
 	$ref_list	= get_ref_ban_list();
 
 	$query	= "SELECT `acceptable_num_links` FROM `{$pixelpost_db_prefix}banlist` LIMIT 1";
-	$result	= mysql_query($query)or die( mysql_error());
-	if($row = mysql_fetch_row($result))
+	$result	= pp_query($query)or die( pp_db_error());
+	if($row = pp_fetch_row($result))
 	{
 		$acceptable_num_links = $row[0];
 	}

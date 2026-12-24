@@ -36,7 +36,7 @@ $javafile = "../includes/12cropimage.js";   //Relative path to js-file
 global $txt, $imgW,$imgH, $imgProp, $spacer, $redirect, $javafile, $crw, $crh, $org, $res;
 
 /* start up mysql */
-mysql_error();
+pp_db_error();
 
 // if the user selected '12c' as the cropping tool
 if(isset($_GET['x']) AND $_GET['x'] == '12cropthumb')
@@ -58,8 +58,8 @@ if(isset($_GET['x']) AND $_GET['x'] == '12cropthumb')
 }
 
 // get specified thumbnail width and height
-$cfgquery   = mysql_query("SELECT * FROM `".$pixelpost_db_prefix."config`");
-$cfgrow     = mysql_fetch_array($cfgquery,MYSQL_ASSOC);
+$cfgquery   = pp_query("SELECT * FROM `".$pixelpost_db_prefix."config`");
+$cfgrow     = pp_fetch_array($cfgquery,MYSQL_ASSOC);
 $max_width  = $cfgrow['thumbwidth'];
 $max_height = $cfgrow['thumbheight'];
 
@@ -89,8 +89,8 @@ function setsize_cropdiv($file)
 {
     global $pixelpost_db_prefix, $crw, $crh, $spacer;
     
-    $cfgquery = mysql_query("SELECT * FROM `".$pixelpost_db_prefix."config`");
-    $cfgrow   = mysql_fetch_array($cfgquery,MYSQL_ASSOC);
+    $cfgquery = pp_query("SELECT * FROM `".$pixelpost_db_prefix."config`");
+    $cfgrow   = pp_fetch_array($cfgquery,MYSQL_ASSOC);
     
     // credit to codewalkers.com - there is 90% a tutorial there
     $max_width  = $cfgrow['thumbwidth'];
@@ -147,8 +147,8 @@ function createthumbnail_12crop($w,$h,$dw,$dh,$file)
 {
     global $pixelpost_db_prefix;
     
-    $cfgquery = mysql_query("SELECT * FROM `".$pixelpost_db_prefix."config`");
-    $cfgrow = mysql_fetch_array($cfgquery,MYSQL_ASSOC);
+    $cfgquery = pp_query("SELECT * FROM `".$pixelpost_db_prefix."config`");
+    $cfgrow = pp_fetch_array($cfgquery,MYSQL_ASSOC);
     
     // credit to codewalkers.com - there is 90% a tutorial there
     $max_width  = $cfgrow['thumbwidth'];

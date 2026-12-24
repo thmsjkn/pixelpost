@@ -4,6 +4,7 @@
 // $Id$
 
 require_once __DIR__ . '/php8_compat.php';
+require_once __DIR__ . '/db.php';
 
 /**
  * PP_unregister_GLOBALS() - Turn register globals off
@@ -181,20 +182,20 @@ function check_email_address($email)
 function Get_Pixelpost_Version($prefix)
 {
 	// First, check to see if we are >= v1.4
-	$query = mysql_query("SELECT `version` FROM `{$prefix}version` ORDER BY `version` DESC LIMIT 1");
+	$query = pp_query("SELECT `version` FROM `{$prefix}version` ORDER BY `version` DESC LIMIT 1");
 	if($query)
 	{
-		if($row = mysql_fetch_array($query,MYSQL_NUM))
+		if($row = pp_fetch_array($query,MYSQL_NUM))
 		{
 			if($row[0] > 1.3) return $row[0];
 		}
 	}
 
 	// Second, check to see if we are installed?
-	$query = @mysql_query("SELECT COUNT(admin) FROM `{$prefix}config`");
+	$query = @pp_query("SELECT COUNT(admin) FROM `{$prefix}config`");
 	if($query)
 	{
-		if($row = mysql_fetch_array($query,MYSQL_NUM))
+		if($row = pp_fetch_array($query,MYSQL_NUM))
 		{
 			if($row[0] > 0) return 1.3;	// This could also be 1.2, but that is okay
 		}
@@ -212,9 +213,9 @@ function print_comments($imageid)
 
 	$image_comments = '<ul>';
 	
-	$cquery = mysql_query("SELECT `datetime`, `message`, `name`, `url`, `email` FROM `".$pixelpost_db_prefix."comments` WHERE `parent_id` = '".$imageid."' AND `publish` = 'yes' ORDER BY `id` ASC");
+	$cquery = pp_query("SELECT `datetime`, `message`, `name`, `url`, `email` FROM `".$pixelpost_db_prefix."comments` WHERE `parent_id` = ? AND `publish` = 'yes' ORDER BY `id` ASC", array((int) $imageid));
 	$comment_count = 0;
-	while(list($comment_datetime, $comment_message, $comment_name, $comment_url, $comment_email) = mysql_fetch_row($cquery))
+	while(list($comment_datetime, $comment_message, $comment_name, $comment_url, $comment_email) = pp_fetch_row($cquery))
 	{
 		$comment_name	 = pullout($comment_name);
 		$comment_email	 = pullout($comment_email);
@@ -287,8 +288,8 @@ function createthumbnail($file)
 	
 	$img = null;
 	
-	$cfgquery = mysql_query("SELECT * FROM `".$pixelpost_db_prefix."config`");
-	$cfgrow   = mysql_fetch_array($cfgquery,MYSQL_ASSOC);
+	$cfgquery = pp_query("SELECT * FROM `".$pixelpost_db_prefix."config`");
+	$cfgrow   = pp_fetch_array($cfgquery,MYSQL_ASSOC);
 	
 	// credit to codewalkers.com - there is 90% a tutorial there
 	$max_width  = $cfgrow['thumbwidth'];
@@ -533,28 +534,27 @@ function unsharp_mask($img, $sharpeningsetting){
    return $img; 
 } 
 
-function sql_query($str)
+function sql_query($str, $params = array())
 {
-	$query = "$str";
-	$result = mysql_query($query) || die(mysql_error());
+	$result = pp_query($str, $params) || die(pp_db_error());
+	return $result;
 }
 
-function sql_array($str)
+function sql_array($str, $params = array())
 {
-	$query = mysql_query($str) or die( mysql_error());
-	$row = mysql_fetch_array($query,MYSQL_BOTH);
+	$query = pp_query($str, $params) or die( pp_db_error());
+	$row = pp_fetch_array($query, PDO::FETCH_BOTH);
 	return $row;
 }
 
 function clean($str)
 {
-	$str = addslashes($str);
-	return $str;
+	return (string) $str;
 }
 
 function pullout($str)
 {
-	$str = stripslashes($str);
+	$str = stripslashes((string) $str);
 	return $str;
 }
 
@@ -570,8 +570,13 @@ function clean_url($str)
  */
 function mb_unserialize($serial_str)
 {
-    $serial_str = preg_replace('!s:(\d+):"(.*?)";!se', "'s:'.strlen('$2').':\"$2\";'", $serial_str);
-    return unserialize($serial_str);
+	if (!is_string($serial_str) || $serial_str === '') {
+		return false;
+	}
+	$serial_str = preg_replace_callback('!s:(\d+):"(.*?)";!s', function ($matches) {
+		return 's:' . strlen($matches[2]) . ':"' . $matches[2] . '";';
+	}, $serial_str);
+	return unserialize($serial_str);
 }
 
 /**
@@ -588,7 +593,7 @@ function book_visitor($str)
 		$host = $_SERVER['HTTP_HOST'];
 		if(isset($_SERVER['HTTP_REFERER']))
 		{
-			$referer     = addslashes($_SERVER['HTTP_REFERER']);
+			$referer     = $_SERVER['HTTP_REFERER'];
 			$refererhost = parse_url($referer);
 			$refererhost = $refererhost['host'];
 			if($refererhost == $host)
@@ -600,11 +605,12 @@ function book_visitor($str)
 		{
 			$referer="";
 		}
-		$ua   = addslashes($_SERVER['HTTP_USER_AGENT']);
+		$ua   = isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : '';
 		$ip   = $_SERVER['REMOTE_ADDR'];
-		$ruri = addslashes($_SERVER['REQUEST_URI']);
+		$ruri = $_SERVER['REQUEST_URI'];
+		$table = preg_replace('/[^A-Za-z0-9_]/', '', $str);
 		
-		$query = mysql_query("INSERT INTO `$str`(`id`,`datetime`,`host`,`referer`,`ua`,`ip`,`ruri`) VALUES (NULL,'$datetime','$host','$referer','$ua','$ip','$ruri')");
+		pp_query("INSERT INTO `$table`(`id`,`datetime`,`host`,`referer`,`ua`,`ip`,`ruri`) VALUES (NULL,?,?,?,?,?,?)", array($datetime, $host, $referer, $ua, $ip, $ruri));
 	}
 }
 
@@ -625,23 +631,10 @@ function start_mysql($config_file = 'includes/pixelpost.php', $request_uri = 'fr
 	
 	if(!file_exists($config_file))
 	{
-		show_splash("Connect DB Error: ". mysql_error()." Cause #1",$dir);
-	}
-		
-	if(!mysql_connect($pixelpost_db_host, $pixelpost_db_user, $pixelpost_db_pass))
-	{
-		if($request_uri == 'admin')
-		{
-			header("Location: install.php?view=db_fix");
-			exit;
-		}
-		else
-		{
-			show_splash("Connect DB Error: ". mysql_error()." Cause #2",$dir);
-		}
+		show_splash("Connect DB Error: ". pp_db_error()." Cause #1",$dir);
 	}
 
-	if(!mysql_select_db($pixelpost_db_pixelpost))
+	if(!pp_db_connect($pixelpost_db_host, $pixelpost_db_pixelpost, $pixelpost_db_user, $pixelpost_db_pass))
 	{
 		if($request_uri == 'admin')
 		{
@@ -650,7 +643,7 @@ function start_mysql($config_file = 'includes/pixelpost.php', $request_uri = 'fr
 		}
 		else
 		{
-			show_splash("Select DB Error: ". mysql_error()." Cause #2",$dir);
+			show_splash("Connect DB Error: ". pp_db_error()." Cause #2",$dir);
 		}
 	}
 }
@@ -712,8 +705,8 @@ function category_list_as_table($categories, $cfgrow)
 	if(!is_array($categories)){ $categories = array(); }
 	
 	// get the id and name of the first entered category, default category.
-	$query = mysql_query("SELECT * FROM `".$pixelpost_db_prefix."categories` ORDER BY `id` ASC LIMIT 0,1");
-	list($firstid,$firstname) = mysql_fetch_row($query);
+	$query = pp_query("SELECT * FROM `".$pixelpost_db_prefix."categories` ORDER BY `id` ASC LIMIT 0,1");
+	list($firstid,$firstname) = pp_fetch_row($query);
 	
 	$getid = isset($_GET['id']);
 	$getid = intval($getid);
@@ -721,14 +714,14 @@ function category_list_as_table($categories, $cfgrow)
 	// begin of category-list as a table
 	
 	$x = 0;
-	$query = mysql_query("SELECT t1.id, `name`, `alt_name`, `image_id` FROM `".$pixelpost_db_prefix."categories` AS t1 LEFT JOIN `".$pixelpost_db_prefix."catassoc` t2 ON t2.cat_id = t1.id AND t2.image_id = '$getid' ORDER BY t1.name");
-	while(list($id,$name) = mysql_fetch_row($query))
+	$query = pp_query("SELECT t1.id, `name`, `alt_name`, `image_id` FROM `".$pixelpost_db_prefix."categories` AS t1 LEFT JOIN `".$pixelpost_db_prefix."catassoc` t2 ON t2.cat_id = t1.id AND t2.image_id = ? ORDER BY t1.name", array((int) $getid));
+	while(list($id,$name) = pp_fetch_row($query))
 	{
 		echo "<table id='cattable'><tr>";
 		
 		$catcounter = 0;
-		$query = mysql_query("SELECT t1.id, `name`, `alt_name`, `image_id` FROM `".$pixelpost_db_prefix."categories` AS t1 LEFT JOIN `".$pixelpost_db_prefix."catassoc` t2 ON t2.cat_id = t1.id AND t2.image_id = '$getid' ORDER BY t1.name");
-		while(list($id,$name,$alt_name,$image_id) = mysql_fetch_row($query))
+		$query = pp_query("SELECT t1.id, `name`, `alt_name`, `image_id` FROM `".$pixelpost_db_prefix."categories` AS t1 LEFT JOIN `".$pixelpost_db_prefix."catassoc` t2 ON t2.cat_id = t1.id AND t2.image_id = ? ORDER BY t1.name", array((int) $getid));
+		while(list($id,$name,$alt_name,$image_id) = pp_fetch_row($query))
 		{
 			$name = pullout($name);
 			
@@ -785,7 +778,7 @@ function add_new_addons_2table($dir){
 
 	global $pixelpost_db_prefix;
 
-	$query = mysql_query("SELECT * FROM `".$pixelpost_db_prefix."addons` LIMIT 1");
+	$query = pp_query("SELECT * FROM `".$pixelpost_db_prefix."addons` LIMIT 1");
 	if($query){
 	
 		$str = '';
@@ -836,8 +829,8 @@ function add_new_addons_2table($dir){
 												$query = "INSERT INTO `{$pixelpost_db_prefix}addons` VALUES ( NULL, '$filename', 'off', 'normal')";
 												break; 	
 										}
-										mysql_query($query);
-										if(mysql_error()){ echo 'Failed to insert addon: ' .$filename .'.php'; }
+										pp_query($query);
+										if(pp_db_error()){ echo 'Failed to insert addon: ' .$filename .'.php'; }
 									}
 								}
 								closedir($handle_subdir);
@@ -870,8 +863,8 @@ function add_new_addons_2table($dir){
 								$query = "INSERT INTO {$pixelpost_db_prefix}addons VALUES ( NULL, '$filename', 'off', 'normal')";
 								break; 	
 						}
-						mysql_query( $query);
-						if(mysql_error()){ echo 'Failed to insert addon: ' .$filename .'.php'; }
+						pp_query( $query);
+						if(pp_db_error()){ echo 'Failed to insert addon: ' .$filename .'.php'; }
 					}
 				}
 			}
@@ -888,16 +881,16 @@ function delete_obsolete_addon($dir)
 {
 	global $pixelpost_db_prefix;
 
-	$query = mysql_query("SELECT * FROM `".$pixelpost_db_prefix."addons` LIMIT 1");
+	$query = pp_query("SELECT * FROM `".$pixelpost_db_prefix."addons` LIMIT 1");
 	if($query)
 	{
-		$query = mysql_query("SELECT `id`, `addon_name` FROM `".$pixelpost_db_prefix."addons`");
-		while(@list($id, $addon_name) = mysql_fetch_row($query))
+		$query = pp_query("SELECT `id`, `addon_name` FROM `".$pixelpost_db_prefix."addons`");
+		while(@list($id, $addon_name) = pp_fetch_row($query))
 		{
 			if(!file_exists($dir.$addon_name.'.php'))
 			{
-				mysql_query("DELETE FROM `".$pixelpost_db_prefix."addons` WHERE `id` = '$id'");
-				if(mysql_error()){ echo 'Failed to delete the addon_name: '.$addon_name; }
+				pp_query("DELETE FROM `".$pixelpost_db_prefix."addons` WHERE `id` = '$id'");
+				if(pp_db_error()){ echo 'Failed to delete the addon_name: '.$addon_name; }
 			}
 		}
 	}
@@ -910,9 +903,8 @@ function delete_obsolete_addon($dir)
 function check_addon_exists($name,$db_prefix)
 {
 	$returnvalue = FALSE;
-	$query = "select id from {$db_prefix}addons where addon_name='$name'";
-	$query = mysql_query($query);
-	while (list($id)= mysql_fetch_row($query))
+	$query = pp_query("select id from {$db_prefix}addons where addon_name=?", array($name));
+	while (list($id)= pp_fetch_row($query))
 	{
 		if (is_numeric($id))	$returnvalue = TRUE;
 	}
@@ -927,7 +919,7 @@ function is_table_created($table_name)
 {
 	global $pixelpost_db_prefix;
 
-	$query = mysql_query("SELECT `id` FROM `{$pixelpost_db_prefix}".$table_name."` LIMIT 1");
+	$query = pp_query("SELECT `id` FROM `{$pixelpost_db_prefix}".$table_name."` LIMIT 1");
 	
 	if(!$query)
 	{
@@ -951,11 +943,11 @@ function is_field_exists($fieldname,$table)
 	$attention_call = '';
 	if($table != '')
 	{
-		$result_id = mysql_list_fields($pixelpost_db_pixelpost, $table);
+		$result_id = pp_list_fields($pixelpost_db_pixelpost, $table);
 		
-		for($t = 0; $t < mysql_num_fields($result_id); $t++)
+		for($t = 0; $t < pp_num_fields($result_id); $t++)
 		{
-			$msql_fname = mysql_field_name($result_id, $t);
+			$msql_fname = pp_field_name($result_id, $t);
 
 			if(strtolower($fieldname) == strtolower($msql_fname))
 			{
@@ -1080,9 +1072,9 @@ function create_admin_addon_array()
 	
 	if(isset($_GET['view']) AND $_GET['view'] != "addons" OR !isset($_GET['view']))
 	{
-		$addons = mysql_query("SELECT * FROM `{$pixelpost_db_prefix}addons` WHERE `status` = 'on' AND `type` = 'admin' ORDER BY `id` ASC");  
+		$addons = pp_query("SELECT * FROM `{$pixelpost_db_prefix}addons` WHERE `status` = 'on' AND `type` = 'admin' ORDER BY `id` ASC");  
 
-		while(list($id, $filename, $status, $addon_type) = mysql_fetch_row($addons))
+		while(list($id, $filename, $status, $addon_type) = pp_fetch_row($addons))
 		{
 			require_once(ADDON_DIR.$filename.'.php');
 		}
@@ -1097,9 +1089,9 @@ function create_front_addon_array()
 {
 	global $addon_front_functions, $pixelpost_db_prefix;
 	
-	$query = mysql_query("SELECT * FROM `{$pixelpost_db_prefix}addons` WHERE `status` = 'on' AND `type` = 'front'");
+	$query = pp_query("SELECT * FROM `{$pixelpost_db_prefix}addons` WHERE `status` = 'on' AND `type` = 'front'");
 		
-	while(list($id, $filename, $status, $addon_type) = mysql_fetch_row($query))
+	while(list($id, $filename, $status, $addon_type) = pp_fetch_row($query))
 	{
 		include_once(ADDON_DIR.$filename.'.php');
 	}
@@ -1234,37 +1226,18 @@ function update_banlist()
 		{
 			$banlist = str_replace( "\r\n", "\n", $_POST['moderation_list']);
 			$banlist = str_replace( "\r", "\n", $banlist);
-			if(version_compare(phpversion(),"4.3.0")=="-1")
-			{
-				$banlist = mysql_escape_string($banlist);
-			}
-			else
-			{
-				$banlist = mysql_real_escape_string($banlist);
-			}
 
-			$query = "UPDATE `{$pixelpost_db_prefix}banlist` SET `moderation_list` = '$banlist' LIMIT 1";
-			mysql_query($query) ;
-			if(mysql_error()){ $result .= "$admin_lang_spam_err_2".mysql_error()."<br/>"; }
+			pp_query("UPDATE `{$pixelpost_db_prefix}banlist` SET `moderation_list` = ? LIMIT 1", array($banlist));
+			if(pp_db_error()){ $result .= "$admin_lang_spam_err_2".pp_db_error()."<br/>"; }
 		}
 		// black list
 		if(isset( $_POST['blacklist']))
 		{
 			$banlist = str_replace( "\r\n", "\n", $_POST['blacklist']);
 			$banlist = str_replace( "\r", "\n", $banlist);
-			
-			if(version_compare(phpversion(),"4.3.0")=="-1")
-			{
-				$banlist = mysql_escape_string($banlist);
-			}
-			else
-			{
-				$banlist = mysql_real_escape_string($banlist);
-			}
 
-			$query = "UPDATE `{$pixelpost_db_prefix}banlist` SET `blacklist` = '$banlist' LIMIT 1";
-			mysql_query($query) ;
-			if(mysql_error()){ $result .= "$admin_lang_spam_err_3".mysql_error()."<br/>"; }
+			pp_query("UPDATE `{$pixelpost_db_prefix}banlist` SET `blacklist` = ? LIMIT 1", array($banlist));
+			if(pp_db_error()){ $result .= "$admin_lang_spam_err_3".pp_db_error()."<br/>"; }
 		}
 		// referer ban list
 		if(isset($_POST['ref_ban_list']))
@@ -1272,27 +1245,16 @@ function update_banlist()
 			$banlist = str_replace( "\r\n", "\n", $_POST['ref_ban_list']);
 			$banlist = str_replace( "\r", "\n", $banlist);
 
-			if(version_compare(phpversion(), "4.3.0")=="-1")
-			{
-				$banlist = mysql_escape_string($banlist);
-			}
-			else
-			{
-				$banlist = mysql_real_escape_string($banlist);
-			}
-
-			$query = "UPDATE `{$pixelpost_db_prefix}banlist` SET `ref_ban_list` = '$banlist' LIMIT 1";
-			mysql_query($query) ;
-			if(mysql_error()){ $result .= "$admin_lang_spam_err_4 ".mysql_error()."<br/>"; }
+			pp_query("UPDATE `{$pixelpost_db_prefix}banlist` SET `ref_ban_list` = ? LIMIT 1", array($banlist));
+			if(pp_db_error()){ $result .= "$admin_lang_spam_err_4 ".pp_db_error()."<br/>"; }
 		}
 		// acceptable_num_links
 		if(isset($_POST['acceptable_num_links']))
 		{
-			$acceptable_num_links = clean($_POST['acceptable_num_links']);
+			$acceptable_num_links = (int) $_POST['acceptable_num_links'];
 			
-			$query = "UPDATE `{$pixelpost_db_prefix}banlist` SET `acceptable_num_links` = '$acceptable_num_links' LIMIT 1";
-			mysql_query($query) ;
-			if(mysql_error()){ $result .= "$admin_lang_spam_err_5 ".mysql_error()."<br/>"; }
+			pp_query("UPDATE `{$pixelpost_db_prefix}banlist` SET `acceptable_num_links` = ? LIMIT 1", array($acceptable_num_links));
+			if(pp_db_error()){ $result .= "$admin_lang_spam_err_5 ".pp_db_error()."<br/>"; }
 		}
 		if(!isset($result))	$result = "$admin_lang_spam_upd";
 
@@ -1339,9 +1301,9 @@ function get_moderation_banlist()
 {
 	global $pixelpost_db_prefix;
 	
-	$query = mysql_query("SELECT `moderation_list` FROM `{$pixelpost_db_prefix}banlist` LIMIT 1")or die(mysql_error());
+	$query = pp_query("SELECT `moderation_list` FROM `{$pixelpost_db_prefix}banlist` LIMIT 1")or die(pp_db_error());
 
-	if($row = mysql_fetch_row($query)){ $banlist = $row[0]; }
+	if($row = pp_fetch_row($query)){ $banlist = $row[0]; }
 	
 	$moderation_ban_list_array         = pp_split("[\n|\r]", $banlist);
 	$unique_moderation_ban_list_array  = array_keys(array_flip($moderation_ban_list_array));
@@ -1368,9 +1330,9 @@ function get_blacklist()
 {
 	global $pixelpost_db_prefix;
 	
-	$query = mysql_query("SELECT `blacklist` FROM `{$pixelpost_db_prefix}banlist` LIMIT 1")or die( mysql_error());
+	$query = pp_query("SELECT `blacklist` FROM `{$pixelpost_db_prefix}banlist` LIMIT 1")or die( pp_db_error());
 	
-	if($row = mysql_fetch_row($query)){ $banlist = $row[0]; }
+	if($row = pp_fetch_row($query)){ $banlist = $row[0]; }
 	
 	$blacklist_array		 = pp_split("[\n|\r]", $banlist);
 	$unique_blacklist_array  = array_keys(array_flip($blacklist_array));
@@ -1397,9 +1359,9 @@ function get_ref_ban_list()
 {
   global $pixelpost_db_prefix;
   
-	$query = mysql_query("SELECT `ref_ban_list` FROM `{$pixelpost_db_prefix}banlist` LIMIT 1") or die( mysql_error());
+	$query = pp_query("SELECT `ref_ban_list` FROM `{$pixelpost_db_prefix}banlist` LIMIT 1") or die( pp_db_error());
 	
-	if($row = mysql_fetch_row($query)){ $banlist = $row[0]; }
+	if($row = pp_fetch_row($query)){ $banlist = $row[0]; }
 
 	$ref_ban_list_array         = pp_split("[\n|\r]", $banlist);
 	$unique_ref_ban_list_array  = array_keys(array_flip($ref_ban_list_array));
@@ -1427,8 +1389,9 @@ function check_moderation_blacklist($cmnt_message,$cmnt_ip,$cmnt_name,$field)
 	global $pixelpost_db_prefix;
 
 	// help from wordpress codes
-	$query = mysql_query("SELECT `".$field."` FROM `{$pixelpost_db_prefix}banlist` LIMIT 1");
-	$bad_keys = mysql_fetch_array($query,MYSQL_ASSOC);
+	$field = pp_sql_identifier($field, array('moderation_list', 'blacklist', 'ref_ban_list'), 'blacklist');
+	$query = pp_query("SELECT `".$field."` FROM `{$pixelpost_db_prefix}banlist` LIMIT 1");
+	$bad_keys = pp_fetch_array($query,MYSQL_ASSOC);
 
 	$words = explode("\n", $bad_keys[$field]);
 
@@ -1555,6 +1518,7 @@ function moderate_past_with_list()
 		$banlist = str_replace( "\r", "\n", $banlist);
 		$banlist = explode("\n",$banlist);
 
+		$params = array();
 		if(is_array($banlist))
 		{
 			foreach($banlist as $entry)
@@ -1562,23 +1526,30 @@ function moderate_past_with_list()
 				if($entry==''){ continue; }
 				
 				$entry  = trim($entry);
-				$where .= " `message` LIKE '%{$entry}%' OR `name` LIKE '%{$entry}%' OR `ip` LIKE '%{$entry}%' OR ";
+				$where .= " `message` LIKE ? OR `name` LIKE ? OR `ip` LIKE ? OR ";
+				$like = '%'.$entry.'%';
+				$params[] = $like;
+				$params[] = $like;
+				$params[] = $like;
 			}
 		}
 		else
 		{
 			$entry  = trim($ref_banlist);
-			$where .= " `message` LIKE '%{$entry}%' OR `name` LIKE '%{$entry}%' OR `ip` LIKE '%{$entry}%' OR ";
+			$where .= " `message` LIKE ? OR `name` LIKE ? OR `ip` LIKE ? OR ";
+			$like = '%'.$entry.'%';
+			$params[] = $like;
+			$params[] = $like;
+			$params[] = $like;
 		}
 
 		$where .= ' 0 ';
 
-		$query = "UPDATE `{$pixelpost_db_prefix}comments` SET `publish` = 'no' WHERE $where ";
-		mysql_query($query);
+		pp_query("UPDATE `{$pixelpost_db_prefix}comments` SET `publish` = 'no' WHERE $where ", $params);
 
-		if(mysql_error())
+		if(pp_db_error())
 		{
-			$additional_msg = $admin_lang_spam_err_6.'&nbsp;'.mysql_error().'<br />';
+			$additional_msg = $admin_lang_spam_err_6.'&nbsp;'.pp_db_error().'<br />';
 		}
 		else
 		{
@@ -1609,6 +1580,7 @@ function delete_past_with_list()
 		$banlist = str_replace( "\r", "\n", $banlist);
 		$banlist = explode("\n",$banlist);
 
+		$params = array();
 		if(is_array($banlist))
 		{
 			foreach($banlist as $entry)
@@ -1616,22 +1588,28 @@ function delete_past_with_list()
 				if($entry==''){ continue; }
 				
 				$entry  = trim($entry);
-				$where .= " `message` LIKE '%{$entry}%' OR `name` LIKE '%{$entry}%' OR `ip` LIKE '%{$entry}%' OR ";
+				$where .= " `message` LIKE ? OR `name` LIKE ? OR `ip` LIKE ? OR ";
+				$like = '%'.$entry.'%';
+				$params[] = $like;
+				$params[] = $like;
+				$params[] = $like;
 			}
 		}
 		else
 		{
 			$entry  = trim($ref_banlist);
-			$where .= " `message` LIKE '%{$entry}%' OR `name` LIKE '%{$entry}%' OR `ip` LIKE '%{$entry}%' OR ";
+			$where .= " `message` LIKE ? OR `name` LIKE ? OR `ip` LIKE ? OR ";
+			$like = '%'.$entry.'%';
+			$params[] = $like;
+			$params[] = $like;
+			$params[] = $like;
 		}
 		$where .= ' 0 ';
 
-		$query = "DELETE FROM `{$pixelpost_db_prefix}comments` WHERE $where ";
-
-		mysql_query($query);
-		if(mysql_error())
+		pp_query("DELETE FROM `{$pixelpost_db_prefix}comments` WHERE $where ", $params);
+		if(pp_db_error())
 		{
-			$additional_msg = $admin_lang_spam_err_7.'&nbsp;'.mysql_error().'<br />';
+			$additional_msg = $admin_lang_spam_err_7.'&nbsp;'.pp_db_error().'<br />';
 		}
 		else
 		{
@@ -1662,6 +1640,7 @@ function delete_from_badreferer_list()
 		$banlist = str_replace( "\r", "\n", $banlist);
 		$banlist = explode("\n",$banlist);
 
+		$params = array();
 		if(is_array($banlist))
 		{
 			foreach($banlist as $entry)
@@ -1669,21 +1648,22 @@ function delete_from_badreferer_list()
 				if($entry==''){ continue; }
 				
 				$entry  = trim($entry);
-				$where .= " `referer` LIKE '%{$entry}%' OR ";
+				$where .= " `referer` LIKE ? OR ";
+				$params[] = '%'.$entry.'%';
 			}// end for each
 		}
 		else
 		{
 			$entry  = trim($ref_banlist);
-			$where .= " `referer` LIKE '%{$entry}%' OR ";
+			$where .= " `referer` LIKE ? OR ";
+			$params[] = '%'.$entry.'%';
 		}
 		$where .= ' 0 ';
 
-		$query = "DELETE FROM `{$pixelpost_db_prefix}visitors` WHERE $where ";
-		mysql_query($query);
-		if(mysql_error())
+		pp_query("DELETE FROM `{$pixelpost_db_prefix}visitors` WHERE $where ", $params);
+		if(pp_db_error())
 		{
-			$additional_msg = $admin_lang_spam_err_8.'&nbsp;'.mysql_error().'<br />';
+			$additional_msg = $admin_lang_spam_err_8.'&nbsp;'.pp_db_error().'<br />';
 		}
 		else
 		{
@@ -1702,7 +1682,6 @@ function clean_comment($string)
 {
 	$string = strip_tags($string);
 	$string = htmlspecialchars($string,ENT_QUOTES);
-	$string = addslashes($string);
 	return $string;
 }
 
@@ -1728,14 +1707,17 @@ function save_tags_new($tags_str,$theid,$alt = '')
 		$tags = preg_replace( $pat2, $rep2, $tags);
 		$tags_arr = preg_split('/[ ]{1,}/',$tags,-1,PREG_SPLIT_NO_EMPTY);
 
-		$query_val = array();
-
+		$alt = ($alt === 'alt_') ? 'alt_' : '';
+		$placeholders = array();
+		$params = array();
 		foreach($tags_arr as $val)
 		{
-			$query_val[] = "( " . $theid . ",'" . $val . "')";
+			$placeholders[] = "(?, ?)";
+			$params[] = (int) $theid;
+			$params[] = $val;
 		}
 
-		$sql_tag = mysql_query("INSERT INTO `".$pixelpost_db_prefix."tags` (img_id, ".$alt."tag) VALUES ".implode(",", $query_val)."");
+		$sql_tag = pp_query("INSERT INTO `".$pixelpost_db_prefix."tags` (img_id, ".$alt."tag) VALUES ".implode(",", $placeholders), $params);
 	}
 }
 
@@ -1745,9 +1727,10 @@ function list_tags_edit($id,$alt = '')
 	
 	$tags = '';
 
-	$query = mysql_query("SELECT `".$alt."tag` FROM `".$pixelpost_db_prefix."tags` WHERE `img_id` = ".$id." AND `".$alt."tag` NOT LIKE '' ORDER BY `".$alt."tag` ASC");
+	$alt = ($alt === 'alt_') ? 'alt_' : '';
+	$query = pp_query("SELECT `".$alt."tag` FROM `".$pixelpost_db_prefix."tags` WHERE `img_id` = ? AND `".$alt."tag` NOT LIKE '' ORDER BY `".$alt."tag` ASC", array((int) $id));
 
-	while(list($tag) = mysql_fetch_row($query))
+	while(list($tag) = pp_fetch_row($query))
 	{
 		$tags .= ' '.$tag;
 	}
@@ -1759,7 +1742,8 @@ function del_tags_edit($id,$alt = '')
 {
 	global $pixelpost_db_prefix;
 
-	mysql_query("DELETE FROM `".$pixelpost_db_prefix."tags` WHERE `img_id` = ".$id." AND `".$alt."tag` NOT LIKE ''");
+	$alt = ($alt === 'alt_') ? 'alt_' : '';
+	pp_query("DELETE FROM `".$pixelpost_db_prefix."tags` WHERE `img_id` = ? AND `".$alt."tag` NOT LIKE ''", array((int) $id));
 }
 
 function save_tags_edit($tags_str,$id,$alt = '')

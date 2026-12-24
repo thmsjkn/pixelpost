@@ -17,15 +17,15 @@ if (!isset($_GET['view']) or $_GET['view'] == '')
     // save new post
     if (isset($_GET['x']) and $_GET['x'] == "save")
     {
-        $headline = clean($_POST['headline']);
-        $body = clean($_POST['body']);
+        $headline = $_POST['headline'];
+        $body = $_POST['body'];
 
         if (isset($_POST['alt_headline']))
         {
             //Obviously we would like to use the alternative language
-            $alt_headline = clean($_POST['alt_headline']);
-            $alt_body = clean($_POST['alt_body']);
-            $alt_tags = clean($_POST['alt_tags']);
+            $alt_headline = $_POST['alt_headline'];
+            $alt_body = $_POST['alt_body'];
+            $alt_tags = $_POST['alt_tags'];
         } else
         {
             $alt_headline = "";
@@ -33,14 +33,14 @@ if (!isset($_GET['view']) or $_GET['view'] == '')
             $alt_tags = "";
         }
 
-        $comments_settings = clean($_POST['allow_comments']);
+        $comments_settings = $_POST['allow_comments'];
         $datetime = intval($_POST['post_year']) . "-" . intval($_POST['post_month']) . "-" . intval($_POST['post_day']) . " " . intval($_POST['post_hour']) . ":" . intval($_POST['post_minute']) . ":" . date('s');
 
         $postdatefromexif = false;
         if ($_POST['autodate'] == 1)
         {
-            $query = mysql_query("select datetime + INTERVAL " . $cfgrow['daysafterlastpost'] . " DAY from " . $pixelpost_db_prefix . "pixelpost order by datetime desc limit 1");
-            $row = mysql_fetch_row($query);
+            $query = pp_query("select datetime + INTERVAL " . $cfgrow['daysafterlastpost'] . " DAY from " . $pixelpost_db_prefix . "pixelpost order by datetime desc limit 1");
+            $row = pp_fetch_row($query);
             if ($row)
                 $datetime = $row[0]; // If there is none, will default to the other value
         } else
@@ -154,23 +154,17 @@ if (!isset($_GET['view']) or $_GET['view'] == '')
         if ($status == "ok")
         {
             $query = "INSERT INTO " . $pixelpost_db_prefix . "pixelpost (datetime,headline,body,image,alt_headline,alt_body,comments,exif_info)
-			VALUES('$datetime','$headline','$body','$image','$alt_headline','$alt_body','$comments_settings','$exif_info_db')";
-            $result = mysql_query($query) || die("Error: " . mysql_error() . $admin_lang_ni_db_error);
+			VALUES(?,?,?,?,?,?,?,?)";
+            $result = pp_query($query, array($datetime, $headline, $body, $image, $alt_headline, $alt_body, $comments_settings, $exif_info_db)) || die("Error: " . pp_db_error() . $admin_lang_ni_db_error);
 
-            $theid = mysql_insert_id(); //Gets the id of the last added image to use in the next "insert"
+            $theid = pp_insert_id(); //Gets the id of the last added image to use in the next "insert"
 
             if (isset($_POST['category']))
             {
-                $query_val = array();
-
                 foreach ($_POST['category'] as $val)
                 {
-                    $val = clean($val);
-                    $query_val[] = "(NULL,'$val','$theid')";
+                    pp_query("INSERT INTO " . $pixelpost_db_prefix . "catassoc (id,cat_id,image_id) VALUES (NULL,?,?)", array((int) $val, (int) $theid)) || die("Error: " . pp_db_error());
                 }
-
-                $query_st = "INSERT INTO " . $pixelpost_db_prefix . "catassoc (id,cat_id,image_id) VALUES " . implode(",", $query_val) . ";";
-                $result = mysql_query($query_st) || die("Error: " . mysql_error());
             }
             // done
             // moved by Dennis to get a more consistent upload process.
@@ -233,11 +227,11 @@ if (!isset($_GET['view']) or $_GET['view'] == '')
             // workspace: image_uploaded
             eval_addon_admin_workspace_menu('image_uploaded');
             // save tags
-            save_tags_new(clean($_POST['tags']), $theid);
+            save_tags_new($_POST['tags'], $theid);
 
             // save the alt_tags to if the variable is set
             if ($cfgrow['altlangfile'] != 'Off')
-                save_tags_new(clean($_POST['alt_tags']), $theid, "alt_");
+                save_tags_new($_POST['alt_tags'], $theid, "alt_");
 
             // workspace: image_uploaded
             eval_addon_admin_workspace_menu('upload_finished');

@@ -31,13 +31,13 @@ if(isset($_GET['view']) AND $_GET['view'] == "info")
   	echo "</div>\n";
   }
   // get the config row again after updates
-  if($cfgquery = mysql_query("select * from ".$pixelpost_db_prefix."config"))	$cfgrow = mysql_fetch_assoc($cfgquery);
+  if($cfgquery = pp_query("select * from ".$pixelpost_db_prefix."config"))	$cfgrow = pp_fetch_assoc($cfgquery);
   eval_addon_admin_workspace_menu("info","info");
   // end add a workspace	
 
 if (isset($_GET['infoview']) AND $_GET['infoview']=='general' OR isset($_GET['infoview']) AND $_GET['infoview']=='' OR !isset($_GET['infoview']))
 {
-	$mysql_version = mysql_get_server_info();
+	$pp_server_info = pp_server_info();
 
 	if(function_exists('gd_info'))
 	{
@@ -64,7 +64,7 @@ if (isset($_GET['infoview']) AND $_GET['infoview']=='general' OR isset($_GET['in
 	<b>URL</b> http://".$_SERVER['SERVER_NAME'].$_SERVER['PHP_SELF']."<p />
 	<b>PHP-version</b> ".phpversion()." ($admin_lang_pp_min_php: 4.3.0&nbsp;)<p />
 	$sess_save_path<p />
-	<b>MySQL version</b> ".$mysql_version." ($admin_lang_pp_min_mysql: 3.23.58&nbsp;)<p />
+	<b>MySQL version</b> ".$pp_server_info." ($admin_lang_pp_min_mysql: 3.23.58&nbsp;)<p />
 	<b>GD-lib</b> $gd_info<p />
 	$admin_lang_fileuploads  ";
 
@@ -204,8 +204,8 @@ echo "
     $from_date = strftime("%Y-%m-%d", $from_date);
     $from_date = "$from_date 00:00:00";
     $referer = "";
-    $query = mysql_query("select distinct referer from ".$pixelpost_db_prefix."visitors where (referer!='') AND (datetime>'$from_date')");
-    while(list($nreferer) = mysql_fetch_row($query)) {
+    $query = pp_query("select distinct referer from ".$pixelpost_db_prefix."visitors where (referer!='') AND (datetime>'$from_date')");
+    while(list($nreferer) = pp_fetch_row($query)) {
        $nreferer = htmlentities($nreferer);
   	    $referer .= "!".$nreferer;
     	}
@@ -213,8 +213,7 @@ echo "
     $ref_biglist = "";
     foreach($referer as $value) {
 	    if($value != "") {
-	    	$value=mysql_real_escape_string($value);
-   	    	$row = sql_array("select count(*) as count from ".$pixelpost_db_prefix."visitors where (referer='$value') AND (datetime>'$from_date')");
+   	    	$row = sql_array("select count(*) as count from ".$pixelpost_db_prefix."visitors where (referer=?) AND (datetime>?)", array($value, $from_date));
        		$refnumb = $row['count'];
 	    	$ref_biglist .= "$refnumb@$value!";
             }

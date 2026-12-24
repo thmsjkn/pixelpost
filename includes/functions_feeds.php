@@ -50,9 +50,9 @@ EOE;
     $mm = substr($tzoner,-2);
     $tzoner = $tprefix.$hh.$mm;
 
-    $query = mysql_query("SELECT `id`,`datetime`,`headline`,`body`,`image`,`alt_headline`,`alt_body` FROM `".$pixelpost_db_prefix."pixelpost` WHERE (`datetime`<='$cdate') ORDER BY `datetime` DESC LIMIT ".$feeditems);
+    $query = pp_query("SELECT `id`,`datetime`,`headline`,`body`,`image`,`alt_headline`,`alt_body` FROM `".$pixelpost_db_prefix."pixelpost` WHERE (`datetime`<='$cdate') ORDER BY `datetime` DESC LIMIT ".$feeditems);
 
-    while(list($id,$datetime,$headline,$body,$image,$alt_headline,$alt_body) = mysql_fetch_row($query))
+    while(list($id,$datetime,$headline,$body,$image,$alt_headline,$alt_body) = pp_fetch_row($query))
     {
         if ($language_abr == $default_language_abr)
         {
@@ -174,7 +174,7 @@ EOE;
 	$mm = substr($tzoner,-2);
 	$tzoner = $tprefix.$hh.$mm;
 		
-	$query = mysql_query("
+	$query = pp_query("
 	
 	SELECT `".$pixelpost_db_prefix."comments`.*, `".$pixelpost_db_prefix."pixelpost`.*
 	
@@ -190,7 +190,7 @@ EOE;
 	
 	");
 
-	while($row = mysql_fetch_array($query,MYSQL_BOTH))
+	while($row = pp_fetch_array($query,MYSQL_BOTH))
 	{
 		if ($language_abr == $default_language_abr)
 		{
@@ -288,9 +288,9 @@ EOE;
 
     $tag_url = $_SERVER['HTTP_HOST'];
 
-    $query = mysql_query("SELECT `id`,`datetime`,`headline`,`body`,`image`,`alt_headline`,`alt_body` FROM `".$pixelpost_db_prefix."pixelpost` WHERE (`datetime`<='$cdate') ORDER BY `datetime` DESC LIMIT ".$feeditems);
+    $query = pp_query("SELECT `id`,`datetime`,`headline`,`body`,`image`,`alt_headline`,`alt_body` FROM `".$pixelpost_db_prefix."pixelpost` WHERE (`datetime`<='$cdate') ORDER BY `datetime` DESC LIMIT ".$feeditems);
 
-    while (list($id,$datetime,$headline,$body,$image,$alt_headline,$alt_body) = mysql_fetch_row($query))
+    while (list($id,$datetime,$headline,$body,$image,$alt_headline,$alt_body) = pp_fetch_row($query))
     {
         if ($language_abr == $default_language_abr)
         {
@@ -425,7 +425,7 @@ EOE;
 
     $tag_url = $_SERVER['HTTP_HOST'];
     
-	$query = mysql_query("
+	$query = pp_query("
 	
 	SELECT `".$pixelpost_db_prefix."comments`.*, `".$pixelpost_db_prefix."pixelpost`.*
 	
@@ -441,7 +441,7 @@ EOE;
 	
 	");
 
-	while($row = mysql_fetch_array($query,MYSQL_BOTH))
+	while($row = pp_fetch_array($query,MYSQL_BOTH))
 	{
 		if ($language_abr == $default_language_abr)
 		{

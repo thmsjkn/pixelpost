@@ -31,8 +31,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 //*******************************************************************************************************************
 $addon_name = "Pixelpost Defensio comment filter (Admin Side)";
 $addon_version = '1.4';
-$result = mysql_query("SELECT `status` FROM `{$pixelpost_db_prefix}addons` WHERE `addon_name` LIKE '%akismet%' and `type`='front'") or die(mysql_error());
-$akismet = mysql_fetch_array($result);
+$result = pp_query("SELECT `status` FROM `{$pixelpost_db_prefix}addons` WHERE `addon_name` LIKE '%akismet%' and `type`='front'") or die(pp_db_error());
+$akismet = pp_fetch_array($result);
 if ($akismet['status'] == 'on')
 {
     $akismet_warning = "<br /><br /><font color=\"red\"><strong>Defensio is not designed to work with Akismet. It is suggested to disable Akismet if you want to use Defensio.</strong></font>";
@@ -75,16 +75,16 @@ if (!is_field_exists('defensio_stats', 'defensio'))
 }
 // Suport for the SPAMlog addon
 $query = "SELECT `start_datetime` FROM `{$pixelpost_db_prefix}spamlog` LIMIT 1";
-if (mysql_query($query))
+if (pp_query($query))
 {
     //SPAMLOG table exists, check for field
     $query = "SELECT `defensio_addon` FROM `{$pixelpost_db_prefix}spamlog` LIMIT 1";
-    if (!mysql_query($query))
+    if (!pp_query($query))
         update_spamlog_table_for_defensio();
 }
 
-$result = mysql_query("SELECT * FROM `{$pixelpost_db_prefix}defensio` LIMIT 1") or die(mysql_error());
-$defensio_conf = mysql_fetch_array($result);
+$result = pp_query("SELECT * FROM `{$pixelpost_db_prefix}defensio` LIMIT 1") or die(pp_db_error());
+$defensio_conf = pp_fetch_array($result);
 
 //*******************************************************************************************************************
 //   GLOBAL DECLARATION
@@ -125,8 +125,8 @@ if (isset($_GET['view']) && $_GET['view'] == 'comments' && isset($_GET['action']
     $comment['id'] = $comment_id;
     // get the comment info in question
     $query = "SELECT * FROM `{$pixelpost_db_prefix}comments` WHERE `id` = '" . $comment_id . "'";
-    $result = mysql_query($query) or die(mysql_error());
-    while ($row = mysql_fetch_array($result))
+    $result = pp_query($query) or die(pp_db_error());
+    while ($row = pp_fetch_array($result))
     {
         $comment['user-ip'] = $row['ip'];
         $comment['comment_post_ID'] = $row['parent_id'];
@@ -139,8 +139,8 @@ if (isset($_GET['view']) && $_GET['view'] == 'comments' && isset($_GET['action']
     }
     // get the date/time of the original posting
     $query = "SELECT `datetime` FROM `{$pixelpost_db_prefix}pixelpost` WHERE `id` = '" . $comment['comment_post_ID'] . "'";
-    $result = mysql_query($query) or die(mysql_error());
-    while ($row = mysql_fetch_array($result))
+    $result = pp_query($query) or die(pp_db_error());
+    while ($row = pp_fetch_array($result))
     {
         $comment['article-date'] = gmdate("Y/m/d", $row[0]);
     }
@@ -152,7 +152,7 @@ if (isset($_GET['view']) && $_GET['view'] == 'comments' && isset($_GET['action']
 if (isset($_GET['view']) && $_GET['view'] == 'comments' && isset($_GET['action']) AND $_GET['action'] == 'emptyquarantine')
 {
     $query = "DELETE FROM {$pixelpost_db_prefix}comments WHERE publish='dfn'";
-    $result = mysql_query($query);
+    $result = pp_query($query);
     $GLOBALS['defensio_result_message'] = '<div class="jcaption confirm">The Defensio Quarantine has been emptied.</div>';
 }
 
@@ -172,12 +172,12 @@ function create_options_table_for_defensio()
 			`remove_older_than_days` INTEGER NULL DEFAULT 15,
 			`key` VARCHAR( 100 ) NULL
    )";
-    $result = mysql_query($query) or die(mysql_error());
+    $result = pp_query($query) or die(pp_db_error());
     $query = "INSERT INTO `{$pixelpost_db_prefix}defensio` (
 						`server` ,`path` ,`api-version` ,`format` ,`blog` ,`post-timeout` ,`threshold` ,`remove_older_than` ,
 						`remove_older_than_days` ,`key`) VALUES (
 						'api.defensio.com', 'blog', '1.1', 'yaml', '" . $cfgrow['siteurl'] . "', '10', '0.8', '0', '15', NULL);";
-    $result = mysql_query($query) or die(mysql_error());
+    $result = pp_query($query) or die(pp_db_error());
 }
 
 function update_options_table_for_defensio1_1()
@@ -189,7 +189,7 @@ function update_options_table_for_defensio1_1()
 			ADD `defensio_stats_updated_at` VARCHAR( 20 ) NULL DEFAULT '1195732629',
 			ADD `defensio_widget_image` VARCHAR( 20 ) NULL DEFAULT 'dark',
 			ADD `defensio_widget_align` VARCHAR( 20 ) NULL DEFAULT 'left'";
-    $result = mysql_query($query) or die(mysql_error());
+    $result = pp_query($query) or die(pp_db_error());
 }
 
 function update_comments_table_for_defensio()
@@ -197,7 +197,7 @@ function update_comments_table_for_defensio()
     // add two fields to the comment table
     global $cfgrow, $pixelpost_db_prefix;
     $query = "ALTER TABLE `{$pixelpost_db_prefix}comments` ADD `spaminess` FLOAT NULL ,ADD `signature` VARCHAR( 55 ) NULL";
-    $result = mysql_query($query) or die(mysql_error());
+    $result = pp_query($query) or die(pp_db_error());
 }
 
 function update_spamlog_table_for_defensio()
@@ -205,7 +205,7 @@ function update_spamlog_table_for_defensio()
     // support for the spamlogtable
     global $cfgrow, $pixelpost_db_prefix;
     $query = "ALTER TABLE `{$pixelpost_db_prefix}spamlog` ADD `defensio_addon` INT NOT NULL DEFAULT '0'";
-    $result = mysql_query($query) or die(mysql_error());
+    $result = pp_query($query) or die(pp_db_error());
 }
 
 //*******************************************************************************************************************
@@ -233,10 +233,10 @@ function get_defensio_links()
     if (isset($_GET['commentsview']) && $_GET['commentsview'] == 'defensio')
     {
         // get obvious spam
-        $result = mysql_query("select count(*) as count from `" . $pixelpost_db_prefix . "comments` WHERE `publish`='dfn' AND `spaminess` < '" . $defensio_conf['threshold'] . "'") or die(mysql_error());
-        $defensio_count_smaller_threshold = mysql_fetch_array($result);
-        $result = mysql_query("select count(*) as count from `" . $pixelpost_db_prefix . "comments` WHERE `publish`='dfn' AND `spaminess` >= '" . $defensio_conf['threshold'] . "'") or die(mysql_error());
-        $defensio_count_larger_threshold = mysql_fetch_array($result);
+        $result = pp_query("select count(*) as count from `" . $pixelpost_db_prefix . "comments` WHERE `publish`='dfn' AND `spaminess` < '" . $defensio_conf['threshold'] . "'") or die(pp_db_error());
+        $defensio_count_smaller_threshold = pp_fetch_array($result);
+        $result = pp_query("select count(*) as count from `" . $pixelpost_db_prefix . "comments` WHERE `publish`='dfn' AND `spaminess` >= '" . $defensio_conf['threshold'] . "'") or die(pp_db_error());
+        $defensio_count_larger_threshold = pp_fetch_array($result);
         echo "<br /><br />";
         echo "<input id=\"defensio_hide_very_spam\" name=\"defensio_hide_very_spam\" value=\"1\"" . $_SESSION['defensio_hide_very_spam'] . " onclick=\"javascript:this.form.submit();\" type=\"checkbox\"> Hide obvious spam (" . $defensio_count_larger_threshold['count'] . ")";
         echo "&nbsp;&nbsp;<input class='cmnt-buttons' type='submit' name='emptyquarantine' value='Empty Quarantine' onclick=\"
@@ -282,7 +282,7 @@ function get_defensio_links2()
     if ($defensio_conf['remove_older_than'] == 1)
     {
         $query = "DELETE FROM {$pixelpost_db_prefix}comments WHERE (TO_DAYS(CURDATE()) - TO_DAYS(`datetime`)) > " . $defensio_conf['remove_older_than_days'] . " AND publish='dfn'";
-        $result = mysql_query($query);
+        $result = pp_query($query);
     }
 }
 
@@ -326,8 +326,8 @@ function defensio_commentlist()
     if (isset($_GET['commentsview']) && $_GET['commentsview'] == 'defensio')
     {
         $query = "SELECT `spaminess` FROM {$pixelpost_db_prefix}comments WHERE `id`='" . $id . "'";
-        $result = mysql_query($query) or die(mysql_error());
-        while ($row = mysql_fetch_array($result))
+        $result = pp_query($query) or die(pp_db_error());
+        while ($row = pp_fetch_array($result))
         {
             $spaminess = $row[0];
         }
@@ -370,8 +370,8 @@ function defensio_settings()
 {
     global $pixelpost_db_prefix, $cfgrow, $defensio_conf;
     // get the settings
-    $result = mysql_query("SELECT * FROM `{$pixelpost_db_prefix}defensio` LIMIT 1") or die(mysql_error());
-    $defensio_conf = mysql_fetch_array($result);
+    $result = pp_query("SELECT * FROM `{$pixelpost_db_prefix}defensio` LIMIT 1") or die(pp_db_error());
+    $defensio_conf = pp_fetch_array($result);
     $v = array();
     $v['key'] = $defensio_conf['key'];
     if (defensio_verify_key($defensio_conf, $v['key']))
@@ -396,7 +396,7 @@ function defensio_settings()
         {
             $v['remove_older_than_days'] = (int)$_POST['defensio_remove_older_than_days'];
         }
-        $v['key'] = mysql_real_escape_string(trim($_POST['new_key']));
+        $v['key'] = trim($_POST['new_key']);
         if (defensio_verify_key($defensio_conf, $v['key']))
             $v['valid'] = true;
         else
@@ -413,9 +413,8 @@ function defensio_settings()
             $v['remove_older_than'] = 0;
         }
         $threshold_db = $v['threshold'] / 100;
-        $query = "UPDATE {$pixelpost_db_prefix}defensio SET 
-			`threshold` = '" . $threshold_db . "', `remove_older_than` = '" . $v['remove_older_than'] . "', `remove_older_than_days` = '" . $v['remove_older_than_days'] . "',`key` = '" . $v['key'] . "',`defensio_widget_image` = '" . $v['defensio_widget_image'] . "',`defensio_widget_align` = '" . $v['defensio_widget_align'] . "'";
-        $result = mysql_query($query) or die(mysql_error());
+        $result = pp_query("UPDATE {$pixelpost_db_prefix}defensio SET 
+			`threshold` = ?, `remove_older_than` = ?, `remove_older_than_days` = ?,`key` = ?,`defensio_widget_image` = ?,`defensio_widget_align` = ?", array($threshold_db, $v['remove_older_than'], $v['remove_older_than_days'], $v['key'], $v['defensio_widget_image'], $v['defensio_widget_align'])) or die(pp_db_error());
     }
     echo "<div class='jcaption'>DEFENSIO settings</div>
 		<div class='content'>
@@ -468,8 +467,8 @@ function get_defensio_style()
     global $pixelpost_db_prefix;
     $defensio_conf = $GLOBALS['defensio_conf'];
     $query = "select count(*) as count from " . $pixelpost_db_prefix . "comments  WHERE publish='dfn' ";
-    $result = mysql_query($query) or die(mysql_error());
-    $count = mysql_fetch_array($result);
+    $result = pp_query($query) or die(pp_db_error());
+    $count = pp_fetch_array($result);
     echo '<style  type="text/css">
   .defensio_spam0 {background-color: #ffffff;border-bottom: 1px solid #ccc;}
   .defensio_spam1 {background-color: #faf0e1;}
@@ -655,10 +654,10 @@ function defensio_submit_nonspam_comment($defensio_conf)
         foreach ($_POST['moderate_commnts_boxes'] as $cid)
         {
             $query = "SELECT `signature` FROM {$pixelpost_db_prefix}comments WHERE id = '".(int)$cid."'";
-            $result = mysql_query($query);
-            if (mysql_num_rows($result))
+            $result = pp_query($query);
+            if (pp_num_rows($result))
             {
-                $row = mysql_fetch_assoc($result);
+                $row = pp_fetch_assoc($result);
                 if ($row['signature'] != null)
                 {
                     $counter = $counter + 1;
@@ -671,7 +670,7 @@ function defensio_submit_nonspam_comment($defensio_conf)
                     }
                     //Since comment is not spam, let's mark it to publish
                     $query = "UPDATE {$pixelpost_db_prefix}comments SET publish = 'yes' WHERE id = '".(int)$cid."'";
-                    mysql_query($query);
+                    pp_query($query);
                 } else
                 {
                     // no signature was found
@@ -715,10 +714,10 @@ function defensio_submit_spam_comment($defensio_conf)
         foreach ($_POST['moderate_commnts_boxes'] as $cid)
         {
             $query = "SELECT `signature` FROM {$pixelpost_db_prefix}comments WHERE id = '".(int)$cid."'";
-            $result = mysql_query($query) or die(mysql_error());
-            if (mysql_num_rows($result))
+            $result = pp_query($query) or die(pp_db_error());
+            if (pp_num_rows($result))
             {
-                $row = mysql_fetch_assoc($result);
+                $row = pp_fetch_assoc($result);
                 if ($row['signature'] != null)
                 {
                     $counter = $counter + 1;
@@ -731,7 +730,7 @@ function defensio_submit_spam_comment($defensio_conf)
                     }
                     //Since comment is spam, let's mark it as marked by defensio
                     $query = "UPDATE {$pixelpost_db_prefix}comments SET publish = 'dfn' WHERE id = '".(int)$cid."'";
-                    mysql_query($query);
+                    pp_query($query);
                 } else
                 {
                     // no signature was found
@@ -847,7 +846,7 @@ function defensio_get_stats($defensio_conf)
         // update table
         $defensio_stats = serialize($ar['defensio-result']);
         $defensio_stats_updated_at = mktime();
-        mysql_query("UPDATE " . $pixelpost_db_prefix . "defensio SET defensio_stats='" . $defensio_stats . "', defensio_stats_updated_at='" . $defensio_stats_updated_at . "'");
+        pp_query("UPDATE " . $pixelpost_db_prefix . "defensio SET defensio_stats='" . $defensio_stats . "', defensio_stats_updated_at='" . $defensio_stats_updated_at . "'");
         return $ar['defensio-result'];
     } else
     	// the defensio_service might be down
@@ -855,7 +854,7 @@ function defensio_get_stats($defensio_conf)
     	// out of sync for a maximum of one hour.
     	$one_hour = 60 * 60;
     	$defensio_stats_updated_at = mktime() - $one_hour;
-        mysql_query("UPDATE " . $pixelpost_db_prefix . "defensio SET defensio_stats_updated_at='" . $defensio_stats_updated_at . "'");
+        pp_query("UPDATE " . $pixelpost_db_prefix . "defensio SET defensio_stats_updated_at='" . $defensio_stats_updated_at . "'");
         return false;
 }
 
@@ -985,24 +984,24 @@ function defensio_check_comment($defensio_conf, $comment)
                 // Set metadata about the comment
                 // Mark it as SPAM
                 $query = "UPDATE {$pixelpost_db_prefix}comments SET `spaminess` = '" . $ar['defensio-result']['spaminess'] . "', `signature` = '" . $ar['defensio-result']['signature'] . "' WHERE id = " . $comment['id'];
-                mysql_query($query);
+                pp_query($query);
                 if ($ar['defensio-result']['spam'])
                 {
                     // in this case defensio thinks it is spam
                     $query = "UPDATE {$pixelpost_db_prefix}comments SET publish = 'dfn' WHERE id = " . $comment['id'];
-                    mysql_query($query);
+                    pp_query($query);
                     $query = "SELECT defensio_addon FROM {$pixelpost_db_prefix}spamlog LIMIT 1";
-                    if (mysql_query($query))
+                    if (pp_query($query))
                     {
                         $query = "UPDATE `{$pixelpost_db_prefix}spamlog` SET `defensio_addon`=`defensio_addon`+1";
-                        $result = mysql_query($query) or die(mysql_error());
+                        $result = pp_query($query) or die(pp_db_error());
                     }
                 } else
                 {
                     //determine the setting for the image
                     $query = "SELECT `comments` FROM {$pixelpost_db_prefix}pixelpost WHERE id = " . $comment['comment_post_ID'];
-                    $result = mysql_query($query) or die(mysql_error());
-                    while ($row = mysql_fetch_array($result))
+                    $result = pp_query($query) or die(pp_db_error());
+                    while ($row = pp_fetch_array($result))
                     {
                         if ($row[0] == 'A')
                         {
@@ -1014,14 +1013,14 @@ function defensio_check_comment($defensio_conf, $comment)
                     }
 
                     $query = "UPDATE {$pixelpost_db_prefix}comments SET publish = '" . $publish . "' WHERE id = " . $comment['id'];
-                    mysql_query($query);
+                    pp_query($query);
                 }
             } else
             {
                 // Succesful http request, but Defensio failed.
                 //Put comment in moderation queue.
                 $query = "UPDATE {$pixelpost_db_prefix}comments SET publish = 'dfn',`spaminess` = '-1' WHERE id = " . $comment['id'];
-                mysql_query($query);
+                pp_query($query);
             }
         }
     } else
@@ -1029,7 +1028,7 @@ function defensio_check_comment($defensio_conf, $comment)
         // Unsuccesful POST to the server. Defensio might be down.
         // Put comment in moderation queue.
         $query = "UPDATE {$pixelpost_db_prefix}comments SET publish = 'dfn',`spaminess` = '-1' WHERE id = " . $comment['id'];
-        mysql_query($query);
+        pp_query($query);
     }
 }
 

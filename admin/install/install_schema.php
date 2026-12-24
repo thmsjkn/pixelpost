@@ -5,6 +5,8 @@
 
 if(!defined('PP_INSTALL')) { die(header("Location: ../index.php")); }
 
+$prefix = preg_replace('/[^A-Za-z0-9_]/', '', (string) $pixelpost_db_prefix);
+
 switch($installed_version) {
   
 	case 0:			// Not installed

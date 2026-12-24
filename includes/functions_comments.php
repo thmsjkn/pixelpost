@@ -38,8 +38,11 @@ if(isset($_GET['x'])&&$_GET['x'] == "save_comment")
 		}
 	}
 	// Get the time of the latest comment in the db
-	$comments_time_result = sql_array("SELECT datetime,ip FROM ".$pixelpost_db_prefix."comments WHERE ip LIKE '".$_SERVER['REMOTE_ADDR']."' ORDER BY datetime DESC LIMIT 1");
-	$time_latest_comment = strtotime(pullout($comments_time_result['datetime']));
+	$comments_time_result = sql_array("SELECT datetime,ip FROM ".$pixelpost_db_prefix."comments WHERE ip LIKE ? ORDER BY datetime DESC LIMIT 1", array($_SERVER['REMOTE_ADDR']));
+	$time_latest_comment = 0;
+	if (is_array($comments_time_result) && !empty($comments_time_result['datetime'])) {
+		$time_latest_comment = (int) strtotime(pullout($comments_time_result['datetime']));
+	}
 
 	if ((strtotime($datetime) - $time_latest_comment) < ($cfgrow['comment_timebetween']))
 	{
@@ -98,7 +101,7 @@ if(isset($_GET['x'])&&$_GET['x'] == "save_comment")
 	}
 
 // check if current image has got enabled comments
-	$comments_result = sql_array("SELECT comments FROM ".$pixelpost_db_prefix."pixelpost where id = '$parent_id'");
+	$comments_result = sql_array("SELECT comments FROM ".$pixelpost_db_prefix."pixelpost where id = ?", array((int) $parent_id));
 	$cmnt_setting = pullout($comments_result['comments']);
 	if($cmnt_setting == 'F'){
 		eval_addon_front_workspace('comment_blocked_disabled');
@@ -181,9 +184,9 @@ if(isset($_GET['x'])&&$_GET['x'] == "save_comment")
 			if ($cmnt_moderate_permission =='yes')	$extra_message = "<b>$lang_message_moderating_comment</b><p />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;";
 
 			$query = "INSERT INTO ".$pixelpost_db_prefix."comments(id,parent_id,datetime,ip,message,name,url,email,publish)
-		VALUES(NULL,'$parent_id','$datetime','$ip','$message','$name','$url','$email','$cmnt_publish_permission')";
+		VALUES(NULL,?,?,?,?,?,?,?,?)";
 
-			mysql_query($query) or die("MySQL error " . mysql_errno() . ": " . mysql_error());
+			pp_query($query, array($parent_id, $datetime, $ip, $message, $name, $url, $email, $cmnt_publish_permission)) or die("MySQL error " . pp_db_errno() . ": " . pp_db_error());
 
 			// if we come here it means comment is in DB now and we can set flag enabling email notification
 			$email_flag = 1;

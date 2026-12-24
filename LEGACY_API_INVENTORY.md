@@ -3,7 +3,9 @@
 Checklist of PixelPost 1.7 sites that block PHP 8.4 / 8.6 or the PixelPost 2.0 security work.
 Generated for Phase 0. Update this file as sites are removed.
 
-Phase 1 status: `ereg*`, `split()`, `each()`, magic quotes, and curly string offsets were replaced or removed. `mysql_*` remains through the temporary `includes/php8_compat.php` shim until Phase 2.
+Phase 1 status: `ereg*`, `split()`, `each()`, magic quotes, and curly string offsets were replaced or removed.
+
+Phase 2 status: application and test code no longer call `mysql_*`. Queries go through the PDO helper in `includes/db.php`. The Phase 0 listings below are the original inventory.
 
 Scope: `*.php` and `*.inc` in the application tree.
 

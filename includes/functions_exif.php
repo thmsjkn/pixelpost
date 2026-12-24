@@ -46,8 +46,6 @@ function serialize_exif ($uploaded_file)
   }  
 	foreach ($flat_exif_tmp as $key=>$value)	$flat_exif_tmp[$key]=trim($value);
 	$exif_info=serialize($flat_exif_tmp);
-	// we need to escape the string before saving it to the db
- 	$exif_info = mysql_real_escape_string($exif_info);
 	return $exif_info;
 }
 

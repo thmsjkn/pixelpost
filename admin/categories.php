@@ -15,31 +15,31 @@ if(isset($_GET['view']) AND $_GET['view'] == "categories")
 
 	if(isset($_GET['action']) AND $_GET['action'] == "delete")
 	{
-		$query = sql_query("delete from ".$pixelpost_db_prefix."categories where id='".$_POST['id']."'");
+		$query = sql_query("delete from ".$pixelpost_db_prefix."categories where id=?", array((int) $_POST['id']));
 		echo "<div class='jcaption'>$admin_lang_cats_delete_cat2</div><div class='content confirm'>$admin_lang_done $admin_lang_cats_deleted</div><p />";
 	}
 
 	if(isset($_GET['action']) AND $_GET['action'] == "add")
 	{
-		$category = clean($_POST['category']);
+		$category = $_POST['category'];
 		if (isset($_POST['alt_category']))
 		{
 		 //Obviously we would like to use the alternative language
-			$alt_category = clean($_POST['alt_category']);
+			$alt_category = $_POST['alt_category'];
 		}
 		else
 		{
 				$alt_category = "";
 		}
 
-		$query = sql_query("insert into ".$pixelpost_db_prefix."categories(id,name,alt_name) VALUES(NULL,'$category','$alt_category')");
+		$query = sql_query("insert into ".$pixelpost_db_prefix."categories(id,name,alt_name) VALUES(NULL,?,?)", array($category, $alt_category));
 		 echo "<div class='content confirm'>$admin_lang_done $admin_lang_cats_added<p /></div>
 	    ";
 	}
 
 	if(isset($_GET['action']) AND $_GET['action'] == "edit")
 	{
-		$query = sql_array("select * from ".$pixelpost_db_prefix."categories where id='".(int)$_POST['id']."'");
+		$query = sql_array("select * from ".$pixelpost_db_prefix."categories where id=?", array((int) $_POST['id']));
 		$name = pullout($query['name']);
 		$alt_name = pullout($query['alt_name']);
 		echo "<div class='jcaption'>$admin_lang_cats_edit_cat_txt</div>
@@ -60,12 +60,12 @@ if(isset($_GET['view']) AND $_GET['view'] == "categories")
 
 	if(isset($_GET['action']) AND $_GET['action'] == "update")
 	{
-		$category = clean($_POST['category']);
+		$category = $_POST['category'];
 
 		if (isset($_POST['alt_category']))
 		{
 			//Obviously we would like to use the alternative language
-			$alt_category = clean($_POST['alt_category']);
+			$alt_category = $_POST['alt_category'];
 		}
 		else
 		{
@@ -73,7 +73,7 @@ if(isset($_GET['view']) AND $_GET['view'] == "categories")
 		}
 
 		$getid = intval($_GET['id']);
-		$upquery = sql_query("update ".$pixelpost_db_prefix."categories set name='$category', alt_name='$alt_category' where id='$getid'");
+		$upquery = sql_query("update ".$pixelpost_db_prefix."categories set name=?, alt_name=? where id=?", array($category, $alt_category, $getid));
 		// echo "<div class='jcaption'>$admin_lang_update</div>
 		echo "<div class='content confirm'>$admin_lang_done $admin_lang_cats_updated<p /></div>";
 	}
@@ -101,8 +101,8 @@ if(isset($_GET['view']) AND $_GET['view'] == "categories")
     <option value=''>----------</option>
     ";
 
-	$query = mysql_query("select * from ".$pixelpost_db_prefix."categories order by name");
-	while(list($id,$name,$alt_name) = mysql_fetch_row($query))
+	$query = pp_query("select * from ".$pixelpost_db_prefix."categories order by name");
+	while(list($id,$name,$alt_name) = pp_fetch_row($query))
 	{
 		$name = pullout($name);
 		if ($cfgrow['altlangfile'] != 'Off')
@@ -130,8 +130,8 @@ if(isset($_GET['view']) AND $_GET['view'] == "categories")
     <option value=''>----------</option>
     ";
 
-	$query = mysql_query("select * from ".$pixelpost_db_prefix."categories order by name");
-	while(list($id,$name,$alt_name) = mysql_fetch_row($query))
+	$query = pp_query("select * from ".$pixelpost_db_prefix."categories order by name");
+	while(list($id,$name,$alt_name) = pp_fetch_row($query))
 	{
 		$name = pullout($name);
 		if ($cfgrow['altlangfile'] != 'Off')

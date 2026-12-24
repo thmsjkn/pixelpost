@@ -76,8 +76,8 @@ function get_akismet_links()
     if ((isset($GLOBALS['akismet_result_message'])) && ($GLOBALS['akismet_result_message']!="")){
 		echo "<br /><br />".$GLOBALS['akismet_result_message'];
 	}
-	$query = mysql_query("select count(*) as count from ".$pixelpost_db_prefix."comments  WHERE publish='spm' ");
-	$akismet_count = mysql_fetch_array($query,MYSQL_ASSOC);
+	$query = pp_query("select count(*) as count from ".$pixelpost_db_prefix."comments  WHERE publish='spm' ");
+	$akismet_count = pp_fetch_array($query,MYSQL_ASSOC);
 	if ($akismet_count['count'] < 1 && isset($_GET['commentsview']) && $_GET['commentsview']=='akismet'){
 		echo "<div class=\"content\">Your quarantine is empty.</div> ";
 	}
@@ -100,7 +100,7 @@ function get_akismet_links2()
     }
 	// Delete comments older than X days and marked as SPAM by Akismet
 	$query = "DELETE FROM {$pixelpost_db_prefix}comments WHERE (TO_DAYS(CURDATE()) - TO_DAYS(`datetime`)) > ".$cfgrow['akismet_keep']." AND publish='spm'";
-	$result = mysql_query($query);
+	$result = pp_query($query);
 }
 
 function get_akismet_pages() {
@@ -117,8 +117,8 @@ function get_akismet_pages() {
 function get_akismet_style() {
  	global $pixelpost_db_prefix;
  	if(isset($_GET['view']) AND $_GET['view'] == "comments") {
- 		$query = mysql_query("select count(*) as count from ".$pixelpost_db_prefix."comments  WHERE publish='spm' ");
-		$akismet_count = mysql_fetch_array($query,MYSQL_ASSOC);
+ 		$query = pp_query("select count(*) as count from ".$pixelpost_db_prefix."comments  WHERE publish='spm' ");
+		$akismet_count = pp_fetch_array($query,MYSQL_ASSOC);
 		echo '<style  type="text/css">
 		.akismet-spam-comment {background-color:#eca189;color:#666;}
 		</style><script type="text/javascript" src="../addons/_akismet/libraries/domFunction.js"></script>
@@ -187,11 +187,11 @@ if ($table != "") {
     $current_table = $table;
   }
 
-  $result_id = mysql_list_fields( $pixelpost_db_pixelpost, $table );
+  $result_id = pp_list_fields( $pixelpost_db_pixelpost, $table );
 
   if ($result_id) {
-  for ($t = 0; $t < mysql_num_fields($result_id); $t++) {
-    if (strtolower( $fieldname) == strtolower(mysql_field_name($result_id, $t))) {
+  for ($t = 0; $t < pp_num_fields($result_id); $t++) {
+    if (strtolower( $fieldname) == strtolower(pp_field_name($result_id, $t))) {
       $fieldexists = 1;
     break;
     }
@@ -200,10 +200,10 @@ if ($table != "") {
 }
 // if the field does not exist: Create it!
 if ($fieldexists == 0) {
-  $result = mysql_query("ALTER TABLE $table ADD `akismet_key` VARCHAR( 50 ) DEFAULT '' NOT NULL	");
+  $result = pp_query("ALTER TABLE $table ADD `akismet_key` VARCHAR( 50 ) DEFAULT '' NOT NULL	");
 }
 // if the akismet_keep field does not exist, create it
-if(!mysql_query("SELECT akismet_keep from ".$pixelpost_db_prefix."config")) mysql_query("ALTER TABLE ".$pixelpost_db_prefix."config ADD `akismet_keep` INT DEFAULT '7' NOT NULL ") or die ('<span style="color:red"><b>Error: '. mysql_error());
+if(!pp_query("SELECT akismet_keep from ".$pixelpost_db_prefix."config")) pp_query("ALTER TABLE ".$pixelpost_db_prefix."config ADD `akismet_keep` INT DEFAULT '7' NOT NULL ") or die ('<span style="color:red"><b>Error: '. pp_db_error());
 
 $key = $cfgrow['akismet_key'];
 
@@ -222,18 +222,16 @@ function akismet_settings(){
 	$newakismet_keep = $cfgrow['akismet_keep'];
 
 	if ((isset($_GET['optaction'])) && ($_GET['optaction'] == "updateantispam")) {
-  	$newakismet_key = mysql_real_escape_string($_POST['newakismet_key']);
+  	$newakismet_key = $_POST['newakismet_key'];
 	  $newakismet_keep = $_POST['newakismet_keep'];
   	if ('valid' == akismet_verify_key($newakismet_key)) {
-    	$query = "update ".$pixelpost_db_prefix."config set akismet_key='" .$newakismet_key ."'" ;
-	    $update = mysql_query($query );
+	    $update = pp_query("update ".$pixelpost_db_prefix."config set akismet_key=?", array($newakismet_key));
   	  $addon_description .= "<font color='#006600'>API key validated succesfully.</font>";
 	  } else {
   	  $addon_description .= "<font color='#FF0000'>Unable to validate API Key</font>";
 	  }
-  	$query = "update ".$pixelpost_db_prefix."config set akismet_keep='" .$newakismet_keep ."'" ;
-	  if ($update = mysql_query($query )) $addon_description .= "<font color='#006600'>&quot;Days to keep&quot; succesfully saved.</font>";
-  	else $addon_description .= '<span style="color:red"><b>Saving &quot;Days to keep&quot; to database failed!</b></span><br />Error: '. mysql_error();
+	  if ($update = pp_query("update ".$pixelpost_db_prefix."config set akismet_keep=?", array($newakismet_keep))) $addon_description .= "<font color='#006600'>&quot;Days to keep&quot; succesfully saved.</font>";
+  	else $addon_description .= '<span style="color:red"><b>Saving &quot;Days to keep&quot; to database failed!</b></span><br />Error: '. pp_db_error();
 }
 	
  echo "<div class='jcaption'>Akismet settings</div>
@@ -292,14 +290,14 @@ function pp_submit_nonspam_comment () {
     foreach ($_POST['moderate_commnts_boxes'] as $cid) 
     {
       $query = "SELECT * FROM {$pixelpost_db_prefix}comments WHERE id = '".(int)$cid."'";
-      $result = mysql_query($query);
+      $result = pp_query($query);
       
-      if ( !mysql_num_rows($result) ) 
+      if ( !pp_num_rows($result) ) 
       {// it was deleted
         continue;
       }
 
-      $row = mysql_fetch_assoc($result);
+      $row = pp_fetch_assoc($result);
       $comment = array('comment_type' => 'comment', 'comment_author' => $row['name'], 'comment_author_email' => $row['email'], 'comment_author_url' => $row['url'], 'comment_content' => $row['message'], 'ip' => $row['ip'], 'user_agent' => $pp_user_agent, 'blog' => $cfgrow['siteurl']);
 
       $query_string = '';
@@ -311,7 +309,7 @@ function pp_submit_nonspam_comment () {
       
       //Since comment is not spam, let's mark it to publish
       $query = "UPDATE {$pixelpost_db_prefix}comments SET publish = 'yes' WHERE id = '".(int)$cid."'";
-      mysql_query($query);  
+      pp_query($query);  
     }
     return true;
   } else {
@@ -328,12 +326,12 @@ function pp_submit_spam_comment () {
   if (is_array($_POST['moderate_commnts_boxes'])) {
     foreach ($_POST['moderate_commnts_boxes'] as $cid) {
       $query = "SELECT * FROM {$pixelpost_db_prefix}comments WHERE id = '".(int)$cid."'";
-      $result = mysql_query($query);
-      if ( !mysql_num_rows($result) ) {// it was deleted
+      $result = pp_query($query);
+      if ( !pp_num_rows($result) ) {// it was deleted
         continue;
       }
 
-      $row = mysql_fetch_assoc($result);
+      $row = pp_fetch_assoc($result);
       $comment = array('comment_type' => 'comment', 'comment_author' => $row['name'], 'comment_author_email' => $row['email'], 'comment_author_url' => $row['url'], 'comment_content' => $row['message'], 'ip' => $row['ip'], 'user_agent' => $pp_user_agent, 'blog' => $cfgrow['siteurl']);
 
       $query_string = '';
@@ -344,7 +342,7 @@ function pp_submit_spam_comment () {
       $response = pp_http_post($query_string, $pp_api_host, "/1.1/submit-spam", $pp_api_port);
       //Since comment is spam, let's mark it not to publish
       $query = "UPDATE {$pixelpost_db_prefix}comments SET publish = 'spm' WHERE id = '".(int)$cid."'";
-      mysql_query($query);
+      pp_query($query);
     }
     return true;
   } else {

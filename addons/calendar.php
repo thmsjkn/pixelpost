@@ -61,8 +61,8 @@ if ( $geos_cat == 1){
 
 	if ( $_GET['showimage'] !="" && $_GET['category'] ==""){
 		$showimage = (int)$_GET['showimage'];
-		$query22 = mysql_query("select cat_id from ".$pixelpost_db_prefix."catassoc where image_id='$showimage'");
-		while(list($cat_id) = mysql_fetch_row($query22)) {
+		$query22 = pp_query("select cat_id from ".$pixelpost_db_prefix."catassoc where image_id=?", array((int) $showimage));
+		while(list($cat_id) = pp_fetch_row($query22)) {
 		$get_cat_id = $cat_id;
 		$geos_cat_id = "&amp;category=".$get_cat_id;
 			}
@@ -98,8 +98,8 @@ if (isset($_GET['showimage']) AND $_GET['showimage'] != "" && isset($_GET['curr_
        $showimage = (int)$_GET['showimage'];
 	
 
-	$query2 = mysql_query("select * from ".$pixelpost_db_prefix."pixelpost where id='$showimage'");
-	while(list($img_id,$img_datetime) = mysql_fetch_row($query2)) {
+	$query2 = pp_query("select * from ".$pixelpost_db_prefix."pixelpost where id=?", array((int) $showimage));
+	while(list($img_id,$img_datetime) = pp_fetch_row($query2)) {
 	$curr_year = substr($img_datetime,0,4);
 	$curr_month = substr($img_datetime,5,2); 
 	if ($curr_month < 10){ $curr_month = substr($curr_month,1,1);}
@@ -115,13 +115,13 @@ if ($next_month <= 9){ $next_month = "0$next_month";}
 	$prev_browsing_month_day = "$curr_year-$prev_month";
 
 	if ( $geos_cat == 1){
-	$query2 = mysql_query("SELECT a.* FROM ".$pixelpost_db_prefix."pixelpost a, ".$pixelpost_db_prefix."catassoc b WHERE b.cat_id = '" . $_GET["category"] . "' AND a.id = b.image_id AND (a.datetime like '$prev_browsing_month_day%') ORDER BY a.datetime desc limit 1");
+	$query2 = pp_query("SELECT a.* FROM ".$pixelpost_db_prefix."pixelpost a, ".$pixelpost_db_prefix."catassoc b WHERE b.cat_id = ? AND a.id = b.image_id AND (a.datetime like ?) ORDER BY a.datetime desc limit 1", array((int) $_GET["category"], $prev_browsing_month_day.'%'));
 	}
 	if ( ($geos_cat == 1 && $_GET["category"] == "") || $geos_cat != 1) {
-	$query2 = mysql_query("select * from ".$pixelpost_db_prefix."pixelpost where datetime like '$prev_browsing_month_day%' order by datetime desc limit 1");
+	$query2 = pp_query("select * from ".$pixelpost_db_prefix."pixelpost where datetime like ? order by datetime desc limit 1", array($prev_browsing_month_day.'%'));
 	}
 	
-	while(list($img_id,$img_datetime) = mysql_fetch_row($query2)) {
+	while(list($img_id,$img_datetime) = pp_fetch_row($query2)) {
        $prev_image_id = $img_id;
        }
 
@@ -129,13 +129,13 @@ if ($next_month <= 9){ $next_month = "0$next_month";}
        $next_browsing_month_day = "$curr_year-$next_month";
 
 	if ( $geos_cat == 1){
-	$query3 = mysql_query("SELECT a.* FROM ".$pixelpost_db_prefix."pixelpost a, ".$pixelpost_db_prefix."catassoc b WHERE b.cat_id = '" . $_GET["category"] . "' AND a.id = b.image_id AND (a.datetime like '$next_browsing_month_day%') ORDER BY a.datetime desc limit 1");
+	$query3 = pp_query("SELECT a.* FROM ".$pixelpost_db_prefix."pixelpost a, ".$pixelpost_db_prefix."catassoc b WHERE b.cat_id = ? AND a.id = b.image_id AND (a.datetime like ?) ORDER BY a.datetime desc limit 1", array((int) $_GET["category"], $next_browsing_month_day.'%'));
 	}
 	if ( ($geos_cat == 1 && $_GET["category"] == "") || $geos_cat != 1) {
-	$query3 = mysql_query("select * from ".$pixelpost_db_prefix."pixelpost where datetime like '$next_browsing_month_day%' order by datetime desc limit 1");
+	$query3 = pp_query("select * from ".$pixelpost_db_prefix."pixelpost where datetime like ? order by datetime desc limit 1", array($next_browsing_month_day.'%'));
 	}
 
-	while(list($img_id,$img_datetime) = mysql_fetch_row($query3)) {
+	while(list($img_id,$img_datetime) = pp_fetch_row($query3)) {
 	$next_image_id = $img_id;
        }
 
@@ -210,13 +210,13 @@ while($day_count <= $total_days[$curr_month]) {
 
 
 	if ( $geos_cat == 1){
-	$query = mysql_query("SELECT a.* FROM ".$pixelpost_db_prefix."pixelpost a, ".$pixelpost_db_prefix."catassoc b WHERE b.cat_id = '" . $_GET["category"] . "' AND a.id = b.image_id AND (a.datetime like '$image_search%') and (a.datetime <= '$cdate') ORDER BY a.datetime");
+	$query = pp_query("SELECT a.* FROM ".$pixelpost_db_prefix."pixelpost a, ".$pixelpost_db_prefix."catassoc b WHERE b.cat_id = ? AND a.id = b.image_id AND (a.datetime like ?) and (a.datetime <= ?) ORDER BY a.datetime", array((int) $_GET["category"], $image_search.'%', $cdate));
 	}
 	if ( ($geos_cat == 1 && $_GET["category"] == "") || $geos_cat != 1) {
-	$query = mysql_query("select * from ".$pixelpost_db_prefix."pixelpost where (datetime like '$image_search%') and (datetime<='$cdate') order by datetime");
+	$query = pp_query("select * from ".$pixelpost_db_prefix."pixelpost where (datetime like ?) and (datetime<=?) order by datetime", array($image_search.'%', $cdate));
 	}
 
-	while(list($img_id, $img_datetime, $img_headline, $img_body, $img_image) = mysql_fetch_row($query)) {
+	while(list($img_id, $img_datetime, $img_headline, $img_body, $img_image) = pp_fetch_row($query)) {
 		$dayimage = "true";
 		$curr_image_id = $img_id;
 		}
@@ -279,13 +279,13 @@ while($day_count <= $total_days[$curr_month]) {
 	$dayimage = "false";
 
 	if ( $geos_cat == 1){
-	$query = mysql_query("SELECT a.* FROM ".$pixelpost_db_prefix."pixelpost a, ".$pixelpost_db_prefix."catassoc b WHERE b.cat_id = '" . $_GET["category"] . "' AND a.id = b.image_id AND (a.datetime like '$image_search%') and (a.datetime <= '$cdate') ORDER BY a.datetime");
+	$query = pp_query("SELECT a.* FROM ".$pixelpost_db_prefix."pixelpost a, ".$pixelpost_db_prefix."catassoc b WHERE b.cat_id = ? AND a.id = b.image_id AND (a.datetime like ?) and (a.datetime <= ?) ORDER BY a.datetime", array((int) $_GET["category"], $image_search.'%', $cdate));
 	}
 	if ( ($geos_cat == 1 && $_GET["category"] == "") || $geos_cat != 1) {
-	$query = mysql_query("select * from ".$pixelpost_db_prefix."pixelpost where (datetime like '$image_search%') and (datetime<='$cdate') order by datetime");
+	$query = pp_query("select * from ".$pixelpost_db_prefix."pixelpost where (datetime like ?) and (datetime<=?) order by datetime", array($image_search.'%', $cdate));
 	}
 
-	while(list($img_id, $img_datetime, $img_headline, $img_body, $img_image) = mysql_fetch_row($query)) {
+	while(list($img_id, $img_datetime, $img_headline, $img_body, $img_image) = pp_fetch_row($query)) {
 		$dayimage = "true";
 		$curr_image_id = $img_id;
 		}

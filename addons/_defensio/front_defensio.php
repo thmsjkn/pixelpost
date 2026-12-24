@@ -31,8 +31,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 //*******************************************************************************************************************
 $addon_name = "Pixelpost Defensio comment filter (Front Side)";
 $addon_version = '1.4';
-$result = mysql_query("SELECT `status` FROM `{$pixelpost_db_prefix}addons` WHERE `addon_name` LIKE '%akismet%' and `type`='front'") or die(mysql_error());
-$akismet = mysql_fetch_array($result);
+$result = pp_query("SELECT `status` FROM `{$pixelpost_db_prefix}addons` WHERE `addon_name` LIKE '%akismet%' and `type`='front'") or die(pp_db_error());
+$akismet = pp_fetch_array($result);
 if ($akismet['status'] == 'on')
 {
     $akismet_warning = "<br /><br /><font color=\"red\"><strong>Defensio is not designed to work with Akismet. It is suggested to disable Akismet if you want to use Defensio.</strong></font>";
@@ -57,8 +57,8 @@ function check_defensio_comment()
     // the following code tries to get the full addon path.
     $filename = basename(__file__, ".php");
     $query = "SELECT `addon_name` FROM `{$pixelpost_db_prefix}addons` WHERE `addon_name` LIKE '%" . $filename . "%'";
-    $result = mysql_query($query) or die(mysql_error());
-    while ($row = mysql_fetch_array($result))
+    $result = pp_query($query) or die(pp_db_error());
+    while ($row = pp_fetch_array($result))
     {
         $addon_path = $row[0];
     }
@@ -86,10 +86,10 @@ function check_defensio_comment()
     //$comment['trusted-user'] = 'true';
     // get the date/time of the original posting
     $query = "SELECT `datetime` FROM `{$pixelpost_db_prefix}pixelpost` WHERE `id` = '" . $parent_id . "'";
-    $result = mysql_query($query) or die(mysql_error());
-    if (mysql_num_rows($result)==1){
+    $result = pp_query($query) or die(pp_db_error());
+    if (pp_num_rows($result)==1){
     	// check comment
-		while ($row = mysql_fetch_array($result))
+		while ($row = pp_fetch_array($result))
     	{
    	    	$comment['article-date'] = gmdate("Y/m/d", $row[0]);
     	}
@@ -155,18 +155,18 @@ function defensio_check_comment_front($defensio_conf, $comment)
                 // Set metadata about the comment
                 // Mark it as SPAM
                 $query = "UPDATE {$pixelpost_db_prefix}comments SET `spaminess` = '" . $ar['defensio-result']['spaminess'] . "', `signature` = '" . $ar['defensio-result']['signature'] . "' WHERE id = last_insert_id()";
-                mysql_query($query);
+                pp_query($query);
                 if ($ar['defensio-result']['spam'])
                 {
                 	$cfgrow['commentemail'] = 'no';
                     // in this case defensio thinks it is spam
                     $query = "UPDATE {$pixelpost_db_prefix}comments SET publish = 'dfn' WHERE id = last_insert_id()";
-                    mysql_query($query);
+                    pp_query($query);
                     $query = "SELECT defensio_addon FROM {$pixelpost_db_prefix}spamlog LIMIT 1";
-                    if (mysql_query($query))
+                    if (pp_query($query))
                     {
                         $query = "UPDATE `{$pixelpost_db_prefix}spamlog` SET `defensio_addon`=`defensio_addon`+1";
-                        $result = mysql_query($query) or die(mysql_error());
+                        $result = pp_query($query) or die(pp_db_error());
                     }
                 } else
                 {
@@ -178,7 +178,7 @@ function defensio_check_comment_front($defensio_conf, $comment)
                 // Succesful http request, but Defensio failed.
                 //Put comment in moderation queue.
                 $query = "UPDATE {$pixelpost_db_prefix}comments SET publish = 'dfn',`spaminess` = '-1' WHERE id = last_insert_id()";
-                mysql_query($query);
+                pp_query($query);
             }
         }
     } else
@@ -186,7 +186,7 @@ function defensio_check_comment_front($defensio_conf, $comment)
         // Unsuccesful POST to the server. Defensio might be down.
         // Put comment in moderation queue.
         $query = "UPDATE {$pixelpost_db_prefix}comments SET publish = 'dfn',`spaminess` = '-1' WHERE id = last_insert_id()";
-        mysql_query($query);
+        pp_query($query);
     }
 }
 ?>

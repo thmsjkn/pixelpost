@@ -13,7 +13,7 @@ if(isset($_GET['view']) AND $_GET['view'] == "comments") {
  // delete a comment
     if(isset($_GET['action']) AND $_GET['action'] == "delete") {
 	    $delid = (int) $_GET['delid'];
-	    $query = sql_query("DELETE FROM ".$pixelpost_db_prefix."comments WHERE id='".(int)$delid."'");
+	    $query = sql_query("DELETE FROM ".$pixelpost_db_prefix."comments WHERE id=?", array((int)$delid));
 	    echo "<div class='jcaption'>$admin_lang_cmnt_deleted </div>";
 	    }
  // edit a comment
@@ -22,23 +22,15 @@ if(isset($_GET['view']) AND $_GET['view'] == "comments") {
  			$message = $_POST['message'.$editid];
  			// added by schonhose to escape characters
  			$message = nl2br(clean_comment($message));
- 			$query = "update ".$pixelpost_db_prefix."comments set message='$message' where id='".(int)$editid."'";
- 			$query  = sql_query($query);
+ 			$query  = sql_query("update ".$pixelpost_db_prefix."comments set message=? where id=?", array($message, (int)$editid));
  			echo "<div class='jcaption'>$admin_lang_cmnt_edited </div>";
 		}
 
 	 // Mass delete comments
  		if(isset($_GET['action']) AND $_GET['action'] == "massdelete") {
- 		$idz= $_POST['moderate_commnts_boxes'];
+ 		$idz= pp_int_ids($_POST['moderate_commnts_boxes']);
 
- 		$query = "DELETE FROM ".$pixelpost_db_prefix."comments ";
- 		$where = "WHERE";
- 		for ($i=0; $i < count($idz)-1; $i++)
- 		{	$where .= " id = '".(int)$idz[$i]."' or ";	}
- 		$lastid = $idz[count($idz)-1];
- 		$where .= " id = '$lastid'  ";
- 		$query .= $where;
- 		$query  = sql_query($query);
+ 		$query  = sql_query("DELETE FROM ".$pixelpost_db_prefix."comments WHERE id IN (".pp_in_placeholders(count($idz)).")", $idz);
  		$c = count($idz);
  		echo "<div class='jcaption confirm'>$admin_lang_cmnt_delete1  $c $admin_lang_cmnt_delete2</div>";
 
@@ -46,16 +38,10 @@ if(isset($_GET['view']) AND $_GET['view'] == "comments") {
 
 	 // Mass SPAM-delete comments
 		if(isset($_GET['action']) AND $_GET['action'] == "spamdelete" && isset($_POST['moderate_commnts_boxes'])) {
-		$idz= $_POST['moderate_commnts_boxes'];
+		$idz= pp_int_ids($_POST['moderate_commnts_boxes']);
 
-		foreach ($idz as $id){
-			$where[] = "id='".(int)$id."'";
-		}
-		$where = implode(" OR ",$where);
-			$query = "SELECT DISTINCT ip FROM ".$pixelpost_db_prefix."comments WHERE $where";
-			// echo $query;
-			$query = mysql_query($query);
-		$row = mysql_fetch_row($query);
+			$query = pp_query("SELECT DISTINCT ip FROM ".$pixelpost_db_prefix."comments WHERE id IN (".pp_in_placeholders(count($idz)).")", $idz);
+		$row = pp_fetch_row($query);
 
 		// update the blaklist	ips
 		$blacklist = get_blacklist();
@@ -68,15 +54,9 @@ if(isset($_GET['view']) AND $_GET['view'] == "comments") {
 		$banlist = str_replace( "\r\n", "\n", $blacklist);
 		$banlist = str_replace( "\r", "\n", $banlist);
 		$banlist = str_replace( "\n\n", "\n", $banlist);
-		if(version_compare(phpversion(),"4.3.0")=="-1") {
-			 $banlist = mysql_escape_string($banlist);
-		 } else {
-			 $banlist = mysql_real_escape_string($banlist);
-		 }// end if
-		$query = "UPDATE {$pixelpost_db_prefix}banlist SET blacklist='$banlist' LIMIT 1";
-		mysql_query($query) ;
-		if ( mysql_error())
-			$result .= "$admin_lang_cmnt_error_blacklist".mysql_error()."<br/>";
+		pp_query("UPDATE {$pixelpost_db_prefix}banlist SET blacklist=? LIMIT 1", array($banlist));
+		if ( pp_db_error())
+			$result .= "$admin_lang_cmnt_error_blacklist".pp_db_error()."<br/>";
 
 		// update relist ips
 		$ref_banlist = get_ref_ban_list();
@@ -87,25 +67,12 @@ if(isset($_GET['view']) AND $_GET['view'] == "comments") {
 		}
 		$banlist = str_replace( "\r\n", "\n", $ref_banlist);
 		$banlist = str_replace( "\r", "\n", $banlist);
-		if(version_compare(phpversion(),"4.3.0")=="-1") {
-			 $banlist = mysql_escape_string($banlist);
-		 } else {
-			 $banlist = mysql_real_escape_string($banlist);
-		 }// end if
-		$query = "UPDATE {$pixelpost_db_prefix}banlist SET ref_ban_list='$banlist' LIMIT 1";
-		mysql_query($query) ;
-		if ( mysql_error())
-			$result .= "$admin_lang_cmnt_error_banlist".mysql_error()."<br/>";
+		pp_query("UPDATE {$pixelpost_db_prefix}banlist SET ref_ban_list=? LIMIT 1", array($banlist));
+		if ( pp_db_error())
+			$result .= "$admin_lang_cmnt_error_banlist".pp_db_error()."<br/>";
 
 
-		$query = "DELETE FROM ".$pixelpost_db_prefix."comments ";
-		$where = "WHERE";
-		for ($i=0; $i < count($idz)-1; $i++)
-		{	$where .= " id = '$idz[$i]' or ";	}
-		$lastid = $idz[count($idz)-1];
-		$where .= " id = '$lastid'  ";
-		$query .= $where;
-		$query  = sql_query($query);
+		$query  = sql_query("DELETE FROM ".$pixelpost_db_prefix."comments WHERE id IN (".pp_in_placeholders(count($idz)).")", $idz);
 		$c = count($idz);
 		echo "<div class='jcaption'>$admin_lang_cmnt_delete1  $c $admin_lang_cmnt_delete2</div>";
 
@@ -113,32 +80,18 @@ if(isset($_GET['view']) AND $_GET['view'] == "comments") {
 
 	 // Mass publish comments
 			if(isset($_GET['action']) AND $_GET['action'] == "masspublish") {
-			$idz= $_POST['moderate_commnts_boxes'];
+			$idz= pp_int_ids($_POST['moderate_commnts_boxes']);
 
-			$query = "update ".$pixelpost_db_prefix."comments set publish='yes' ";
-			$where = "WHERE";
-			for ($i=0; $i < count($idz)-1; $i++)
-			{	$where .= " id = '".(int)$idz[$i]."' or ";	}
-			$lastid = $idz[count($idz)-1];
-			$where .= " id = '$lastid'  ";
-			$query .= $where;
-			$query  = sql_query($query);
+			$query  = sql_query("update ".$pixelpost_db_prefix."comments set publish='yes' WHERE id IN (".pp_in_placeholders(count($idz)).")", $idz);
 			$c = count($idz);
 			echo "<div class='jcaption confirm'>$admin_lang_cmnt_published  $c $admin_lang_cmnt_unpublished_cmnts</div>";
 		}
 
 	 // Mass publish comments
 			if(isset($_GET['action']) AND $_GET['action'] == "massunpublish") {
-			$idz= $_POST['moderate_commnts_boxes'];
+			$idz= pp_int_ids($_POST['moderate_commnts_boxes']);
 
-			$query = "update ".$pixelpost_db_prefix."comments set publish='no' ";
-			$where = "WHERE";
-			for ($i=0; $i < count($idz)-1; $i++)
-			{	$where .= " id = '".(int)$idz[$i]."' or ";	}
-			$lastid = $idz[count($idz)-1];
-			$where .= " id = '$lastid'  ";
-			$query .= $where;
-			$query  = sql_query($query);
+			$query  = sql_query("update ".$pixelpost_db_prefix."comments set publish='no' WHERE id IN (".pp_in_placeholders(count($idz)).")", $idz);
 			$c = count($idz);
 			echo "<div class='jcaption confirm'>$admin_lang_cmnt_unpublished  $c $admin_lang_cmnt_published_cmnts</div>";
 	}
@@ -244,10 +197,12 @@ if(isset($_GET['view']) AND $_GET['view'] == "comments") {
 				echo "<hr/>
 				<ul>";
 
-        $query = "SELECT comments.*, image,headline  FROM ".$pixelpost_db_prefix."comments AS comments, ".$pixelpost_db_prefix."pixelpost AS post WHERE post.id=parent_id ".$moderate_where.$order_by." limit ".$page.",".$_SESSION['numimg_pp'];
-        $images = mysql_query($query);
+        $page = (int) $page;
+        $numimg_pp = (int) $_SESSION['numimg_pp'];
+        $query = "SELECT comments.*, image,headline  FROM ".$pixelpost_db_prefix."comments AS comments, ".$pixelpost_db_prefix."pixelpost AS post WHERE post.id=parent_id ".$moderate_where.$order_by." limit ".$page.",".$numimg_pp;
+        $images = pp_query($query);
 
-  while( $row = mysql_fetch_assoc($images)) {
+  while( $row = pp_fetch_assoc($images)) {
         $message = pullout($row['message']);
         $number_words_excerpt = 10;
 		$id = $row['id'];

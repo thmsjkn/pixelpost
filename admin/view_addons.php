@@ -15,21 +15,19 @@ if(isset($_GET['view']) AND $_GET['view'] == "addons") {
 // update status of addons
 if (isset($_GET['turnoff'])){
 // turn off the addon
-	$addon_name = addslashes($_GET['turnoff']);
+	$addon_name = $_GET['turnoff'];
 
-	$query_ad_s = "update {$pixelpost_db_prefix}addons set status='off' where addon_name='$addon_name' ";
-	$query_ad_s = mysql_query($query_ad_s);
-	if (mysql_error())
+	$query_ad_s = pp_query("update {$pixelpost_db_prefix}addons set status='off' where addon_name=?", array($addon_name));
+	if (pp_db_error())
 		echo '$admin_lang_failed_addonstatus' .$addon_name;
 }
 
 // update status of addons
 if (isset($_GET['turnon'])){
 // trun off the addon
-	$addon_name = addslashes($_GET['turnon']);
-	$query_ad_s = "update {$pixelpost_db_prefix}addons set status='on' where addon_name='$addon_name' ";
-	$query_ad_s = mysql_query($query_ad_s);
-	if (mysql_error())
+	$addon_name = $_GET['turnon'];
+	$query_ad_s = pp_query("update {$pixelpost_db_prefix}addons set status='on' where addon_name=?", array($addon_name));
+	if (pp_db_error())
 		echo '$admin_lang_failed_addonstatus' .$addon_name;
 }
     echo "<div id='caption'>
@@ -37,8 +35,8 @@ if (isset($_GET['turnon'])){
     </div>";
     //$dir = "../addons/";
     $query_ad_s = "select id,addon_name,status from {$pixelpost_db_prefix}addons ORDER BY `status` DESC ";
-		$query_ad_s = mysql_query($query_ad_s);
-		while (list($id,$addonfilename,$status)= mysql_fetch_row($query_ad_s))	{
+		$query_ad_s = pp_query($query_ad_s);
+		while (list($id,$addonfilename,$status)= pp_fetch_row($query_ad_s))	{
 			if (file_exists(ADDON_DIR.$addonfilename.".php")){
 				// check if we can read the file
 				if (is_readable(ADDON_DIR.$addonfilename.".php")) {

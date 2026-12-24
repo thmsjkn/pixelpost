@@ -172,14 +172,17 @@ $cdate    = $datetime; // for future posting, current date+time
  * Query the database and pullout the language array(s).
  *
  */
-$query = mysql_query("SELECT * FROM `".$pixelpost_db_prefix."localization`");
-$row   = mysql_fetch_array($query,MYSQL_ASSOC);
+$query = pp_query("SELECT * FROM `".$pixelpost_db_prefix."localization`");
+$row   = pp_fetch_array($query,MYSQL_ASSOC);
+if (!$row) {
+	$row = ['pp_supp_lang' => '', 'user_supp_lang' => ''];
+}
 
 /**
  * Unserialize the defualt language array using the UTF8 safe unserialize function, mb_unserialize.
  *
  */
-$PP_supp_lang = mb_unserialize(stripslashes($row['pp_supp_lang']));
+$PP_supp_lang = mb_unserialize($row['pp_supp_lang']);
 
 /**
  * If a user supplied language array exists,
@@ -189,8 +192,10 @@ $PP_supp_lang = mb_unserialize(stripslashes($row['pp_supp_lang']));
  */
 if(!empty($row['user_supp_lang']))
 {
-	$user_supp_lang = mb_unserialize(stripslashes($row['user_supp_lang']));
-	$PP_supp_lang   = array_merge($PP_supp_lang, $user_supp_lang);
+	$user_supp_lang = mb_unserialize($row['user_supp_lang']);
+	if (is_array($PP_supp_lang) && is_array($user_supp_lang)) {
+		$PP_supp_lang = array_merge($PP_supp_lang, $user_supp_lang);
+	}
 }
 
 /**
@@ -443,22 +448,22 @@ if(!isset($_GET['x']))
 	{
 		if(!isset($_GET['showimage']) || $_GET['showimage'] == "")
 		{
-			$row = sql_array("SELECT * FROM `".$pixelpost_db_prefix."pixelpost` WHERE `datetime` <= '$cdate' ORDER BY ".$cfgrow['display_sort_by']." ".$display_order." LIMIT 0,1");
+			$row = sql_array("SELECT * FROM `".$pixelpost_db_prefix."pixelpost` WHERE `datetime` <= ? ORDER BY ".pp_sql_order_column($cfgrow['display_sort_by'])." ".pp_sql_order_direction($display_order)." LIMIT 0,1", array($cdate));
 		}
 		else
 		{
-			$row = sql_array("SELECT * FROM `".$pixelpost_db_prefix."pixelpost` WHERE (`id` = '".$_GET['showimage']."') AND `datetime` <= '$cdate'");
+			$row = sql_array("SELECT * FROM `".$pixelpost_db_prefix."pixelpost` WHERE (`id` = ?) AND `datetime` <= ?", array((int) $_GET['showimage'], $cdate));
 		}
 	}
 	else
 	{
 		if(!isset($_GET['showimage']) || $_GET['showimage'] == "")
 		{
-			$row = sql_array("SELECT * FROM `".$pixelpost_db_prefix."pixelpost` ORDER BY ".$cfgrow['display_sort_by']." ".$display_order." LIMIT 0,1");
+			$row = sql_array("SELECT * FROM `".$pixelpost_db_prefix."pixelpost` ORDER BY ".pp_sql_order_column($cfgrow['display_sort_by'])." ".pp_sql_order_direction($display_order)." LIMIT 0,1");
 		}
 		else
 		{
-			$row = sql_array("SELECT * FROM `".$pixelpost_db_prefix."pixelpost` WHERE (`id` = '".$_GET['showimage']."')");
+			$row = sql_array("SELECT * FROM `".$pixelpost_db_prefix."pixelpost` WHERE (`id` = ?)", array((int) $_GET['showimage']));
 		}
 	}
 
@@ -665,9 +670,9 @@ if(!isset($_GET['x']))
 			$ahead_thumbs         =  '';
 			$ahead_thumbs_reverse =  '';
 
-			$thumbs_ahead = mysql_query("SELECT `id`,`headline`,`alt_headline`,`image` FROM `".$pixelpost_db_prefix."pixelpost` WHERE (`datetime` > '$image_datetime') AND (`datetime` <= '$cdate') ORDER BY `datetime` ASC LIMIT 0,$aheadlimit");
+			$thumbs_ahead = pp_query("SELECT `id`,`headline`,`alt_headline`,`image` FROM `".$pixelpost_db_prefix."pixelpost` WHERE (`datetime` > '$image_datetime') AND (`datetime` <= '$cdate') ORDER BY `datetime` ASC LIMIT 0,$aheadlimit");
 
-			while(list($id,$headline,$alt_headline,$image) = mysql_fetch_row($thumbs_ahead))
+			while(list($id,$headline,$alt_headline,$image) = pp_fetch_row($thumbs_ahead))
 			{
 				$headline = ($language_abr == $default_language_abr) ? pullout($headline) : pullout($alt_headline);
 
@@ -684,9 +689,9 @@ if(!isset($_GET['x']))
 			$behind_thumbs         =  "";
 			$behind_thumbs_reverse =  "";
 
-			$thumbs_behind = mysql_query("SELECT `id`,`headline`,`alt_headline`,`image` FROM `".$pixelpost_db_prefix."pixelpost` WHERE (`datetime` < '$image_datetime') AND (`datetime` <= '$cdate') ORDER BY `datetime` DESC LIMIT 0,$behindlimit");
+			$thumbs_behind = pp_query("SELECT `id`,`headline`,`alt_headline`,`image` FROM `".$pixelpost_db_prefix."pixelpost` WHERE (`datetime` < '$image_datetime') AND (`datetime` <= '$cdate') ORDER BY `datetime` DESC LIMIT 0,$behindlimit");
 
-			while(list($id,$headline,$alt_headline,$image) = mysql_fetch_row($thumbs_behind)) {
+			while(list($id,$headline,$alt_headline,$image) = pp_fetch_row($thumbs_behind)) {
 				
 				$headline = ($language_abr == $default_language_abr) ? pullout($headline) : pullout($alt_headline);
 
@@ -712,13 +717,13 @@ if(!isset($_GET['x']))
 	}
 
 	// Modified from Mark Lewin's hack for multiple categories
-	$query = mysql_query("SELECT t1.cat_id,t2.name,t2.alt_name FROM `".$pixelpost_db_prefix."catassoc` AS t1 INNER JOIN `".$pixelpost_db_prefix."categories` t2 ON t1.cat_id = t2.id WHERE t1.image_id = '$image_id' ORDER BY t2.name");
+	$query = pp_query("SELECT t1.cat_id,t2.name,t2.alt_name FROM `".$pixelpost_db_prefix."catassoc` AS t1 INNER JOIN `".$pixelpost_db_prefix."categories` t2 ON t1.cat_id = t2.id WHERE t1.image_id = '$image_id' ORDER BY t2.name");
 	$image_category_number = 0;
 
 	$image_category_all ="";
 	$image_category_all_paged = "";
 
-	while(list($cat_id,$name,$alt_name) = mysql_fetch_row($query))
+	while(list($cat_id,$name,$alt_name) = pp_fetch_row($query))
 	{
 		$name = ($language_abr == $default_language_abr) ? pullout($name) : pullout($alt_name);
 
@@ -825,7 +830,7 @@ if(!isset($_GET['x']))
 	if(isset($_GET['x']) && ($_GET['x'] == "") or (isset($_GET['popup']) && $_GET['popup'] == "comment"))
 	{
 		$comment_id = (isset($_POST['parent_id'])) ? intval($_POST['parent_id']) : '';
-		$comments_result = sql_array("SELECT `comments` FROM `".$pixelpost_db_prefix."pixelpost` WHERE `id` = '".$comment_id."'");
+		$comments_result = sql_array("SELECT `comments` FROM `".$pixelpost_db_prefix."pixelpost` WHERE `id` = ?", array((int) $comment_id));
 		$cmnt_setting = pullout($comments_result['comments']);
 
 		if($cmnt_setting == 'F'){ die('Die you SPAMMER!!'); }

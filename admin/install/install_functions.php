@@ -216,6 +216,14 @@ $excluded  = array('submit', 'db_check', 'admin_check', 'settings_check', 'dlcon
 $sensitive = array('db_pass', 'admin_password1', 'admin_password2');
 
 /**
+ * Salt used for encode() / decode() functions.
+ * These must be defined before posted installer fields are encoded.
+ *
+ */
+$salt1     = '714821316d';
+$salt2     = 'NzE0ODI5f';
+
+/**
  * Create hidden fields for each posted variable
  *
  */
@@ -253,12 +261,6 @@ function clean_post_vars($var){
 	return $var;
 }
 
-/**
- * Salt used for encode() / decode() functions
- *
- */
-$salt1     = '714821316d';
-$salt2     = 'NzE0ODI5f';
 function encode($var){
 
 	global $salt1, $salt2;
@@ -273,9 +275,10 @@ function decode($var){
 
 	global $salt1, $salt2;
 
+	$var = rtrim((string) $var, '+');
 	$var = base64_decode($var);
-	$var = pp_ereg_replace($salt1, "", $var);
-	$var = pp_ereg_replace($salt2, "", $var);
+	$var = str_replace($salt1, "", $var);
+	$var = str_replace($salt2, "", $var);
 
 	return $var;
 }
@@ -494,14 +497,9 @@ function connect_check(&$error, $db_host, $db_name, $db_user, $db_pass, $tbl_pre
 	 * Try and connect
 	 *
 	 */
-	if(!@mysql_connect($db_host, $db_user, $db_pass)){
+	if(!pp_db_connect($db_host, $db_name, $db_user, $db_pass)){
 
-		$error[] = "&nbsp;".$lang_db_conn_error."&nbsp;".mysql_error();
-	}
-
-	if(!@mysql_select_db($db_name)){
-
-		$error[] = "&nbsp;".$lang_db_conn_error."&nbsp;".mysql_error();
+		$error[] = "&nbsp;".$lang_db_conn_error."&nbsp;".pp_db_error();
 	}
 
 	if (!isset($error) || !sizeof($error)) {
@@ -862,37 +860,37 @@ function store_vars($prefix) {
 	 *
 	 */
 
-	$admin_email    = addslashes($data['admin_email1']);
+	$admin_email    = $data['admin_email1'];
 
-	$site_url       = addslashes($data['pp_path']);
+	$site_url       = $data['pp_path'];
 
-	$admin_lang     = addslashes($data['admin_language']);
+	$admin_lang     = $data['admin_language'];
 
-	$site_title     = addslashes($data['pp_title']);
+	$site_title     = $data['pp_title'];
 
-	$sub_title      = addslashes($data['pp_sub_title']);
+	$sub_title      = $data['pp_sub_title'];
 
 	if($data['pp_timezone_dst'] == "1") {
 
-		$time_zone  = addslashes(tz_offset($data['pp_timezone'], '1'));
+		$time_zone  = tz_offset($data['pp_timezone'], '1');
 	}else{
 
-		$time_zone  = addslashes($data['pp_timezone']);
+		$time_zone  = $data['pp_timezone'];
 	}
 
 	$feed_copyright = "Copyright ".date('Y')." $site_url, All Rights Reserved";
 
-	$query = mysql_query("UPDATE {$prefix}config SET
-	`email`   = '$admin_email',
-	`siteurl` = '$site_url',
-	`admin_langfile` = '$admin_lang',
-	`sitetitle`= '$site_title',
-	`subtitle` = '$sub_title',
-	`feed_title`= '$site_title',
-	`feed_description` = '$sub_title',
-	`feed_copyright` = '$feed_copyright',
-	`timezone` = '$time_zone'
-	") or die("Error: ". mysql_error());
+	$query = pp_query("UPDATE {$prefix}config SET
+	`email`   = ?,
+	`siteurl` = ?,
+	`admin_langfile` = ?,
+	`sitetitle`= ?,
+	`subtitle` = ?,
+	`feed_title`= ?,
+	`feed_description` = ?,
+	`feed_copyright` = ?,
+	`timezone` = ?
+	", array($admin_email, $site_url, $admin_lang, $site_title, $sub_title, $site_title, $sub_title, $feed_copyright, $time_zone)) or die("Error: ". pp_db_error());
 
 }
 ////////////////////////////////////////////////////////////////////////////////////
@@ -904,20 +902,20 @@ function store_vars($prefix) {
 ////////////////////////////////////////////////////////////////////////////////////
 function deactivateAddons($prefix) {
 
-	$result = mysql_query("SELECT count(`status`) as `total` FROM `{$prefix}addons` WHERE `status` = 'on'");
+	$result = pp_query("SELECT count(`status`) as `total` FROM `{$prefix}addons` WHERE `status` = 'on'");
 
-	while($row = mysql_fetch_assoc($result)) {
+	while($row = pp_fetch_assoc($result)) {
 
 		if($row['total'] > 0) {
 
     		// create a new field to hold previous settings
-    		mysql_query("ALTER TABLE `{$prefix}addons` ADD `status_backup` VARCHAR(3) NOT NULL DEFAULT 'on'");
+    		pp_query("ALTER TABLE `{$prefix}addons` ADD `status_backup` VARCHAR(3) NOT NULL DEFAULT 'on'");
 
     		// copy previous settings
-    		mysql_query("UPDATE `{$prefix}addons` SET `status_backup` = `status`");
+    		pp_query("UPDATE `{$prefix}addons` SET `status_backup` = `status`");
 
     		// turn all addons off
-    		mysql_query("UPDATE `{$prefix}addons` SET `status` = 'off'");
+    		pp_query("UPDATE `{$prefix}addons` SET `status` = 'off'");
     	}
 	}
 }
@@ -942,22 +940,22 @@ function activatePxlpstAddons($prefix) {
 							'paged_archive');
 
 	foreach($default_addons as $addon_name) {
-    	mysql_query("UPDATE `{$prefix}addons` SET `status` = `status_backup`, `status_backup` = 'res' WHERE `addon_name` = '{$addon_name}'");
+    	pp_query("UPDATE `{$prefix}addons` SET `status` = `status_backup`, `status_backup` = 'res' WHERE `addon_name` = '{$addon_name}'");
     }
 
 	// we can get a list of disabled third party addons here:
-	$result   = mysql_query("SELECT `addon_name` FROM `{$prefix}addons` where `status_backup` = 'on'");
-	$num_rows = @mysql_num_rows($result);
+	$result   = pp_query("SELECT `addon_name` FROM `{$prefix}addons` where `status_backup` = 'on'");
+	$num_rows = @pp_num_rows($result);
 
 	// cleanup temp field
-	mysql_query("ALTER TABLE `{$prefix}addons` DROP `status_backup`");
+	pp_query("ALTER TABLE `{$prefix}addons` DROP `status_backup`");
 
 	if($num_rows > 0){
 		$create_status['tpa_disabled_01'] = "$lang_dsb_addon_01<br /><br />";
 		$create_status['tpa_disabled_02'] = "$lang_dsb_addon_02<br />$lang_dsb_addon_02_1<br />$lang_dsb_addon_02_2<p />";
 		$create_status['tpa_disabled_03'] = "$lang_dsb_addon_03<ul id='disabled_addons'>";
 		$c = 0;
-		while($row = mysql_fetch_array($result,MYSQL_ASSOC)) {
+		while($row = pp_fetch_array($result,MYSQL_ASSOC)) {
 
 			$addon = $row['addon_name'];
 			$addon = pp_ereg_replace("_"," ",$addon);
@@ -1026,13 +1024,13 @@ function ConvertPassword($prefix) {
 
 	global $lang_convert_psw, $lang_convert_psw_suc, $lang_convert_psw_err;
 
-	$result = mysql_query("SELECT `password` FROM `{$prefix}config` LIMIT 1")or die("MySQL Error: ". mysql_error());
+	$result = pp_query("SELECT `password` FROM `{$prefix}config` LIMIT 1")or die("MySQL Error: ". pp_db_error());
 
-	if($row = mysql_fetch_array($result,MYSQL_ASSOC)) {
+	if($row = pp_fetch_array($result,MYSQL_ASSOC)) {
 
 		$adm_pass = base64_decode($row['password']);
 
-		mysql_query("UPDATE `{$prefix}config` SET `password` = MD5('$adm_pass') LIMIT 1")or die("MySQL Error: ". mysql_error());
+		pp_query("UPDATE `{$prefix}config` SET `password` = MD5(?) LIMIT 1", array($adm_pass))or die("MySQL Error: ". pp_db_error());
 
 		$create_status['convert_psw_success'] = "$lang_convert_psw<br />$lang_convert_psw_suc";
 		$cssClass = "success";
@@ -1176,6 +1174,7 @@ function create_config_file($config_dir,$config_path) {
 			$result['css_writable']	= "grnHighlightBold";
 		}
 
+		$fp = false;
 		if(!($fp = @fopen($config_path, 'w'))) {
 
 			$result['fopen']     = $lang_fail;
@@ -1189,7 +1188,7 @@ function create_config_file($config_dir,$config_path) {
 			$result['css_fopen'] = "grnHighlightBold";
 		}
 
-		if(!(@fwrite($fp, $config_data))) {
+		if($fp === false || !(fwrite($fp, $config_data))) {
 
 			$result['fwrite']     = $lang_fail;
 			$result['error']      = $result['fwrite'];
@@ -1202,7 +1201,9 @@ function create_config_file($config_dir,$config_path) {
 			$result['css_fwrite'] = "grnHighlightBold";
 		}
 
-		@fclose($fp);
+		if($fp !== false){
+			fclose($fp);
+		}
 
 		if($written){
 

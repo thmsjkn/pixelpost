@@ -42,6 +42,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 
 require_once('../includes/php8_compat.php');
+require_once('../includes/db.php');
 pp_apply_error_reporting();
 
 /**
@@ -97,9 +98,9 @@ if($installed_version < 1.71 )
 }
 
 // Changed to allow upgrades
-if($cfgquery = mysql_query("SELECT * FROM `".$pixelpost_db_prefix."config`"))
+if($cfgquery = pp_query("SELECT * FROM `".$pixelpost_db_prefix."config`"))
 {
-	$cfgrow = mysql_fetch_assoc($cfgquery);
+	$cfgrow = pp_fetch_assoc($cfgquery);
 	$upload_dir = $cfgrow['imagepath'];
 }
 else

@@ -29,8 +29,7 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
         for ($i = 0; $i < count($idz); $i++)
         {
             $datetimestamp = gmdate("Y-m-d H:i:s", mktime($current_hour, $current_minutes - ($minute_offset * ($ids - $i)), $current_seconds, date("m"), date("d"), date("Y")) + (3600 * $tz));
-            $finalquery = $query . "'" . $datetimestamp . "' WHERE id = '" . (int)$idz[$i] . "'";
-            $finalquery = sql_query($finalquery);
+            sql_query("UPDATE " . $pixelpost_db_prefix . "pixelpost SET datetime = ? WHERE id = ?", array($datetimestamp, (int)$idz[$i]));
         }
         $c = count($idz);
         echo "<div class='jcaption confirm'>$admin_lang_imgedit_published  $c $admin_lang_imgedit_unpublished_cmnts</div>";
@@ -42,36 +41,21 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
         // delete all the images:
         for ($i = 0; $i < count($idz); $i++)
         {
-            $imagerow = sql_array("SELECT image FROM " . $pixelpost_db_prefix . "pixelpost where id='" . (int)$idz[$i] . "'");
+            $imagerow = sql_array("SELECT image FROM " . $pixelpost_db_prefix . "pixelpost where id=?", array((int)$idz[$i]));
             $image = $imagerow['image'];
             $file_to_del = $cfgrow['imagepath'] . $imagerow['image'];
             unlink($file_to_del);
             $file_to_del = $cfgrow['thumbnailpath'] . "thumb_" . $imagerow['image'];
             unlink($file_to_del);
         }
-        $query = "DELETE FROM " . $pixelpost_db_prefix . "pixelpost ";
-        $where = "WHERE";
-        $where2 = $where;
-        $where3 = $where;
-        for ($i = 0; $i < count($idz) - 1; $i++)
-        {
-            $where .= " id = '" . (int)$idz[$i] . "' or ";
-            $where2 .= " img_id = '" . (int)$idz[$i] . "' or ";
-            $where3 .= " parent_id = '" . (int)$idz[$i] . "' or ";
-        }
-        $lastid = $idz[count($idz) - 1];
-        $where .= " id = '$lastid'  ";
-        $where2 .= " img_id = '$lastid'  ";
-        $where3 .= " parent_id = '$lastid'  ";
-        $query .= $where;
-        mysql_query($query) or die(mysql_error());
+        $idz = pp_int_ids($idz);
+        $placeholders = pp_in_placeholders(count($idz));
+        pp_query("DELETE FROM " . $pixelpost_db_prefix . "pixelpost WHERE id IN ($placeholders)", $idz) or die(pp_db_error());
         $c = count($idz);
         echo "<div class='jcaption'>$admin_lang_imgedit_delete1  $c $admin_lang_imgedit_delete2</div>";
-        $query2 = "DELETE FROM " . $pixelpost_db_prefix . "tags " . $where2;
-        mysql_query($query2) or die(mysql_error());
+        pp_query("DELETE FROM " . $pixelpost_db_prefix . "tags WHERE img_id IN ($placeholders)", $idz) or die(pp_db_error());
         // delete the comments as well
-        $query3 = "DELETE FROM " . $pixelpost_db_prefix . "comments " . $where3;
-        mysql_query($query3) or die(mysql_error());
+        pp_query("DELETE FROM " . $pixelpost_db_prefix . "comments WHERE parent_id IN ($placeholders)", $idz) or die(pp_db_error());
     }
 
     // Mass add or delete categories to images
@@ -87,19 +71,13 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
         // if unassign
         if (current($command) == 'unassign')
         {
-            $cat_id = end($command);
-            $idz = $_POST['moderate_image_boxes'];
+            $cat_id = (int) end($command);
+            $idz = pp_int_ids($_POST['moderate_image_boxes']);
 
-            $query = "DELETE FROM " . $pixelpost_db_prefix . "catassoc ";
-            $where = "WHERE";
-            for ($i = 0; $i < count($idz); $i++)
+            foreach ($idz as $image_id)
             {
-                $where .= " (cat_id='$cat_id' and image_id='" . (int)$idz[$i] . "') or ";
+                sql_query("DELETE FROM " . $pixelpost_db_prefix . "catassoc WHERE cat_id=? AND image_id=?", array($cat_id, $image_id));
             }
-
-            $where .= " 0 ";
-            $query .= $where;
-            $query = sql_query($query);
             $c = count($idz);
             if (isset($admin_lang_imgedit_mass_5, $admin_lang_imgedit_mass_6))
             {
@@ -110,32 +88,20 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
         // if assign
         if (current($command) == 'assign')
         {
-            $cat_id = end($command);
-            $idz = $_POST['moderate_image_boxes'];
+            $cat_id = (int) end($command);
+            $idz = pp_int_ids($_POST['moderate_image_boxes']);
 
             // first delete all old values
-            $query = "DELETE FROM " . $pixelpost_db_prefix . "catassoc ";
-            $where = "WHERE";
-            for ($i = 0; $i < count($idz); $i++)
+            foreach ($idz as $image_id)
             {
-                $where .= " (cat_id='$cat_id' and image_id='" . (int)$idz[$i] . "]') or ";
+                sql_query("DELETE FROM " . $pixelpost_db_prefix . "catassoc WHERE cat_id=? AND image_id=?", array($cat_id, $image_id));
             }
-
-            $where .= " 0 ";
-            $query .= $where;
-
-            $query = sql_query($query);
 
             // now assign the new values
-            $query_val = array();
-
-            for ($i = 0; $i < count($idz); $i++)
+            foreach ($idz as $image_id)
             {
-                $query_val[$i] = "(NULL,'$cat_id','" . (int)$idz[$i] . "')";
+                sql_query("INSERT INTO " . $pixelpost_db_prefix . "catassoc (id,cat_id,image_id) VALUES (NULL,?,?)", array($cat_id, $image_id));
             }
-
-            $query_st = "INSERT INTO " . $pixelpost_db_prefix . "catassoc (id,cat_id,image_id) VALUES " . implode(",", $query_val) . ";";
-            $query = sql_query($query_st);
 
             $c = count($idz);
             if (isset($admin_lang_imgedit_mass_7, $admin_lang_imgedit_mass_8))
@@ -150,11 +116,7 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
     {
         if ($_POST['masstagopt'] == 'unset')
         {
-            $idz = $_POST['moderate_image_boxes'];
-            $ids_array = implode(', ', $idz);
-
-            $query = "DELETE FROM " . $pixelpost_db_prefix . "tags ";
-            $where = "WHERE img_id IN ($ids_array)";
+            $idz = pp_int_ids($_POST['moderate_image_boxes']);
 
             $strtr_arr = array(',' => ' ', ';' => ' ');
             $tags = strtr($_POST['masstag'], $strtr_arr);
@@ -165,18 +127,14 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
             $tags = preg_replace($pat2, $rep2, $tags);
             $tags_arr = preg_split('/[ ]{1,}/', $tags, -1, PREG_SPLIT_NO_EMPTY);
 
-            $tags_array = implode('", "', $tags_arr);
-
-            $where .= ' AND (tag IN ("' . $tags_array . '") OR alt_tag IN ("' . $tags_array . '"))';
-            $query .= $where;
-
-            if (count($idz) > 0)
-                $query = sql_query($query);
+            if (count($idz) > 0 && count($tags_arr) > 0)
+            {
+                $params = array_merge($idz, $tags_arr, $tags_arr);
+                sql_query("DELETE FROM " . $pixelpost_db_prefix . "tags WHERE img_id IN (" . pp_in_placeholders(count($idz)) . ") AND (tag IN (" . pp_in_placeholders(count($tags_arr)) . ") OR alt_tag IN (" . pp_in_placeholders(count($tags_arr)) . "))", $params);
+            }
         } else
         {
-            $idz = $_POST['moderate_image_boxes'];
-
-            $query = "INSERT INTO " . $pixelpost_db_prefix . "tags VALUES ";
+            $idz = pp_int_ids($_POST['moderate_image_boxes']);
 
             $strtr_arr = array(',' => ' ', ';' => ' ');
             $tags = strtr($_POST['masstag'], $strtr_arr);
@@ -187,43 +145,33 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
             $tags = preg_replace($pat2, $rep2, $tags);
             $tags_arr = preg_split('/[ ]{1,}/', $tags, -1, PREG_SPLIT_NO_EMPTY);
 
-            if ($_POST['masstagopt'] == 'set')
+            if (count($idz) > 0)
             {
                 for ($x = 0; $x < count($idz); $x++)
                 {
                     for ($y = 0; $y < count($tags_arr); $y++)
                     {
-                        $values[1] = '(' . (int)$idz[$x] . ', "' . $tags_arr[$y] . '", "")';
-                        $values[0] = implode(', ', $values);
-                    }
-                }
-            } elseif ($_POST['masstagopt'] == 'set2')
-            {
-                for ($x = 0; $x < count($idz); $x++)
-                {
-                    for ($y = 0; $y < count($tags_arr); $y++)
-                    {
-                        $values[1] = '(' . (int)$idz[$x] . ', "", "' . $tags_arr[$y] . '")';
-                        $values[0] = implode(', ', $values);
+                        if ($_POST['masstagopt'] == 'set')
+                        {
+                            pp_query("INSERT INTO " . $pixelpost_db_prefix . "tags VALUES (?, ?, ?)", array((int)$idz[$x], $tags_arr[$y], ''));
+                        } elseif ($_POST['masstagopt'] == 'set2')
+                        {
+                            pp_query("INSERT INTO " . $pixelpost_db_prefix . "tags VALUES (?, ?, ?)", array((int)$idz[$x], '', $tags_arr[$y]));
+                        }
                     }
                 }
             }
-
-            $query .= $values[0];
-
-            if (count($idz) > 0)
-                $query = @mysql_query($query);
         }
     }
 
     // x=update
     if (isset($_GET['x']) and $_GET['x'] == "update")
     {
-        $headline = clean($_POST['headline']);
-        $body = clean($_POST['body']);
-        $alt_headline = clean($_POST['alt_headline']);
-        $alt_body = clean($_POST['alt_body']);
-        $comments_settings = clean($_POST['comments_settings']);
+        $headline = $_POST['headline'];
+        $body = $_POST['body'];
+        $alt_headline = $_POST['alt_headline'];
+        $alt_body = $_POST['alt_body'];
+        $comments_settings = $_POST['comments_settings'];
         $getid = intval($_GET['imageid']);
 
         $newdatetime = intval($_POST['post_year']) . "-" . intval($_POST['post_month']) . "-" . intval($_POST['post_day']) . " " . intval($_POST['post_hour']) . ":" . intval($_POST['post_minute']) . ":" . date('s');
@@ -231,8 +179,8 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
         if ($_POST['autodate'] == 1) // post nn days after last post
 
         {
-            $query = mysql_query("select datetime + INTERVAL " . $cfgrow['daysafterlastpost'] . " DAY from " . $pixelpost_db_prefix . "pixelpost order by datetime desc limit 1");
-            $row = mysql_fetch_row($query);
+            $query = pp_query("select datetime + INTERVAL " . $cfgrow['daysafterlastpost'] . " DAY from " . $pixelpost_db_prefix . "pixelpost order by datetime desc limit 1");
+            $row = pp_fetch_row($query);
             if ($row)
                 $newdatetime = $row[0]; // If there is none, will default to the other value
         } else
@@ -244,8 +192,8 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
                 if ($_POST['autodate'] == 3) // exifdate
 
                 {
-                    $query = mysql_query("select exif_info from " . $pixelpost_db_prefix . "pixelpost where id = '" . $getid . "'");
-                    $exif_image = mysql_fetch_row($query);
+                    $query = pp_query("select exif_info from " . $pixelpost_db_prefix . "pixelpost where id = ?", array((int) $getid));
+                    $exif_image = pp_fetch_row($query);
                     if ($exif_image[0] != '')
                     {
                         include_once ('../includes/functions_exif.php');
@@ -264,8 +212,7 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
         if ($cfgrow['altlangfile'] != 'Off')
             save_tags_edit($_POST['alt_tags'], $getid, "alt_");
 
-        $query = "delete from " . $pixelpost_db_prefix . "catassoc where image_id='$getid'";
-        $result = mysql_query($query) || ("Error: " . mysql_error());
+        $result = pp_query("delete from " . $pixelpost_db_prefix . "catassoc where image_id=?", array((int) $getid)) || ("Error: " . pp_db_error());
         eval_addon_admin_workspace_menu('image_update');
         //------------
 
@@ -291,7 +238,7 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
                     //Get the exif data so we can store it.
                     include_once ('../includes/functions_exif.php');
                     $exif_info_db = serialize_exif($uploadfile);
-                    $update = sql_query("update " . $pixelpost_db_prefix . "pixelpost set exif_info='$exif_info_db' where id='$getid'");
+                    $update = sql_query("update " . $pixelpost_db_prefix . "pixelpost set exif_info=? where id=?", array($exif_info_db, (int) $getid));
                     $file_reupload_str = '<br/>' . $admin_lang_imgedit_file . '<b>' . $oldfilename . '</b> ' . $admin_lang_imgedit_file_isuploaded;
                     // NEW WORKSPACE ADDED
                     eval_addon_admin_workspace_menu('image_reupload_succesful');
@@ -323,20 +270,14 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
         //------------
         if (isset($_POST['category']))
         {
-            $query_val = array();
-
             foreach ($_POST['category'] as $val)
             {
                 $category = $val;
-                $query_val[] = "(NULL,'$val','$getid')";
+                pp_query("INSERT INTO " . $pixelpost_db_prefix . "catassoc (id,cat_id,image_id) VALUES (NULL,?,?)", array((int) $val, (int) $getid)) || die("Error: " . pp_db_error());
             }
-
-            $query_st = "INSERT INTO " . $pixelpost_db_prefix . "catassoc (id,cat_id,image_id) VALUES " . implode(",", $query_val) . ";";
-            $result = mysql_query($query_st) || die("Error: " . mysql_error());
         }
 
-        $query = "update " . $pixelpost_db_prefix . "pixelpost set datetime='$newdatetime', headline='$headline', body='$body', category='$category', alt_headline='$alt_headline', alt_body='$alt_body', comments='$comments_settings' where id='$getid'";
-        $result = mysql_query($query) || ("Error: " . mysql_error() . $admin_lang_imgedit_db_error);
+        $result = pp_query("update " . $pixelpost_db_prefix . "pixelpost set datetime=?, headline=?, body=?, category=?, alt_headline=?, alt_body=?, comments=? where id=?", array($newdatetime, $headline, $body, isset($category) ? $category : '', $alt_headline, $alt_body, $comments_settings, (int) $getid)) || ("Error: " . pp_db_error() . $admin_lang_imgedit_db_error);
 
 
         echo "<div class='jcaption'>$admin_lang_imgedit_update</div>
@@ -351,19 +292,16 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
         eval_addon_admin_workspace_menu('image_deleted');
         $getid = intval($_GET['imageid']);
         del_tags_edit($getid);
-        $imagerow = sql_array("SELECT image FROM " . $pixelpost_db_prefix . "pixelpost where id='$getid'");
+        $imagerow = sql_array("SELECT image FROM " . $pixelpost_db_prefix . "pixelpost where id=?", array((int) $getid));
         $image = $imagerow['image'];
         $file_to_del = "$upload_dir" . $imagerow['image'];
         echo "<div class='jcaption'>$admin_lang_imgedit_deleted	</div>
 		<div class='content confirm'>";
-        $query = sql_query("delete from " . $pixelpost_db_prefix . "pixelpost where id='$getid'");
-        $query = "delete from " . $pixelpost_db_prefix . "catassoc where image_id='$getid'";
-        $result = mysql_query($query) || ("Error: " . mysql_error());
+        $query = sql_query("delete from " . $pixelpost_db_prefix . "pixelpost where id=?", array((int) $getid));
+        $result = pp_query("delete from " . $pixelpost_db_prefix . "catassoc where image_id=?", array((int) $getid)) || ("Error: " . pp_db_error());
         // added by ramin to delete the comments too!!
-        $query = "delete from " . $pixelpost_db_prefix . "comments where parent_id='$getid'";
-        $result = mysql_query($query) || ("Error: " . mysql_error());
-        $query = "delete from " . $pixelpost_db_prefix . "tags where img_id='$getid'";
-        $result = mysql_query($query) || ("Error: " . mysql_error());
+        $result = pp_query("delete from " . $pixelpost_db_prefix . "comments where parent_id=?", array((int) $getid)) || ("Error: " . pp_db_error());
+        $result = pp_query("delete from " . $pixelpost_db_prefix . "tags where img_id=?", array((int) $getid)) || ("Error: " . pp_db_error());
 
         echo "&nbsp;$admin_lang_imgedit_deleted1&nbsp;";
 
@@ -436,30 +374,36 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
                 $findfid = '';
 
         // Get number of photos in database depending on filter
+        $query_params = array();
         if (isset($selectfcat) and $selectfcat != '')
         {
-            $query = "select count(*) as count from " . $pixelpost_db_prefix . "pixelpost as a, " . $pixelpost_db_prefix . "catassoc as b WHERE a.id = b.image_id AND b.cat_id = " . $selectfcat;
+            $query = "select count(*) as count from " . $pixelpost_db_prefix . "pixelpost as a, " . $pixelpost_db_prefix . "catassoc as b WHERE a.id = b.image_id AND b.cat_id = ?";
+            $query_params = array((int) $selectfcat);
         } else
             if (isset($selectftag) and $selectftag != '')
             {
-                $query = "select count(*) as count from " . $pixelpost_db_prefix . "pixelpost as a, " . $pixelpost_db_prefix . "tags as b WHERE a.id = b.img_id AND b.tag LIKE '" . $selectftag . "'";
+                $query = "select count(*) as count from " . $pixelpost_db_prefix . "pixelpost as a, " . $pixelpost_db_prefix . "tags as b WHERE a.id = b.img_id AND b.tag LIKE ?";
+                $query_params = array($selectftag);
             } else
                 if (isset($selectfalttag) and $selectfalttag != '')
                 {
-                    $query = "select count(*) as count from " . $pixelpost_db_prefix . "pixelpost as a, " . $pixelpost_db_prefix . "tags as b WHERE a.id = b.img_id AND b.alt_tag LIKE '" . $selectfalttag . "'";
+                    $query = "select count(*) as count from " . $pixelpost_db_prefix . "pixelpost as a, " . $pixelpost_db_prefix . "tags as b WHERE a.id = b.img_id AND b.alt_tag LIKE ?";
+                    $query_params = array($selectfalttag);
                 } else
                     if (isset($selectfmon) and $selectfmon != '')
                     {
-                        $query = "select count(*) as count from " . $pixelpost_db_prefix . "pixelpost WHERE datetime LIKE '" . $selectfmon . "%'";
+                        $query = "select count(*) as count from " . $pixelpost_db_prefix . "pixelpost WHERE datetime LIKE ?";
+                        $query_params = array($selectfmon . '%');
                     } else
                         if (isset($findfid) and $findfid != '')
                         {
-                            $query = "SELECT count(*) FROM " . $pixelpost_db_prefix . "pixelpost WHERE id = " . $findfid . " limit 0,1";
+                            $query = "SELECT count(*) as count FROM " . $pixelpost_db_prefix . "pixelpost WHERE id = ? limit 0,1";
+                            $query_params = array((int) $findfid);
                         } else
                         {
                             $query = "select count(*) as count from " . $pixelpost_db_prefix . "pixelpost";
                         }
-                        $photonumb = sql_array($query);
+                        $photonumb = sql_array($query, $query_params);
         if ($photonumb['count'])
             $pixelpost_photonumb = $photonumb['count'];
         else
@@ -490,15 +434,15 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
         // Now the queries to show the select options for filtering
         // the query for the select by category statement
         $selectfcats = "<option value='' selected=\"selected\">All</option>\n";
-        $query = mysql_query("select * from " . $pixelpost_db_prefix . "categories order by name");
-        while (list($id, $name) = mysql_fetch_row($query))
+        $query = pp_query("select * from " . $pixelpost_db_prefix . "categories order by name");
+        while (list($id, $name) = pp_fetch_row($query))
         {
             $selectfcats .= "<option value='$id'" . ($id == $selectfcat ? ' selected=\"selected\"' : '') . ">" . pullout($name) . "</option>\n";
         }
         // the query for the select by tag statement
         $selectftags = "<option value='' selected=\"selected\">All</option>\n";
-        $query = mysql_query("select distinct tag from " . $pixelpost_db_prefix . "tags WHERE tag NOT LIKE '' order by tag");
-        while (list($tag) = mysql_fetch_row($query))
+        $query = pp_query("select distinct tag from " . $pixelpost_db_prefix . "tags WHERE tag NOT LIKE '' order by tag");
+        while (list($tag) = pp_fetch_row($query))
         {
             $selectftags .= "<option value='$tag'" . ($tag == $selectftag ? ' selected=\"selected\"' : '') . ">" . $tag . "</option>\n";
         }
@@ -506,16 +450,16 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
         if ($cfgrow['altlangfile'] != 'Off')
         {
             $selectfalttags = "<option value='' selected=\"selected\">All</option>\n";
-            $query = mysql_query("select distinct alt_tag from " . $pixelpost_db_prefix . "tags WHERE alt_tag NOT LIKE '' order by alt_tag");
-            while (list($alt_tag) = mysql_fetch_row($query))
+            $query = pp_query("select distinct alt_tag from " . $pixelpost_db_prefix . "tags WHERE alt_tag NOT LIKE '' order by alt_tag");
+            while (list($alt_tag) = pp_fetch_row($query))
             {
                 $selectfalttags .= "<option value='$alt_tag'" . ($alt_tag == $selectfalttag ? ' selected=\"selected\"' : '') . ">" . $alt_tag . "</option>\n";
             }
         }
         // the query for the select by month statement
         $selectfmons = "<option value='' selected=\"selected\">All</option>\n";
-        $query = mysql_query("select distinct DATE_FORMAT(datetime, '%Y-%m') as fmonth from " . $pixelpost_db_prefix . "pixelpost order by datetime desc");
-        while (list($fmonth) = mysql_fetch_row($query))
+        $query = pp_query("select distinct DATE_FORMAT(datetime, '%Y-%m') as fmonth from " . $pixelpost_db_prefix . "pixelpost order by datetime desc");
+        while (list($fmonth) = pp_fetch_row($query))
         {
             $selectfmons .= "<option value='$fmonth'" . ($fmonth == $selectfmon ? ' selected=\"selected\"' : '') . ">" . $fmonth . "</option>\n";
         }
@@ -598,9 +542,9 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
 			<option value=\"\"></option> \n
 			<option value=\"\">--- $admin_lang_imgedit_mass_2  ---</option> \n";
 
-        $query = mysql_query("select * from " . $pixelpost_db_prefix . "categories order by name");
+        $query = pp_query("select * from " . $pixelpost_db_prefix . "categories order by name");
 
-        while (list($id, $name) = mysql_fetch_row($query))
+        while (list($id, $name) = pp_fetch_row($query))
         {
             $name = pullout($name);
             $cat_name[] = $name;
@@ -623,35 +567,43 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
         echo " <input type=\"submit\" name=\"submit-mass-catedit\" id=\"submit-mass-catedit\" value=\"" . $admin_lang_imgedit_mass_4 . "\" /><p /> <ul>";
 
 
+        $page = (int) $page;
+        $numimg_pp = (int) $_SESSION['numimg_pp'];
+        $query_params = array();
         //cat filter
         if (isset($selectfcat) and $selectfcat != '')
         {
-            $query = "SELECT a.id, datetime, headline, body, image, category, alt_headline FROM " . $pixelpost_db_prefix . "pixelpost as a, " . $pixelpost_db_prefix . "catassoc as b WHERE a.id = b.image_id AND b.cat_id = " . $selectfcat . " ORDER BY a.datetime DESC limit $page," . $_SESSION['numimg_pp'];
+            $query = "SELECT a.id, datetime, headline, body, image, category, alt_headline FROM " . $pixelpost_db_prefix . "pixelpost as a, " . $pixelpost_db_prefix . "catassoc as b WHERE a.id = b.image_id AND b.cat_id = ? ORDER BY a.datetime DESC limit $page," . $numimg_pp;
+            $query_params = array((int) $selectfcat);
         }
         //tag filter
         else
             if (isset($selectftag) and $selectftag != '')
             {
-                $query = "SELECT id, datetime, headline, body, image, category, alt_headline FROM " . $pixelpost_db_prefix . "pixelpost as a, " . $pixelpost_db_prefix . "tags as b WHERE a.id = b.img_id AND b.tag LIKE '" . $selectftag . "' ORDER BY a.datetime DESC limit $page," . $_SESSION['numimg_pp'];
+                $query = "SELECT id, datetime, headline, body, image, category, alt_headline FROM " . $pixelpost_db_prefix . "pixelpost as a, " . $pixelpost_db_prefix . "tags as b WHERE a.id = b.img_id AND b.tag LIKE ? ORDER BY a.datetime DESC limit $page," . $numimg_pp;
+                $query_params = array($selectftag);
             }
         //alt tag filter
             else
                 if (isset($selectfalttag) and $selectfalttag != '')
                 {
-                    $query = "SELECT id, datetime, headline, body, image, category, alt_headline FROM " . $pixelpost_db_prefix . "pixelpost as a, " . $pixelpost_db_prefix . "tags as b WHERE a.id = b.img_id AND b.alt_tag LIKE '" . $selectfalttag . "' ORDER BY a.datetime DESC limit $page," . $_SESSION['numimg_pp'];
+                    $query = "SELECT id, datetime, headline, body, image, category, alt_headline FROM " . $pixelpost_db_prefix . "pixelpost as a, " . $pixelpost_db_prefix . "tags as b WHERE a.id = b.img_id AND b.alt_tag LIKE ? ORDER BY a.datetime DESC limit $page," . $numimg_pp;
+                    $query_params = array($selectfalttag);
                 }
         //month filter
                 else
                     if (isset($selectfmon) and $selectfmon != '')
                     {
-                        $query = "SELECT id, datetime, headline, body, image, category, alt_headline FROM " . $pixelpost_db_prefix . "pixelpost WHERE datetime LIKE '" . $selectfmon . "%' ORDER BY datetime DESC limit $page," . $_SESSION['numimg_pp'];
+                        $query = "SELECT id, datetime, headline, body, image, category, alt_headline FROM " . $pixelpost_db_prefix . "pixelpost WHERE datetime LIKE ? ORDER BY datetime DESC limit $page," . $numimg_pp;
+                        $query_params = array($selectfmon . '%');
                     } else
                         if (isset($findfid) and $findfid != '')
                         {
-                            $query = "SELECT id, datetime, headline, body, image, category, alt_headline FROM " . $pixelpost_db_prefix . "pixelpost WHERE id = " . $findfid . " limit 0,1";
+                            $query = "SELECT id, datetime, headline, body, image, category, alt_headline FROM " . $pixelpost_db_prefix . "pixelpost WHERE id = ? limit 0,1";
+                            $query_params = array((int) $findfid);
                         } else
                         {
-                            $query = "SELECT id, datetime, headline, body, image, category, alt_headline FROM " . $pixelpost_db_prefix . "pixelpost ORDER BY datetime DESC limit $page," . $_SESSION['numimg_pp'];
+                            $query = "SELECT id, datetime, headline, body, image, category, alt_headline FROM " . $pixelpost_db_prefix . "pixelpost ORDER BY datetime DESC limit $page," . $numimg_pp;
                         }
 
                         // construct the pagelinks
@@ -683,9 +635,9 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
                         }
 
         $pagec = 0;
-        $images = mysql_query($query);
+        $images = pp_query($query, $query_params);
 
-        while (list($id, $datetime, $headline, $body, $image, $category, $alt_headline) = mysql_fetch_row($images))
+        while (list($id, $datetime, $headline, $body, $image, $category, $alt_headline) = pp_fetch_row($images))
         {
             $headline = pullout($headline);
             $alt_headline = pullout($alt_headline);
@@ -719,9 +671,9 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
 
             // categories
             echo "<strong>$admin_lang_imgedit_category_plural &nbsp;</strong>";
-            $category_list = mysql_query("SELECT t2.name FROM " . $pixelpost_db_prefix . "catassoc t1 INNER JOIN " . $pixelpost_db_prefix . "categories t2 ON t1.cat_id = t2.id WHERE t1.image_id = '$id' ORDER BY t2.name ");
+            $category_list = pp_query("SELECT t2.name FROM " . $pixelpost_db_prefix . "catassoc t1 INNER JOIN " . $pixelpost_db_prefix . "categories t2 ON t1.cat_id = t2.id WHERE t1.image_id = '$id' ORDER BY t2.name ");
 
-            while (list($category_name) = mysql_fetch_row($category_list))
+            while (list($category_name) = pp_fetch_row($category_list))
             {
                 $category_name = pullout($category_name);
                 echo "[$category_name]";
@@ -772,7 +724,7 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
     {
         // an id is specified, edit the image, pull it out and put it in a form
         $getid = intval($_GET['id']);
-        $imagerow = sql_array("SELECT * FROM " . $pixelpost_db_prefix . "pixelpost where id='$getid'");
+        $imagerow = sql_array("SELECT * FROM " . $pixelpost_db_prefix . "pixelpost where id=?", array((int) $getid));
         $headline = pullout($imagerow['headline']);
         $headline = htmlspecialchars($headline, ENT_QUOTES);
         $body = pullout($imagerow['body']);
@@ -784,8 +736,8 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
         $image = $imagerow['image'];
         // fetch the categories
         $category = array();
-		$query = mysql_query("SELECT `cat_id` FROM " . $pixelpost_db_prefix . "catassoc where image_id='$getid'");
-		while(list($cat_id) = mysql_fetch_row($query))
+		$query = pp_query("SELECT `cat_id` FROM " . $pixelpost_db_prefix . "catassoc where image_id=?", array((int) $getid));
+		while(list($cat_id) = pp_fetch_row($query))
 		{
 			$category[] = $cat_id;
 		}
@@ -962,7 +914,7 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
  			<div class='content'>$admin_lang_optn_cmnt_mod_txt2
  				<select name=\"comments_settings\">";
 
-            $comments_result = sql_array("SELECT comments FROM " . $pixelpost_db_prefix . "pixelpost where id = '$getid'");
+            $comments_result = sql_array("SELECT comments FROM " . $pixelpost_db_prefix . "pixelpost where id = ?", array((int) $getid));
             $comments = pullout($comments_result['comments']);
 
             if ($comments == 'A')

@@ -13,7 +13,7 @@ function check_akismet_comment() {
 		 $params = array('comment_type' => 'comment', 'comment_author' => $name, 'comment_author_email' => $email, 'comment_author_url' => $url, 'comment_content' => $message);
 	   if ('true' == pp_auto_check_comment($params)) {
 	      $query = "UPDATE {$pixelpost_db_prefix}comments SET publish = 'spm' WHERE id = last_insert_id()";
-      	mysql_query($query);
+      	pp_query($query);
 		 		$cfgrow['commentemail'] = 'no';
 		    	eval_addon_front_workspace('comment_blocked_askimet');
 		 		$extra_message = '<b>Your comment is marked as SPAM by Akismet Spam Checker and now in moderation queue until the Administrator has reviewed it.</b><p />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;';
@@ -45,7 +45,7 @@ function pp_auto_check_comment( $comment ) {
   foreach ( $comment as $key => $data )
     $query_string .= $key . '=' . urlencode( stripslashes($data) ) . '&';
   $response = ppf_http_post($query_string, $pp_api_host, '/1.1/comment-check', $pp_api_port);
-     mysql_query($query);
+     pp_query($query);
   return $response[1];
 }
 

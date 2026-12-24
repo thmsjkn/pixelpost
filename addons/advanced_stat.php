@@ -43,18 +43,18 @@ if( isset( $_GET['view']) && $_GET['view']=='addons')
 	
 	// Check to see if the ban table exists, if not, create it
 	$query = "SELECT id FROM {$pixelpost_db_prefix}stats LIMIT 1";
-	if( !mysql_query($query))	create_stat_table($pixelpost_db_prefix);
+	if( !pp_query($query))	create_stat_table($pixelpost_db_prefix);
 	else
 	{
 		$query = "select count(*) as count from ".$pixelpost_db_prefix."visitors";
-		$countall = mysql_query($query);
-		$countall = mysql_fetch_array($countall,MYSQL_ASSOC);
+		$countall = pp_query($query);
+		$countall = pp_fetch_array($countall,MYSQL_ASSOC);
 		$countall = $countall['count'];
 		$somestates .= '<br /> number of visits '.$countall;
 		
 		$query = "SELECT count(*) AS count, referer, ip FROM ".$pixelpost_db_prefix."visitors GROUP BY referer ORDER BY count DESC LIMIT 0 , 5";
-		$mostvisitors = mysql_query($query);
-		while(list($count,$referer,$ip) = mysql_fetch_row($mostvisitors))
+		$mostvisitors = pp_query($query);
+		while(list($count,$referer,$ip) = pp_fetch_row($mostvisitors))
 		{
 			$somestates .= $count .',' .$referer .',' .$ip .'<hr />';
 		}// end while
@@ -64,9 +64,9 @@ if( isset( $_GET['view']) && $_GET['view']=='addons')
 		//   $query = "select DATE_FORMAT(datetime, '%Y-%m') as months from {$pixelpost_db_prefix}visitors group by months";
 
 		$query = "select DATE_FORMAT(datetime, '%Y-%m') as months from ".$pixelpost_db_prefix."visitors group by months";
-		$query = mysql_query($query);
+		$query = pp_query($query);
 
-    while(list($month) = mysql_fetch_row($query))
+    while(list($month) = pp_fetch_row($query))
     {
 			if (isset($_GET['advncstat']) AND $_GET['advncstat']!='domonth' && $month==$crrntmonth)	continue;
 	
@@ -113,10 +113,10 @@ $pixelpost_visitors = $visitors['count'];
 
 // Check to see if the ban table exists, if not, create it
 $query = "SELECT id FROM ".$pixelpost_db_prefix."stats LIMIT 1";
-if( mysql_query($query))
+if( pp_query($query))
 {
-	$visitorz = mysql_query("SELECT sum(visitors) as count FROM ".$pixelpost_db_prefix."stats");
-	$visitorz = mysql_fetch_array($visitorz,MYSQL_ASSOC);
+	$visitorz = pp_query("SELECT sum(visitors) as count FROM ".$pixelpost_db_prefix."stats");
+	$visitorz = pp_fetch_array($visitorz,MYSQL_ASSOC);
 	$pixelpost_visitors  += $visitorz['count'];
 	$str = $pixelpost_visitors .'';
 	$tpl = pp_ereg_replace("<ADVNCD_SITE_VISITORNUMBER>",$str,$tpl);
@@ -174,15 +174,15 @@ function create_stat_table($pixelpost_db_prefix)
       PRIMARY KEY  (id)
    )";
 
-	if (!mysql_query( $query))	$somestates .= "<br/>Error occured in creating table: ".mysql_error();
+	if (!pp_query( $query))	$somestates .= "<br/>Error occured in creating table: ".pp_db_error();
 	
 	$where = " where DATE_FORMAT(datetime, '%Y-%m') < '$thismonth' ";
 	$insert_query = build_insertquery($pixelpost_db_prefix,$where, $thismonth);
 	
-	if(!mysql_query($insert_query))
+	if(!pp_query($insert_query))
 	{
-		echo "failed to insert information up to now!".mysql_error();
-		mysql_query(" drop TABLE '{$pixelpost_db_prefix}stats' ");
+		echo "failed to insert information up to now!".pp_db_error();
+		pp_query(" drop TABLE '{$pixelpost_db_prefix}stats' ");
 	}
 }
 
@@ -193,8 +193,8 @@ function build_insertquery($pixelpost_db_prefix,$where='',$thismonth)
 	// count all visitors
 	$query = "select count(*) as count from ".$pixelpost_db_prefix."visitors".$where;
 
-	$countall = mysql_query($query);
-	$countall = mysql_fetch_array($countall,MYSQL_ASSOC);
+	$countall = pp_query($query);
+	$countall = pp_fetch_array($countall,MYSQL_ASSOC);
 	$countall = $countall['count'];
 
 	$thismonth .= "-00 00:00:00";
@@ -210,10 +210,10 @@ function build_insertquery($pixelpost_db_prefix,$where='',$thismonth)
 		ORDER BY count DESC
 		LIMIT 0 , 5";
 
-	$mostvisitors = mysql_query($query);
+	$mostvisitors = pp_query($query);
 	$m = 0;
 
-	while(list($count,$referer,$ip) = mysql_fetch_row($mostvisitors))
+	while(list($count,$referer,$ip) = pp_fetch_row($mostvisitors))
 	{
 		$insertquery .= ",'" .$count ."','" .$referer ."','" .$ip ."'";
 		$m++;
@@ -234,10 +234,10 @@ function build_insertquery($pixelpost_db_prefix,$where='',$thismonth)
 		ORDER BY count DESC
 		LIMIT 0 , 5";
 	
-	$mostips = mysql_query($query);
+	$mostips = pp_query($query);
 	$m = 0;
 
-	while(list($count,$ip) = mysql_fetch_row($mostips))
+	while(list($count,$ip) = pp_fetch_row($mostips))
 	{
 		$insertquery .= ",'" .$count ."','" .$ip ."'";
 		$m++;
@@ -257,9 +257,7 @@ function delete_month_visitors ($month)
 {
 	global $pixelpost_db_prefix;
 	$message = 'ok';
-	$query = "delete from {$pixelpost_db_prefix}visitors where DATE_FORMAT(datetime , '%Y-%m')= '$month'";
-	
-	if(!mysql_query($query))	$message = mysql_error();
+	if(!pp_query("delete from {$pixelpost_db_prefix}visitors where DATE_FORMAT(datetime , '%Y-%m')= ?", array($month)))	$message = pp_db_error();
 	
 	return $message;
 }
@@ -269,9 +267,7 @@ function delete_month_stats ($month)
 {
 	global $pixelpost_db_prefix;
 	$message = 'ok';
-	$query = "delete from {$pixelpost_db_prefix}stats where DATE_FORMAT(month , '%Y-%m')= '$month'";
-
-	if(!mysql_query($query))	$message = mysql_error();
+	if(!pp_query("delete from {$pixelpost_db_prefix}stats where DATE_FORMAT(month , '%Y-%m')= ?", array($month)))	$message = pp_db_error();
 
 	return $message;
 }
@@ -279,17 +275,16 @@ function delete_month_stats ($month)
 ///----------------------------------------
 function stat_update_month($pixelpost_db_prefix,$thismonth)
 {
-	$query = "select id as id from ".$pixelpost_db_prefix."stats where month = '$thismonth' LIMIT 0,1";
-	$query = mysql_query($query);
-	$monthexist = mysql_fetch_row($query);
+	$query = pp_query("select id as id from ".$pixelpost_db_prefix."stats where month = ? LIMIT 0,1", array($thismonth));
+	$monthexist = pp_fetch_row($query);
 
 	if ($monthexist['id'])
 	{
 		//if this month exist it's an error!
 		/*
-		$row = mysql_fetch_array($query);
+		$row = pp_fetch_array($query);
 		$updatequery = build_update_query_for_month($thismonth,row['id']);
-		if(mysql_query($updatequery))
+		if(pp_query($updatequery))
 		$message = "ok";//Month ".$thismonth." is updated!";
 		else
 		$message = "Updating Month ".$thismonth." failed!";
@@ -299,7 +294,7 @@ function stat_update_month($pixelpost_db_prefix,$thismonth)
 	{
 		$where = " where DATE_FORMAT(datetime, '%Y-%m') <= '".$thismonth."'";
 		$insert_query = build_insertquery($pixelpost_db_prefix,$where,$thismonth);
-		if(mysql_query($insert_query))	$message = "ok";//Month ".$thismonth." is added!";
+		if(pp_query($insert_query))	$message = "ok";//Month ".$thismonth." is added!";
 		else	$message = "Inserting Month ".$thismonth." failed!";
 	}
 
@@ -312,8 +307,8 @@ function build_update_query_for_month($themonth,$id)
 	$where = " where DATE_FORMAT(datetime, '%Y-%m') <= '".$themonth."'";
 	// count all visitors
 	$query = "select count(*) as count from ".$pixelpost_db_prefix."visitors" .$where;
-	$countall = mysql_query($query);
-	$countall = mysql_fetch_array($countall,MYSQL_ASSOC);
+	$countall = pp_query($query);
+	$countall = pp_fetch_array($countall,MYSQL_ASSOC);
 	$countall = $countall['count'];
 	
 	$updatequery = "update {$pixelpost_db_prefix}stats set
@@ -328,10 +323,10 @@ function build_update_query_for_month($themonth,$id)
 		ORDER BY count DESC
 		LIMIT 0 , 5";
 
-	$mostvisitors = mysql_query($query);
+	$mostvisitors = pp_query($query);
 	$m = 0;
 	
-	while(list($count,$referer,$ip) = mysql_fetch_row($mostvisitors))
+	while(list($count,$referer,$ip) = pp_fetch_row($mostvisitors))
 	{
 		$m++;
 		$updatequery .= ", most_referer_num_".$m."='" .$count ."',most_referer_url_".$m."='" .$referer ."',most_referer_ip_".$m."='" .$ip ."'";
@@ -353,9 +348,9 @@ function build_update_query_for_month($themonth,$id)
 		LIMIT 0 , 5";
 
 
-	$mostips = mysql_query($query);
+	$mostips = pp_query($query);
 	$m = 0;
-	while(list($count,$ip) = mysql_fetch_row($mostips))
+	while(list($count,$ip) = pp_fetch_row($mostips))
 	{
 		$m++;
 		$updatequery .= ",most_visited_ip_num_".$m."='" .$count ."',most_visited_ip_".$m."='" .$ip ."'";
@@ -380,12 +375,12 @@ function add_current_month($pixelpost_db_prefix)
 	$thismonth = gmdate("Y-m",gmdate("U")+(3600 * $tz));
 	$query = "select * from ".$pixelpost_db_prefix."stats where month = '$thismonth'";
 
-	if (mysql_query($query))
+	if (pp_query($query))
 	{
-		$row = mysql_fetch_array($query,MYSQL_ASSOC);
+		$row = pp_fetch_array($query,MYSQL_ASSOC);
 		$updatequery = build_update_query_for_month($thismonth,$row['id']);
 		
-		if(mysql_query($updatequery))	$message = "Month ".$thismonth." is updated!";
+		if(pp_query($updatequery))	$message = "Month ".$thismonth." is updated!";
 		else	$message = "Updating Month ".$thismonth." failed!";
 	}// end if this month exist
 	else
@@ -393,7 +388,7 @@ function add_current_month($pixelpost_db_prefix)
 		$where = " where DATE_FORMAT(datetime, '%Y-%m') <= '".$thismonth."'";
 		$insert_query = build_insertquery($pixelpost_db_prefix,$where,$thismonth);
 		
-		if(mysql_query($insert_query))	$message = "Month ".$thismonth." is added!";
+		if(pp_query($insert_query))	$message = "Month ".$thismonth." is added!";
 		else	$message = "Inserting Month ".$thismonth." failed!";
 	}
 	return $message ;

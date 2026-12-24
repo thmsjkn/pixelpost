@@ -31,8 +31,7 @@ echo "<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\"
 	{
 		// generate a random new pass
 		$user_pass = substr( MD5('time' . rand(1, 16000)), 0, 6);
-		$query = "update ".$pixelpost_db_prefix."config set password=MD5('$user_pass') where admin='".$cfgrow['admin']."'";
-		if(mysql_query($query))
+		if(pp_query("update ".$pixelpost_db_prefix."config set password=MD5(?) where admin=?", array($user_pass, $cfgrow['admin'])))
 		{
 			$subject = "$admin_lang_pw_subject";
 			$body  = "$admin_lang_pw_text_1 \n\n";
@@ -53,7 +52,7 @@ echo "<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\"
 		}
 		else
 		{
-			$dberror = mysql_error();
+			$dberror = pp_db_error();
 			echo "$admin_lang_pw_text_5 " .$dberror ."$admin_lang_pw_text_5 " ;
 				echo "<br /><a href='index.php' > $admin_lang_pw_back </a></body></html>";
 			die();

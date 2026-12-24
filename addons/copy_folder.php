@@ -37,13 +37,13 @@ if( isset($_POST['folder_path']) && isset($_POST['copyfolder']))
 
 	$filenumber = 0;
 	$upload_dir = $cfgrow['imagepath'];
-	$folder = mysql_real_escape_string($_POST['folder_path']);
+	$folder = $_POST['folder_path'];
 	$folder = "$folder/";
 	$folder = pp_ereg_replace("//","/",$folder);
 	$secondcount = 0;
 	$query = "select id from ".$pixelpost_db_prefix."categories order by id asc limit 0,1";
-	$catid = mysql_query($query);
-	$catid = mysql_fetch_array($catid,MYSQL_ASSOC);
+	$catid = pp_query($query);
+	$catid = pp_fetch_array($catid,MYSQL_ASSOC);
 	$category = $catid['id'];
 	$tz = $cfgrow['timezone'];
 	$Errors  = "<div style='background-color:#ffcccc;padding:5px;margin:3px;font-weight:bold;' >List of Errors <br/>";
@@ -100,27 +100,25 @@ if( isset($_POST['folder_path']) && isset($_POST['copyfolder']))
 			{
 				$filenumber++;
 				// insert post in mysql - supports new multi-category table in ver 1.4
-				$query = "insert into ".$pixelpost_db_prefix."pixelpost(id,datetime,headline,body,image,category)
-				VALUES(NULL,'$datetime','$oldfile','','$newfile','$category')";
-				$result = mysql_query($query);
-				if (mysql_error())
+				$result = pp_query("insert into ".$pixelpost_db_prefix."pixelpost(id,datetime,headline,body,image,category)
+				VALUES(NULL,?,?,?,?,?)", array($datetime, $oldfile, '', $newfile, $category));
+				if (pp_db_error())
 				{
-					$Errors .= "Failed to insert $oldfile to db: ".mysql_error() ."<br/>";
+					$Errors .= "Failed to insert $oldfile to db: ".pp_db_error() ."<br/>";
 					$errored = TRUE;
 				}
 
 				// get new image ID
-				$theid = mysql_insert_id(); //Gets the id of the last added image to use in the next "insert"
+				$theid = pp_insert_id(); //Gets the id of the last added image to use in the next "insert"
 
 				if(isset($_POST['category']))
 				{
 					foreach($_POST['category'] as $val)
 					{
-						$query  ="INSERT INTO ".$pixelpost_db_prefix."catassoc(id,cat_id,image_id) VALUES(NULL,'".mysql_real_escape_string($val)."','$theid')";
-						$result = mysql_query($query);
-						if (mysql_error())
+						$result = pp_query("INSERT INTO ".$pixelpost_db_prefix."catassoc(id,cat_id,image_id) VALUES(NULL,?,?)", array((int) $val, (int) $theid));
+						if (pp_db_error())
 						{
-							$Errors .= "Insert categories to db error: ".mysql_error() ."<br/>";
+							$Errors .= "Insert categories to db error: ".pp_db_error() ."<br/>";
 							$errored = TRUE;
 						}	
 
@@ -129,10 +127,10 @@ if( isset($_POST['folder_path']) && isset($_POST['copyfolder']))
 				// update the exif in the database
 				include_once('../includes/functions_exif.php');
 				$exif_info_db = serialize_exif ($cfgrow['imagepath'].$newfile);
-				mysql_query("update ".$pixelpost_db_prefix."pixelpost set exif_info='$exif_info_db' where id='$theid'");
-				if (mysql_error())
+				pp_query("update ".$pixelpost_db_prefix."pixelpost set exif_info=? where id=?", array($exif_info_db, (int) $theid));
+				if (pp_db_error())
 				{
-					$Errors .= "Insert EXIF information to db error: ".mysql_error() ."<br/>";
+					$Errors .= "Insert EXIF information to db error: ".pp_db_error() ."<br/>";
 					$errored = TRUE;
 				}
 				// create thumbnail  too
@@ -180,17 +178,17 @@ function category_list_as_table_noecho()
 {
 	global $pixelpost_db_prefix;
   // get the id and name of the first entered category, default category.
-  $query = mysql_query("select * from ".$pixelpost_db_prefix."categories order by id asc LIMIT 0,1");
-  list($firstid,$firstname) = mysql_fetch_row($query);
+  $query = pp_query("select * from ".$pixelpost_db_prefix."categories order by id asc LIMIT 0,1");
+  list($firstid,$firstname) = pp_fetch_row($query);
 
 	if(isset($_GET['id']))	$getid = (int) $_GET['id'];
  // begin of category-list as a table
 
 	$toprint = "<table id='cattable'><tr>";
 	$catcounter = 0;
-  $query = mysql_query("select id, name from ".$pixelpost_db_prefix."categories  order by name");
+  $query = pp_query("select id, name from ".$pixelpost_db_prefix."categories  order by name");
 
-	while(list($id,$name) = mysql_fetch_row($query))
+	while(list($id,$name) = pp_fetch_row($query))
 	{
 		$name = pullout($name);
 		$id = pullout($id);

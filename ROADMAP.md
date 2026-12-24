@@ -37,7 +37,7 @@ This workspace is PixelPost **1.7.1 / 1.7.2** from the abandoned upstream projec
 | --- | --- |
 | Size | 81 PHP/INC files, about 35,000 lines |
 | Documented runtime | PHP 4.3+, MySQL 3.24+, `mysql_*` |
-| Database API | 558 `mysql_*` call sites |
+| Database API | PDO via `includes/db.php`. Phase 0 counted 558 `mysql_*` call sites |
 | Regex API | 161 `ereg*` call sites, plus `split()` |
 | Other PHP 8 fatals | `each()`, `get_magic_quotes_gpc()`, `$string{0}` offsets |
 | Auth | Admin password stored as unsalted MD5. Session stores that hash. Remember-me cookie is `sha1(hash + IP)` |
@@ -261,7 +261,7 @@ Work:
 
 This phase can keep a thin `mysql_*` compatibility shim **only** as a short-lived bridge if that is the fastest way to boot. The shim must disappear in Phase 2. Prefer jumping straight to PDO if the first screens can be moved quickly.
 
-Phase 1 implementation uses `includes/php8_compat.php` for the temporary `mysql_*` shim and the regex/split helpers.
+Phase 1 implementation uses `includes/php8_compat.php` for the regex and split helpers. The temporary `mysql_*` shim used during Phase 1 is removed in Phase 2.
 
 Tests:
 
@@ -297,6 +297,8 @@ Tests:
 - Integration tests for connect, install schema, and a sample prepared query
 - Integration tests that hostile input in browse, search, comment, and admin filters is stored or rejected as data
 - Acceptance: fresh install writes config and schema through PDO
+
+Phase 2 implementation uses `includes/db.php` for the PDO connection, prepared statements, `utf8mb4`, and sanitized table prefixes. Fresh install writes `includes/pixelpost.php`, creates the `utf8mb4` schema including the localization table, and leaves the local database empty again after the acceptance run.
 
 Exit: zero `mysql_*` calls remain, and a fresh install works on MariaDB locally.
 

@@ -65,14 +65,14 @@ if( isset( $_GET['view']) && $_GET['view']=='addons')
 {
 	// Check to see if the ban table exists, if not, create it
 	$query = "SELECT id FROM {$pixelpost_db_prefix}ping LIMIT 1";
-	if( !mysql_query( $query))
+	if( !pp_query( $query))
 	{
 		$query = "CREATE TABLE {$pixelpost_db_prefix}ping (
 		  id INT(11) NOT NULL auto_increment,
 		  pinglist MEDIUMTEXT NOT NULL default '',
 		  PRIMARY KEY  (id)
 		)";
-		mysql_query( $query);
+		pp_query( $query);
 	}
 
 	// Update the ban list if the form is called
@@ -81,28 +81,24 @@ if( isset( $_GET['view']) && $_GET['view']=='addons')
 		$pinglist = str_replace( "\r\n", "\n", $_POST['pinglist']);
 		$pinglist = str_replace( "\r", "\n", $pinglist);
 
-		if(version_compare(phpversion(),"4.3.0")=="-1")	$pinglist = mysql_escape_string($pinglist);
-		else	$pinglist = mysql_real_escape_string($pinglist);
-
 		$query = "SELECT COUNT( * ) FROM {$pixelpost_db_prefix}ping";
 		$row = sql_array($query);
 
 		if ($row[0]==1)
 		{
-			$query = "UPDATE {$pixelpost_db_prefix}ping SET pinglist='$pinglist' LIMIT 1";
+			pp_query("UPDATE {$pixelpost_db_prefix}ping SET pinglist=? LIMIT 1", array($pinglist)) or die( pp_db_error());
 		}
 		else
 		{
-			$query = "INSERT INTO {$pixelpost_db_prefix}ping VALUES ( NULL, '$pinglist')";
+			pp_query("INSERT INTO {$pixelpost_db_prefix}ping VALUES ( NULL, ?)", array($pinglist)) or die( pp_db_error());
 		}
-		mysql_query($query) or die( mysql_error());
 	}
 
 	// Get the ban list
 	$query = "SELECT pinglist FROM {$pixelpost_db_prefix}ping LIMIT 1";
-	$result = mysql_query($query) or die( mysql_error());
+	$result = pp_query($query) or die( pp_db_error());
 
-	if( $row = mysql_fetch_row($result))
+	if( $row = pp_fetch_row($result))
 	{
 		$pinglist = $row[0];
 		$pinglistarray = explode( "\n", $pinglist);
@@ -147,7 +143,7 @@ $addon_function_name = "do_pings";
 
 // Check to see if the ban table exists, if exist add the admin function
 $query = "SELECT id FROM {$pixelpost_db_prefix}ping LIMIT 1";
-if( mysql_query( $query))
+if( pp_query( $query))
 {
 	// add the function
 	add_admin_functions($addon_function_name,$addon_workspace,$addon_menu,$addon_admin_submenu);
@@ -159,8 +155,8 @@ function do_pings()
 	global $pixelpost_db_prefix;
 	// Get the ban list
 	$query = "SELECT pinglist FROM {$pixelpost_db_prefix}ping LIMIT 1";
-	$result = mysql_query($query) or die( mysql_error());
-	if( $row = mysql_fetch_row($result))
+	$result = pp_query($query) or die( pp_db_error());
+	if( $row = pp_fetch_row($result))
 	{
 		$pinglist = $row[0];
 		$pinglistarray = explode( "\n", $pinglist);

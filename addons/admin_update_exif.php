@@ -39,12 +39,12 @@ if(isset($_POST['Action']) && ($_POST['Action']=="Update EXIF"))
 	include_once('../includes/functions_exif.php');
 	$counter = 0;
 	$query = "SELECT id,image FROM ".$pixelpost_db_prefix."pixelpost WHERE exif_info IS NULL";
-  $sql = mysql_query($query) or die("db error");
-  while($row = mysql_fetch_array($sql,MYSQL_ASSOC))
+  $sql = pp_query($query) or die("db error");
+  while($row = pp_fetch_array($sql,MYSQL_ASSOC))
   {
   	$exif_info_db = serialize_exif ($cfgrow['imagepath'].$row['image']);
   	$id=$row['id'];
-		mysql_query("update ".$pixelpost_db_prefix."pixelpost set exif_info='$exif_info_db' where id='$id'");
+		pp_query("update ".$pixelpost_db_prefix."pixelpost set exif_info=? where id=?", array($exif_info_db, (int) $id));
 	 	$counter=$counter+1;
 	}
 	$Exif_Msg = "<font color=\"blue\">Updated exif from ".$counter." images.</font>";
@@ -54,7 +54,7 @@ if(isset($_POST['Action']) && ($_POST['Action']=="Remove EXIF"))
 {
 	// remove EXIF from all images
 	include_once('../includes/functions_exif.php');
-	mysql_query("update ".$pixelpost_db_prefix."pixelpost set exif_info=NULL");
+	pp_query("update ".$pixelpost_db_prefix."pixelpost set exif_info=NULL");
 	$Exif_Msg = "<font color=\"blue\">Removed exif from ".$counter." images.</font>";
 } 
 /**************************/

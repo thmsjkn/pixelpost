@@ -6,6 +6,7 @@
 define('PP_INSTALL', true);
 
 require_once('../includes/php8_compat.php');
+require_once('../includes/db.php');
 
 /**
  * Define current Pixelpost version. !!!!! IMPORTANT !!!!!
@@ -30,9 +31,7 @@ if(file_exists('../includes/pixelpost.php')) {
 	 * Start up mysql
 	 *
 	 */
-	if(@mysql_connect($pixelpost_db_host, $pixelpost_db_user, $pixelpost_db_pass)) {
-		
-		@mysql_select_db($pixelpost_db_pixelpost);
+	if(@pp_db_connect($pixelpost_db_host, $pixelpost_db_pixelpost, $pixelpost_db_user, $pixelpost_db_pass)) {
 		
 		require_once('../includes/create_tables.php');
 	}

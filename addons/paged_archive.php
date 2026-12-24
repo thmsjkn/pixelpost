@@ -55,6 +55,8 @@ $maxpthumb = $cfgrow['maxpthumb'];
 
 if ($cfgrow['display_order']=='default')	$display_order = 'DESC';
 else	$display_order = 'ASC';
+$display_order = pp_sql_order_direction($display_order);
+$sort_by = pp_sql_order_column($cfgrow['display_sort_by']);
 
 if (isset($_GET['updatedflagp'])&&$_GET['updatedflagp']=="1")	$isupdated = "<font color='#FF0000'>Updated!</font>";
 else	$isupdated = "";
@@ -76,11 +78,11 @@ if ($table != "")
 	{
 		$current_table = $table;
 	}
-	$result_id = mysql_list_fields( $pixelpost_db_pixelpost, $table);
+	$result_id = pp_list_fields( $pixelpost_db_pixelpost, $table);
 
-	for($t = 0; $t < mysql_num_fields($result_id); $t++)
+	for($t = 0; $t < pp_num_fields($result_id); $t++)
 	{
-		if (strtolower( $fieldname) == strtolower(mysql_field_name($result_id, $t)))
+		if (strtolower( $fieldname) == strtolower(pp_field_name($result_id, $t)))
 		{
 			$fieldexists = 1;
 			break;
@@ -91,15 +93,14 @@ if ($table != "")
 // if the field does not exit: Create it!
 if($fieldexists==0)
 {
-	$result = mysql_query("ALTER TABLE $table ADD `maxpthumb` VARCHAR( 5) DEFAULT '100' NOT NULL ");
+	$result = pp_query("ALTER TABLE $table ADD `maxpthumb` VARCHAR( 5) DEFAULT '100' NOT NULL ");
 }
 
 // if the maximum number of thumbnails in the admin section is updated
 if(isset($_GET['x'])&&$_GET['x'] == "maxpthumb")
 {
 	$newmaxpthumb = (int) $_POST['newmaxpthumb'];
-	$query = "update ".$pixelpost_db_prefix."config set maxpthumb='" .$newmaxpthumb ."'" ;
-	$update = mysql_query($query);
+	$update = pp_query("update ".$pixelpost_db_prefix."config set maxpthumb=?", array($newmaxpthumb));
 };
 
 // description
@@ -155,8 +156,8 @@ $maxnumber_thumbs = $cfgrow['maxpthumb'];
 
 
 // number of all photos
-$photonumb = mysql_query("SELECT count(*) AS count FROM ".$pixelpost_db_prefix."pixelpost WHERE datetime<='$datetime'");
-$row = mysql_fetch_array($photonumb,MYSQL_ASSOC);
+$photonumb = pp_query("SELECT count(*) AS count FROM ".$pixelpost_db_prefix."pixelpost WHERE datetime<='$datetime'");
+$row = pp_fetch_array($photonumb,MYSQL_ASSOC);
 // number of photos in the database
 $pixelpost_all_photonumb = $row['count'] ;
 
@@ -186,10 +187,10 @@ $category_Link_List = " <a href='index.php?x=browse'> $lang_browse_all (" .$coun
 $category_Link_List_paged = "<ul id=\"taglist\">";
 $category_Link_List_paged .= "<li><a href='index.php?x=browse&amp;pagenum=1'>$lang_browse_all (" .$count .")</a></li>";
 
-if ($language_abr == $default_language_abr)	$query = mysql_query("SELECT * FROM ".$pixelpost_db_prefix."categories ORDER BY name");
-else	$query = mysql_query("SELECT * FROM ".$pixelpost_db_prefix."categories ORDER BY alt_name");
+if ($language_abr == $default_language_abr)	$query = pp_query("SELECT * FROM ".$pixelpost_db_prefix."categories ORDER BY name");
+else	$query = pp_query("SELECT * FROM ".$pixelpost_db_prefix."categories ORDER BY alt_name");
 
-while(list($id, $name, $alt_name) = mysql_fetch_row($query))
+while(list($id, $name, $alt_name) = pp_fetch_row($query))
 {
 	$queryr = "SELECT count(*) AS count,datetime
 	FROM {$pixelpost_db_prefix}catassoc AS t1
@@ -197,8 +198,8 @@ while(list($id, $name, $alt_name) = mysql_fetch_row($query))
 	WHERE (t1.cat_id = '".$id."' AND datetime<='$datetime')
 	GROUP BY t1.cat_id ";
 
-	$count = mysql_query($queryr);
-	$count = mysql_fetch_array($count,MYSQL_ASSOC);
+	$count = pp_query($queryr);
+	$count = pp_fetch_array($count,MYSQL_ASSOC);
 	$count= $count['count'];
 	if ($count > 0){
 		if($language_abr == $default_language_abr)	$name = pullout($name);
@@ -229,12 +230,12 @@ if (isset($_GET['pagenum'])&&$_GET['pagenum'] != "")
 	WHERE DATE_FORMAT(datetime, '%Y-%m') <= '$thismonth' and datetime<='$datetime'
 	ORDER BY datetime desc";
 
-	$query = mysql_query($query);
-	while(list($thedate) = mysql_fetch_row($query))
+	$query = pp_query($query);
+	while(list($thedate) = pp_fetch_row($query))
 	{
 		$query2 = "SELECT count(*) AS count FROM ".$pixelpost_db_prefix."pixelpost WHERE datetime<='$datetime' and DATE_FORMAT(datetime, '%Y-%m')='".$thedate ."'";
-		$count = mysql_query($query2);
-		$count = mysql_fetch_array($count,MYSQL_ASSOC);
+		$count = pp_query($query2);
+		$count = pp_fetch_array($count,MYSQL_ASSOC);
 		$count= $count['count'];
 		$select_display_date=date("F, Y",strtotime($thedate."-01"));
 		$select_display_date2 = ucfirst(${"lang_".strtolower(date("F",strtotime($thedate."-01")))}) . date(", Y",strtotime($thedate."-01"));
@@ -268,13 +269,13 @@ else
 		$archive_select_links = "<ul id='monthlist'><li><a href='index.php?x=browse&amp;pagenum=1'>$lang_browse_all (" .$pixelpost_all_photonumb .")</a></li>";
 	}
 
-	$query = mysql_query("SELECT DISTINCT DATE_FORMAT(datetime, '%Y-%m') FROM ".$pixelpost_db_prefix."pixelpost ORDER BY datetime desc");
+	$query = pp_query("SELECT DISTINCT DATE_FORMAT(datetime, '%Y-%m') FROM ".$pixelpost_db_prefix."pixelpost ORDER BY datetime desc");
 
-	while(list($thedate) = mysql_fetch_row($query))
+	while(list($thedate) = pp_fetch_row($query))
 	{
 		$query3 = "SELECT count(*) AS count FROM ".$pixelpost_db_prefix."pixelpost WHERE DATE_FORMAT(datetime, '%Y-%m')='".$thedate ."'";
-		$count = mysql_query($query3);
-		$count = mysql_fetch_array($count,MYSQL_ASSOC);
+		$count = pp_query($query3);
+		$count = pp_fetch_array($count,MYSQL_ASSOC);
 		$count= $count['count'];
 
 		$select_display_date=date("F, Y",strtotime($thedate."-01"));
@@ -293,56 +294,67 @@ if(isset($_GET['x'])&&$_GET['x'] == "browse")
 {
 	// initialize variables
 	$thumb_output = "";
-	$where = "";
 	$limit = "";
+	$query_params = array();
 	$pagenum = (isset($_GET['pagenum'])) ? (int)$_GET['pagenum'] : 1;
-	
-	// did user select a category?
-
-	if(isset($_GET['category']) && $_GET['category'] != "")
-	{
-		$where = "and (t2.cat_id ='".(int)$_GET['category']."')";
-	}
+	$headline_selection = pp_sql_headline_column($language_abr, $default_language_abr);
+	$sort_by = pp_sql_order_column($cfgrow['display_sort_by']);
+	$display_order = pp_sql_order_direction($display_order);
+	$category_selected = isset($_GET['category']) && $_GET['category'] != "";
 
 	// do you use links with page number?
 	if (isset($_GET['pagenum']) && $_GET['pagenum'] != "")
 	{
-		$start = $maxnumber_thumbs*((int)$_GET['pagenum']-1);// calculate start and end of the thumbs in the selected page
-		$limit = " LIMIT $start , $maxnumber_thumbs "; // create the limit command (in MS-SQL this should be TOP)
+		$start = (int) $maxnumber_thumbs * ((int)$_GET['pagenum']-1);// calculate start and end of the thumbs in the selected page
+		$limit = " LIMIT ".(int)$start." , ".(int)$maxnumber_thumbs." "; // create the limit command (in MS-SQL this should be TOP)
 	}// end if ($_GET['pagenum'] != "")
 	// build query
-	if (!isset($_GET['archivedate']) && isset($_GET['category']) && $_GET['category'] != "")
-	{
-	// no archive date
-		$query = "SELECT t1.id,t1.{$headline_selection},t1.image
-		FROM {$pixelpost_db_prefix}pixelpost AS t1, {$pixelpost_db_prefix}catassoc AS t2
-		WHERE (t1.datetime<='$cdate')
-		$where
-		AND (t1.id = t2.image_id)
-		GROUP BY t1.id
-		ORDER BY t1.".$cfgrow['display_sort_by']." ".$display_order.$limit;
-	} // if ($_GET['archivedate']=="")
-	else if($paged_arch_archdate_flag > 0)
+	if($paged_arch_archdate_flag > 0)
 	{ // archive date is available
 		$archivedate_start = $_GET['archivedate'] ."-01 00:00:00";
 		$archivedate_end = $_GET['archivedate'] ."-31 23:59:59";
-		$query = "SELECT id,{$headline_selection},image FROM ".$pixelpost_db_prefix."pixelpost
-		WHERE (datetime<='$cdate' and datetime >='$archivedate_start' and datetime <= '$archivedate_end')
-		$where ORDER BY ".$cfgrow['display_sort_by']." ".$display_order.$limit;
+		if ($category_selected)
+		{
+			$query = "SELECT t1.id,t1.{$headline_selection},t1.image
+			FROM {$pixelpost_db_prefix}pixelpost AS t1
+			INNER JOIN {$pixelpost_db_prefix}catassoc AS t2 ON t1.id = t2.image_id
+			WHERE (t1.datetime<=? AND t1.datetime >=? AND t1.datetime <= ?)
+			AND (t2.cat_id = ?)
+			GROUP BY t1.id
+			ORDER BY t1.".$sort_by." ".$display_order.$limit;
+			$query_params = array($cdate, $archivedate_start, $archivedate_end, (int) $_GET['category']);
+		}
+		else
+		{
+			$query = "SELECT id,{$headline_selection},image FROM ".$pixelpost_db_prefix."pixelpost
+			WHERE (datetime<=? AND datetime >=? AND datetime <= ?)
+			ORDER BY ".$sort_by." ".$display_order.$limit;
+			$query_params = array($cdate, $archivedate_start, $archivedate_end);
+		}
+	}
+	else if ($category_selected)
+	{
+		$query = "SELECT t1.id,t1.{$headline_selection},t1.image
+		FROM {$pixelpost_db_prefix}pixelpost AS t1, {$pixelpost_db_prefix}catassoc AS t2
+		WHERE (t1.datetime<=?)
+		AND (t2.cat_id = ?)
+		AND (t1.id = t2.image_id)
+		GROUP BY t1.id
+		ORDER BY t1.".$sort_by." ".$display_order.$limit;
+		$query_params = array($cdate, (int) $_GET['category']);
 	}
 	else if($paged_arch_tag_flag > 0)
 	{
-  	if ($language_abr == $default_language_abr)	$tag_selection = "AND (t2.tag = '" . $_GET['tag'] . "')";
-	  else	$tag_selection = "AND (t2.alt_tag = '" . $_GET['tag'] . "')";
+		$tag_column = pp_sql_tag_column($language_abr, $default_language_abr);
 
 		$query = "SELECT t1.id,t1.{$headline_selection},t1.image
 		FROM {$pixelpost_db_prefix}pixelpost AS t1, {$pixelpost_db_prefix}tags AS t2
-		WHERE (t1.datetime<='$cdate')
-		$where
+		WHERE (t1.datetime<=?)
 		AND (t1.id = t2.img_id)
-		$tag_selection
+		AND (t2.`{$tag_column}` = ?)
 		GROUP BY t1.id
-		ORDER BY t1.".$cfgrow['display_sort_by']." ".$display_order.$limit;
+		ORDER BY t1.".$sort_by." ".$display_order.$limit;
+		$query_params = array($cdate, $_GET['tag']);
 	}
 	// Browse images monthly
 	else if($brbrowse)
@@ -351,18 +363,20 @@ if(isset($_GET['x'])&&$_GET['x'] == "browse")
 			SELECT a.id, a.headline, a.alt_headline, a.image, DATE_FORMAT(a.datetime,'%d.%m.%Y'), count(b.id)
 			FROM {$pixelpost_db_prefix}pixelpost AS a
 			LEFT JOIN {$pixelpost_db_prefix}comments AS b ON (b.parent_id = a.id)
-			WHERE	DATE_FORMAT(a.datetime,'%Y%c') = '".$bryear.$brmonth."'
+			WHERE	DATE_FORMAT(a.datetime,'%Y%c') = ?
 			GROUP BY a.id
 			ORDER BY a.datetime DESC";
+		$query_params = array($bryear.$brmonth);
 	}
 	else
 	{
 		$query = "SELECT id, {$headline_selection}, image FROM {$pixelpost_db_prefix}pixelpost
-		WHERE (datetime<='$cdate')
-		ORDER BY ".$cfgrow['display_sort_by']." ".$display_order.$limit;
+		WHERE (datetime<=?)
+		ORDER BY ".$sort_by." ".$display_order.$limit;
+		$query_params = array($cdate);
 	}
 
-	$query = mysql_query($query);
+	$query = pp_query($query, $query_params);
 
 	//---------------------------- Making thumbs row
 
@@ -371,7 +385,7 @@ if(isset($_GET['x'])&&$_GET['x'] == "browse")
 	{
 		$thumb_output = "<div id='browse_monthly_imgs'>";
 
-		while(list($id,$title,$alt_title,$name,$date,$coms) = mysql_fetch_row($query))
+		while(list($id,$title,$alt_title,$name,$date,$coms) = pp_fetch_row($query))
 		{
 			// from the thumbnail row. This could be build by tables too.
 			$title = ($language_abr == $default_language_abr) ? $title : $alt_title;
@@ -387,7 +401,7 @@ if(isset($_GET['x'])&&$_GET['x'] == "browse")
 	}
 	else
 	{
-		while(list($id,$title,$name) = mysql_fetch_row($query))
+		while(list($id,$title,$name) = pp_fetch_row($query))
 		{
 			// from the thumbnail row. This could be build by tables too.
 			$title = pullout($title);
@@ -409,42 +423,56 @@ if(isset($_GET['x'])&&$_GET['x'] == "browse")
 	$monthname = "";
 
 	// check if user selects a category
-	if(isset($_GET['category'])&&$_GET['category'] != "")
+	$queryr_params = array();
+	if($paged_arch_archdate_flag > 0)
+	{
+		$archivedate_start = $_GET['archivedate'] ."-01 00:00:00";
+		$archivedate_end = $_GET['archivedate'] ."-31 23:59:59";
+		$monthname = isset($_GET['monthname']) ? $_GET['monthname'] : '';
+		if(isset($_GET['category'])&&$_GET['category'] != "")
+		{
+			$queryr = "SELECT count(DISTINCT t1.id) AS count
+			FROM {$pixelpost_db_prefix}pixelpost AS t1
+			INNER JOIN {$pixelpost_db_prefix}catassoc AS t2 ON t1.id = t2.image_id
+			WHERE t1.datetime<=? AND t1.datetime >=? AND t1.datetime <= ? AND t2.cat_id = ?";
+			$queryr_params = array($datetime, $archivedate_start, $archivedate_end, (int) $_GET['category']);
+		}
+		else
+		{
+			$queryr = "SELECT count(*) AS count FROM ".$pixelpost_db_prefix."pixelpost WHERE datetime<=? AND datetime >=? AND datetime <= ?";
+			$queryr_params = array($datetime, $archivedate_start, $archivedate_end);
+		}
+	} // end if($_GET['archivedate'] != "")
+	else if(isset($_GET['category'])&&$_GET['category'] != "")
 	{
 		$queryr = "SELECT count(*) AS count,datetime
 		FROM {$pixelpost_db_prefix}catassoc AS t1
 		INNER JOIN {$pixelpost_db_prefix}pixelpost t2 on t2.id = t1.image_id
-		WHERE (t1.cat_id = '".(int)$_GET['category']."' AND datetime<='$datetime')";
+		WHERE (t1.cat_id = ? AND datetime<=?)";
 		$queryr .= " GROUP BY t1.cat_id ";
+		$queryr_params = array((int) $_GET['category'], $datetime);
 	}// end if
 	else if($paged_arch_tag_flag > 0)
 	{
-  	if ($language_abr == $default_language_abr)	$tag_selection = "AND (t2.tag = '" . mysql_real_escape_string($_GET['tag']) . "')";
-	  else	$tag_selection = "AND (t2.alt_tag = '" . mysql_real_escape_string($_GET['tag']) . "')";
+		$tag_column = pp_sql_tag_column($language_abr, $default_language_abr);
 
 		$queryr = "SELECT count(*) AS count
 		FROM {$pixelpost_db_prefix}pixelpost AS t1, {$pixelpost_db_prefix}tags AS t2
-		WHERE (t1.datetime<='$cdate')
+		WHERE (t1.datetime<=?)
 		AND (t1.id = t2.img_id)
-		$tag_selection";
+		AND (t2.`{$tag_column}` = ?)";
+		$queryr_params = array($cdate, $_GET['tag']);
 	}
-	else if($paged_arch_archdate_flag > 0)
-	{
-		$archivedate_start = mysql_real_escape_string($_GET['archivedate']) ."-01 00:00:00";
-		$archivedate_end = mysql_real_escape_string($_GET['archivedate']) ."-31 23:59:59";
-		$where = " AND datetime >='$archivedate_start' AND datetime <= '$archivedate_end' ";
-		$monthname = mysql_real_escape_string($_GET['monthname']);
-		$queryr = "SELECT count(*) AS count FROM ".$pixelpost_db_prefix."pixelpost WHERE datetime<='$datetime'" .$where;
-	} // end if($_GET['archivedate'] != "")
 	else // not cat selected return all images in the DB
 	{
 		$queryr = "SELECT count(*) AS count
 		FROM {$pixelpost_db_prefix}pixelpost
-		WHERE ( datetime<='$datetime')";
+		WHERE ( datetime<=?)";
+		$queryr_params = array($datetime);
 	} //end else
 
-	$photonumb = mysql_query($queryr);
-	$row = mysql_fetch_array($photonumb,MYSQL_ASSOC);
+	$photonumb = pp_query($queryr, $queryr_params);
+	$row = pp_fetch_array($photonumb,MYSQL_ASSOC);
 	// number of photos in the database in the same category
 	$pixelpost_photonumb = $row['count'];
 
@@ -469,7 +497,7 @@ if(isset($_GET['x'])&&$_GET['x'] == "browse")
 		if($cat_id != '')	$Archive_pages_Links .= "<a href='index.php?x=browse&amp;category=$cat_id&amp;pagenum=$temp'>$lang_previous</a> ";
 		else if($paged_arch_tag_flag > 0)
 		{
-			$Archive_pages_Links .= "<a href='index.php?x=browse&amp;tag=".mysql_real_escape_string($_GET['tag'])."&amp;pagenum=$temp'>$lang_previous</a> ";
+			$Archive_pages_Links .= "<a href='index.php?x=browse&amp;tag=".pp_sql_escape($_GET['tag'])."&amp;pagenum=$temp'>$lang_previous</a> ";
 		}
 		else if($paged_arch_archdate_flag > 0)
 		{
@@ -502,9 +530,9 @@ if(isset($_GET['x'])&&$_GET['x'] == "browse")
 		{
 			$pagecounter++;
 			if ($pagecounter != $pagenum){
-				$Archive_pages_Links .= "<span class=\"archive_page_number\"><a href='index.php?x=browse&amp;tag=".mysql_real_escape_string($_GET['tag'])."&amp;pagenum=$pagecounter'>$pagecounter</a></span> ";
+				$Archive_pages_Links .= "<span class=\"archive_page_number\"><a href='index.php?x=browse&amp;tag=".pp_sql_escape($_GET['tag'])."&amp;pagenum=$pagecounter'>$pagecounter</a></span> ";
 			} else {
-				$Archive_pages_Links .= "<span class=\"archive_active_page_number\"><a href='index.php?x=browse&amp;tag=".mysql_real_escape_string($_GET['tag'])."&amp;pagenum=$pagecounter'>$pagecounter</a></span> ";
+				$Archive_pages_Links .= "<span class=\"archive_active_page_number\"><a href='index.php?x=browse&amp;tag=".pp_sql_escape($_GET['tag'])."&amp;pagenum=$pagecounter'>$pagecounter</a></span> ";
 				
 			}
 		}
@@ -517,7 +545,7 @@ if(isset($_GET['x'])&&$_GET['x'] == "browse")
 		{
 			$monthname=str_replace(" ","%20",$monthname);
 			$pagecounter++;
-			$archivedate=mysql_real_escape_string($_GET['archivedate']);
+			$archivedate=pp_sql_escape($_GET['archivedate']);
 			if ($pagecounter != $pagenum){
 				$Archive_pages_Links .= "<span class=\"archive_page_number\"><a  href='index.php?x=browse&amp;archivedate=$archivedate&amp;monthname=$monthname&amp;pagenum=$pagecounter'>$pagecounter</a></span> ";
 			} else {
@@ -548,12 +576,12 @@ if(isset($_GET['x'])&&$_GET['x'] == "browse")
 		if($cat_id != '')	$Archive_pages_Links .= "<a href='index.php?x=browse&amp;category=$cat_id&amp;pagenum=$temp'>$lang_next</a>";
 		else if($paged_arch_tag_flag > 0)
 		{
-			$Archive_pages_Links .= "<a href='index.php?x=browse&amp;tag=".mysql_real_escape_string($_GET['tag'])."&amp;pagenum=$temp'>$lang_next</a>";
+			$Archive_pages_Links .= "<a href='index.php?x=browse&amp;tag=".pp_sql_escape($_GET['tag'])."&amp;pagenum=$temp'>$lang_next</a>";
 		}
 		else if($paged_arch_archdate_flag > 0)
 		{
 			$monthname=str_replace(" ","%20",$monthname);
-			$archivedate=mysql_real_escape_string($_GET['archivedate']);
+			$archivedate=pp_sql_escape($_GET['archivedate']);
 			$Archive_pages_Links .= "<a  href='index.php?x=browse&amp;archivedate=$archivedate&amp;monthname=$monthname&amp;pagenum=$temp'>$lang_next</a>";
 		}
 		else	$Archive_pages_Links .= "<a href='index.php?x=browse&amp;pagenum=$temp'>$lang_next</a>";
@@ -562,24 +590,17 @@ if(isset($_GET['x'])&&$_GET['x'] == "browse")
 	// selected category name
 	if($cat_id != "")
 	{
-		if ($language_abr == $default_language_abr)
-		{
-			$query = mysql_query("SELECT name FROM ".$pixelpost_db_prefix."categories WHERE id='$cat_id' ORDER BY name");
-			$images_category_or_date = mysql_fetch_array($query,MYSQL_ASSOC);
-			$images_category_or_date = pullout($images_category_or_date['name']);
-		}
-		else
-		{
-			$query = mysql_query("SELECT alt_name FROM ".$pixelpost_db_prefix."categories WHERE id='$cat_id' ORDER BY alt_name");
-			$images_category_or_date = mysql_fetch_array($query,MYSQL_ASSOC);
-			$images_category_or_date = pullout($images_category_or_date['alt_name']);
-		}
+		$category_name_column = ($language_abr == $default_language_abr) ? 'name' : 'alt_name';
+		$category_name_column = pp_sql_identifier($category_name_column, array('name', 'alt_name'), 'name');
+		$query = pp_query("SELECT `{$category_name_column}` FROM ".$pixelpost_db_prefix."categories WHERE id = ?", array((int) $cat_id));
+		$images_category_or_date = pp_fetch_array($query, MYSQL_ASSOC);
+		$images_category_or_date = is_array($images_category_or_date) ? pullout($images_category_or_date[$category_name_column]) : '';
 	}
 	else
 	{
-		if (isset($_GET['tag']))	$images_category_or_date = mysql_real_escape_string($_GET['tag']);
+		if (isset($_GET['tag']))	$images_category_or_date = pp_sql_escape($_GET['tag']);
 		else if (isset($_GET['archivedate']))	{
-			$images_category_or_date = mysql_real_escape_string($_GET['monthname']);
+			$images_category_or_date = pp_sql_escape($_GET['monthname']);
 			preg_match('/(\w+),\s/', $images_category_or_date, $naturalmonth);
 			$natmonth = 'lang_'.strtolower($naturalmonth[1]);
 			$mynatmonth = $$natmonth;
@@ -605,9 +626,9 @@ else
 	$browse_select = "<select name='browse' onchange='self.location.href=this.options[this.selectedIndex].value;'><option value=''>$lang_browse_select_category</option><option value='index.php?x=browse&amp;category='>$lang_browse_all (" .$pixelpost_all_photonumb .")</option>";
 }
 
-$query = mysql_query("SELECT * FROM ".$pixelpost_db_prefix."categories ORDER BY name");
+$query = pp_query("SELECT * FROM ".$pixelpost_db_prefix."categories ORDER BY name");
 
-while(list($id,$name,$alt_name) = mysql_fetch_row($query))
+while(list($id,$name,$alt_name) = pp_fetch_row($query))
 {
 	if($language_abr == $default_language_abr)	$name = pullout($name);
 	else	$name = pullout($alt_name);
@@ -617,8 +638,8 @@ while(list($id,$name,$alt_name) = mysql_fetch_row($query))
 	INNER JOIN {$pixelpost_db_prefix}pixelpost t2 on t2.id = t1.image_id
 	WHERE (t1.cat_id = '".$id."' AND datetime<='$datetime')
 	GROUP BY t1.cat_id ";
-	$count = mysql_query($queryr);
-	$count = mysql_fetch_array($count,MYSQL_ASSOC);
+	$count = pp_query($queryr);
+	$count = pp_fetch_array($count,MYSQL_ASSOC);
 	$count= $count['count'];
 	// check if you are using this addon
 	// u r using
@@ -644,36 +665,36 @@ $default_language_abr = strtolower($PP_supp_lang[$cfgrow['langfile']][0]);
 
 if($language_abr == $default_language_abr)	$queryr = "SELECT COUNT(*) AS max
 		FROM {$pixelpost_db_prefix}pixelpost AS p, {$pixelpost_db_prefix}tags AS t
-		WHERE t.alt_tag LIKE '' AND p.id = t.img_id AND p.datetime<='$cdate'
+		WHERE t.alt_tag LIKE '' AND p.id = t.img_id AND p.datetime<=?
 		GROUP BY t.tag
 		ORDER BY max DESC
 		LIMIT 1";
 else	$queryr = "SELECT COUNT(*) AS max
 		FROM {$pixelpost_db_prefix}pixelpost AS p, {$pixelpost_db_prefix}tags AS t
-		WHERE t.tag LIKE '' AND p.id = t.img_id AND p.datetime<='$cdate'
+		WHERE t.tag LIKE '' AND p.id = t.img_id AND p.datetime<=?
 		GROUP BY alt_tag
 		ORDER BY max DESC
 		LIMIT 1";
 
-$tag_max = mysql_query($queryr);
-$tag_max = mysql_fetch_row($tag_max);
+$tag_max = pp_query($queryr, array($cdate));
+$tag_max = pp_fetch_row($tag_max);
 $tag_max = $tag_max[0];
 if($tag_max == ''){ $tag_max = 0; }
 
 if ($language_abr == $default_language_abr)	$queryr = "SELECT ROUND(COUNT(*)/$tag_max,1) AS rank, tag, COUNT(*) as cnt
 		FROM {$pixelpost_db_prefix}pixelpost AS p, {$pixelpost_db_prefix}tags AS t
-		WHERE t.alt_tag LIKE '' AND p.id = t.img_id AND p.datetime<='$cdate'
+		WHERE t.alt_tag LIKE '' AND p.id = t.img_id AND p.datetime<=?
 		GROUP BY tag
 		ORDER BY tag";
 else	$queryr = "SELECT ROUND(COUNT(*)/$tag_max,1) AS rank, alt_tag, COUNT(*) as cnt
 		FROM {$pixelpost_db_prefix}pixelpost AS p, {$pixelpost_db_prefix}tags AS t
-		WHERE t.tag LIKE '' AND p.id = t.img_id AND p.datetime<='$cdate'
+		WHERE t.tag LIKE '' AND p.id = t.img_id AND p.datetime<=?
 		GROUP BY alt_tag
 		ORDER BY alt_tag";
 
-$tags = mysql_query($queryr);
+$tags = pp_query($queryr, array($cdate));
 
-while(list($rank, $tag, $cnt)  = mysql_fetch_array($tags,MYSQL_NUM))
+while(list($rank, $tag, $cnt)  = pp_fetch_array($tags,MYSQL_NUM))
 {
 	$tags_output .= '<a href="index.php?x=browse&amp;tag='.$tag.'" class="tags'.$rank[0].$rank[2].'">'.$tag.'&nbsp;('.$cnt.')</a> ';
 	$tags_paged_output .= '<a href="index.php?x=browse&amp;tag='.$tag.'&amp;pagenum=1" class="tags'.$rank[0].$rank[2].'">'.$tag.'&nbsp;('.$cnt.')</a> ';
@@ -712,15 +733,15 @@ else	$queryr = "SELECT alt_tag
 		WHERE img_id = " . $image_id . " AND alt_tag != ''
 		ORDER BY alt_tag";
 
-$tags = mysql_query($queryr);
+$tags = pp_query($queryr);
 
 $tags_img = "";
 $tags_paged_img = "";
 $tags_keywords ="";
 
-if (@mysql_num_rows($tags)>0)
+if (@pp_num_rows($tags)>0)
 {
-	while(list($tag)  = mysql_fetch_array($tags,MYSQL_BOTH))
+	while(list($tag)  = pp_fetch_array($tags,MYSQL_BOTH))
 	{
 		$tags_img .= '<a href="index.php?x=browse&amp;tag='.$tag.'">'.$tag.'</a> ';
 		$tags_paged_img .= '<a href="index.php?x=browse&amp;tag='.$tag.'&amp;pagenum=1">'.$tag.'</a> ';
@@ -751,8 +772,8 @@ $query = "SELECT DISTINCT DATE_FORMAT( datetime, '%Y%m' )
 	FROM ".$pixelpost_db_prefix."pixelpost
 	WHERE datetime <= '$datetime' AND datetime > '0000-00-00 00:00:00'
 	ORDER BY datetime ASC";
-$result = mysql_query($query);
-$start = mysql_fetch_row($result);
+$result = pp_query($query);
+$start = pp_fetch_row($result);
 
 $cym = $start[0];
 $y = substr($cym, 0, 4);
@@ -774,7 +795,7 @@ for($x = $y; $x <= $cy; $x++)
 
 		if($cym < "$x$m")
 		{
-			$cym = @mysql_fetch_array($result,MYSQL_NUM);
+			$cym = @pp_fetch_array($result,MYSQL_NUM);
 			$cym = $cym[0];
 		}
 
