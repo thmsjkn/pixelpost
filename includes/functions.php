@@ -670,24 +670,29 @@ function show_splash($extra_message,$splash_dir)
  */
 function &reduceExif($exifvalue)
 {
-	$vals = pp_split("/",$exifvalue);
-	if(count($vals) == 2)
+	$exifvalue = (string) $exifvalue;
+	$vals = pp_split("/", $exifvalue);
+	$exposure = $exifvalue;
+	if (count($vals) == 2 && is_numeric($vals[0]) && is_numeric($vals[1]))
 	{
 		// MJS 29092005 - Code to deal with exposure times of > 1 sec
-		if($vals[1] == 0)
+		if ((float) $vals[1] == 0.0)
 		{
-			$exposure = round($vals[0].$vals[1],2);
+			$exposure = round((float) ($vals[0] . $vals[1]), 2);
 		}
 		else
 		{
-			$exposure = round($vals[0]/$vals[1],2);
-			if($exposure < 1)
+			$exposure = round($vals[0] / $vals[1], 2);
+			if ($exposure < 1 && (float) $vals[0] != 0.0)
 			{
-				$exposure = '1/'.round($vals[1]/$vals[0],0);
+				$exposure = '1/' . round($vals[1] / $vals[0], 0);
 			}
 		}
 	}
-	else	$exposure = round($vals[0]/$vals[1], 2);
+	elseif (is_numeric($exifvalue))
+	{
+		$exposure = round((float) $exifvalue, 2);
+	}
 
 	return $exposure;
 }
@@ -1694,8 +1699,8 @@ function save_tags_new($tags_str,$theid,$alt = '')
 		$strtr_arr = array(',' => ' ', ';' => ' ');
 		$tags = strtr($tags_str, $strtr_arr);
 
-		$pat1 = '/([^a-zA-Z 0-9_-\pL]+)/u';
-		$pat2 = '/([^a-zA-Z 0-9_-]+)/';
+		$pat1 = '/([^a-zA-Z0-9_ \-\pL]+)/u';
+		$pat2 = '/([^a-zA-Z0-9_ \-]+)/';
 		$tags_org = $tags;
 
 		if(($tags = preg_replace($pat1, '_', $tags)) === NULL){ $tags = preg_replace($pat2, '_', $tags_org); }
@@ -1710,12 +1715,21 @@ function save_tags_new($tags_str,$theid,$alt = '')
 		$params = array();
 		foreach($tags_arr as $val)
 		{
-			$placeholders[] = "(?, ?)";
+			$placeholders[] = "(?, ?, ?)";
 			$params[] = (int) $theid;
-			$params[] = $val;
+			if ($alt === 'alt_')
+			{
+				$params[] = '';
+				$params[] = $val;
+			}
+			else
+			{
+				$params[] = $val;
+				$params[] = '';
+			}
 		}
 
-		$sql_tag = pp_query("INSERT INTO `".$pixelpost_db_prefix."tags` (img_id, ".$alt."tag) VALUES ".implode(",", $placeholders), $params);
+		$sql_tag = pp_query("INSERT INTO `".$pixelpost_db_prefix."tags` (img_id, tag, alt_tag) VALUES ".implode(",", $placeholders), $params);
 	}
 }
 

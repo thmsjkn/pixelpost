@@ -405,6 +405,8 @@ Work:
 - Keep new and touched files readable and consistent with the surrounding PixelPost style
 - Document the local test commands in the README
 
+Phase 6 implementation fills unit, integration, and acceptance coverage for the section 7 journeys, adds a `php -l` syntax gate, documents the local test commands, and keeps a successful JPEG upload visible on the front page.
+
 Exit: `phpunit` runs unit, integration, and acceptance suites locally and fails on a broken login, upload, or comment flow.
 
 ### Phase 7 — Shared-hosting release and fork publication

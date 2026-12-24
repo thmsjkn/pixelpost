@@ -212,7 +212,7 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
         eval_addon_admin_workspace_menu('image_update');
         //------------
 
-        if ($_FILES['userfile']['tmp_name'] != "")
+        if (!empty($_FILES['userfile']['tmp_name']))
         {
             $oldfilename = $_POST['oldfilename'];
             $userfile = strtolower($_FILES['userfile']['name']);

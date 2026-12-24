@@ -392,11 +392,23 @@ else
 		$tpl = compile("templates/".$cfgrow['template']."/".$_GET['x']."_".$language_abr."_template.html");
 
 	}
+	else if(isset($_GET['x']) && file_exists("templates/".$cfgrow['template']."/".$_GET['x']."_template.html"))
+	{
+		if (pp_eregi("[.]",$_GET['x'])) { die("Come on! forget about it..."); }
+
+		$tpl = compile("templates/".$cfgrow['template']."/".$_GET['x']."_template.html");
+
+	}
 	else
 	{
-		if(!file_exists("templates/".$cfgrow['template']."/image_".$language_abr."_template.html"))
+		$language_image_template = "templates/".$cfgrow['template']."/image_".$language_abr."_template.html";
+		if(!file_exists($language_image_template))
 		{
-			echo '<b>Error:</b><br />No template folder exists by the name of <b>"' .$cfgrow['template'] .'"</b> or the file <b>image_'.$language_abr .'_template.html</b> is missing in that folder.<br />Make sure that you have uploaded all necessary files with the exact same names as mentioned here.<br /><br /><a href="'.PHP_SELF.'?lang='.$default_language_abr.'" alt="return to default language">Click here to return to the default language.</a>';
+			$language_image_template = "templates/".$cfgrow['template']."/image_template.html";
+		}
+		if(!file_exists($language_image_template))
+		{
+			echo '<b>Error:</b><br />No template folder exists by the name of <b>"' .$cfgrow['template'] .'"</b> or the file <b>image_template.html</b> is missing in that folder.<br />Make sure that you have uploaded all necessary files with the exact same names as mentioned here.<br /><br /><a href="'.PHP_SELF.'?lang='.$default_language_abr.'" alt="return to default language">Click here to return to the default language.</a>';
 			exit;
 		}
 		
@@ -408,7 +420,7 @@ else
             exit;
 		}
 
-    	$tpl = compile("templates/".$cfgrow['template']."/image_".$language_abr."_template.html");
+    	$tpl = compile($language_image_template);
 	}
 
 	if($cfgrow['display_sort_by'] == 'headline') { $cfgrow['display_sort_by'] = 'alt_headline'; }
@@ -545,6 +557,8 @@ if(!isset($_GET['x']))
 		$previous_row = sql_array("SELECT `id`,`headline`,`alt_headline`,`image`,`datetime` FROM `".$pixelpost_db_prefix."pixelpost` WHERE (`datetime` < '$image_datetime')  ORDER BY `datetime` DESC LIMIT 0,1");
 	}
 
+	if(!is_array($previous_row)){ $previous_row = array('id' => '', 'headline' => '', 'alt_headline' => '', 'image' => '', 'datetime' => ''); }
+
 	$image_previous_name =  $previous_row['image'];
 	$image_previous_id   =  $previous_row['id'];
 	
@@ -574,6 +588,8 @@ if(!isset($_GET['x']))
 	{   //admin
 		$next_row = sql_array("SELECT `id`,`headline`,`alt_headline`,`image`,`datetime` FROM `".$pixelpost_db_prefix."pixelpost` WHERE (`datetime` > '$image_datetime') ORDER BY `datetime` ASC LIMIT 0,1");
 	}
+
+	if(!is_array($next_row)){ $next_row = array('id' => '', 'headline' => '', 'alt_headline' => '', 'image' => '', 'datetime' => ''); }
 
 	$image_next_name =  $next_row['image'];
 	$image_next_id   =  $next_row['id'];
@@ -605,6 +621,8 @@ if(!isset($_GET['x']))
 		$first_image_row = sql_array("SELECT `id`,`headline`,`alt_headline`,`image`,`datetime` FROM `".$pixelpost_db_prefix."pixelpost`  ORDER BY `datetime` ASC LIMIT 0,1");
 	}
 
+	if(!is_array($first_image_row)){ $first_image_row = array('id' => '', 'headline' => '', 'alt_headline' => '', 'image' => '', 'datetime' => ''); }
+
 	$first_image_name =  $first_image_row['image'];
 	$first_image_id   =  $first_image_row['id'];
 	
@@ -633,6 +651,8 @@ if(!isset($_GET['x']))
 	{   //admin
 		$last_image_row = sql_array("SELECT `id`,`headline`,`alt_headline`,`image`,`datetime` FROM `".$pixelpost_db_prefix."pixelpost` WHERE (`datetime` <= '$cdate') ORDER BY `datetime` DESC LIMIT 0,1");
 	}
+
+	if(!is_array($last_image_row)){ $last_image_row = array('id' => '', 'headline' => '', 'alt_headline' => '', 'image' => '', 'datetime' => ''); }
 
 	$last_image_name =  $last_image_row['image'];
 	$last_image_id   =  $last_image_row['id'];
@@ -807,11 +827,11 @@ if(!isset($_GET['x']))
 	$image_comments_number =  $cnumb_row['count'];
 
 	// get latest comment
-	$latest_comment      =  sql_array("SELECT parent_id FROM ".$pixelpost_db_prefix."comments WHERE  publish='yes' ORDER BY id desc limit 0,1");
-	$latest_comment      =  $latest_comment['parent_id'];
+	$latest_comment_row  =  sql_array("SELECT parent_id FROM ".$pixelpost_db_prefix."comments WHERE  publish='yes' ORDER BY id desc limit 0,1");
+	$latest_comment      =  is_array($latest_comment_row) ? $latest_comment_row['parent_id'] : '';
 
-	$queryrow            =  sql_array("SELECT headline FROM ".$pixelpost_db_prefix."pixelpost WHERE id='$latest_comment'");
-	$latest_comment_name =  pullout($queryrow['headline']);
+	$queryrow            =  ($latest_comment !== '') ? sql_array("SELECT headline FROM ".$pixelpost_db_prefix."pixelpost WHERE id=?", array((int) $latest_comment)) : false;
+	$latest_comment_name =  is_array($queryrow) ? pullout($queryrow['headline']) : '';
 
 
 	// ##########################################################################################//

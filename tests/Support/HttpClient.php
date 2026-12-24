@@ -68,24 +68,31 @@ final class HttpClient
 
     /**
      * @param array<string,string> $fields
-     * @param array{name:string,tmp:string,type:string} $file
+     * @param array<string,string|list<string>> $fields
+     * @param array{name:string,tmp:string,type:string}|null $file
      * @return array{status:int,headers:list<string>,body:string}
      */
-    public function postMultipart(string $path, array $fields, array $file): array
+    public function postMultipart(string $path, array $fields, ?array $file = null): array
     {
         $config = $GLOBALS['pixelpostTestConfig'];
         $url = rtrim($config['base_url'], '/') . $path;
         $boundary = '----PixelPostTest' . bin2hex(random_bytes(8));
         $body = '';
         foreach ($fields as $name => $value) {
-            $body .= '--' . $boundary . "\r\n";
-            $body .= 'Content-Disposition: form-data; name="' . $name . "\"\r\n\r\n";
-            $body .= $value . "\r\n";
+            $values = is_array($value) ? $value : [$value];
+            $fieldName = is_array($value) ? $name . '[]' : $name;
+            foreach ($values as $item) {
+                $body .= '--' . $boundary . "\r\n";
+                $body .= 'Content-Disposition: form-data; name="' . $fieldName . "\"\r\n\r\n";
+                $body .= $item . "\r\n";
+            }
         }
-        $body .= '--' . $boundary . "\r\n";
-        $body .= 'Content-Disposition: form-data; name="' . $file['name'] . '"; filename="' . basename($file['tmp']) . "\"\r\n";
-        $body .= 'Content-Type: ' . $file['type'] . "\r\n\r\n";
-        $body .= (string) file_get_contents($file['tmp']) . "\r\n";
+        if ($file !== null) {
+            $body .= '--' . $boundary . "\r\n";
+            $body .= 'Content-Disposition: form-data; name="' . $file['name'] . '"; filename="' . basename($file['tmp']) . "\"\r\n";
+            $body .= 'Content-Type: ' . $file['type'] . "\r\n\r\n";
+            $body .= (string) file_get_contents($file['tmp']) . "\r\n";
+        }
         $body .= '--' . $boundary . "--\r\n";
 
         $header = 'Content-Type: multipart/form-data; boundary=' . $boundary . "\r\n";

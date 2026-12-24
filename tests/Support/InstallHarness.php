@@ -40,6 +40,7 @@ final class InstallHarness
     {
         $this->cleanup();
         $this->allowInstallerWrites();
+        $this->allowUploadWrites();
         $config = $GLOBALS['pixelpostTestConfig'];
 
         $this->http->request('GET', '/admin/install.php?view=install&cat=database');
@@ -120,6 +121,7 @@ final class InstallHarness
         if (is_dir($includes)) {
             chmod($includes, 0775);
         }
+        $this->cleanupUploads();
         $workspaceConfig = dirname(__DIR__, 2) . '/includes/pixelpost.php';
         if (is_file($workspaceConfig)) {
             unlink($workspaceConfig);
@@ -141,6 +143,34 @@ final class InstallHarness
         $includes = rtrim($config['docroot'], '/') . '/includes';
         if (!chmod($includes, 0777)) {
             throw new RuntimeException('includes/ must be writable by the Apache user during install');
+        }
+    }
+
+    private function allowUploadWrites(): void
+    {
+        $config = $GLOBALS['pixelpostTestConfig'];
+        foreach (['images', 'thumbnails'] as $directory) {
+            $path = rtrim($config['docroot'], '/') . '/' . $directory;
+            if (!is_dir($path) || !chmod($path, 0777)) {
+                throw new RuntimeException($directory . '/ must be writable by the Apache user during tests');
+            }
+        }
+    }
+
+    private function cleanupUploads(): void
+    {
+        $config = $GLOBALS['pixelpostTestConfig'];
+        foreach (['images', 'thumbnails'] as $directory) {
+            $path = rtrim($config['docroot'], '/') . '/' . $directory;
+            if (!is_dir($path)) {
+                continue;
+            }
+            foreach (glob($path . '/*') ?: [] as $file) {
+                if (basename($file) !== 'index.html' && is_file($file)) {
+                    unlink($file);
+                }
+            }
+            chmod($path, 0775);
         }
     }
 
