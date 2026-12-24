@@ -412,10 +412,10 @@ if(isset($_GET['view']) AND $_GET['view'] == "options")
 			 */
 			$language = strtolower($_POST['language']);
 			$language = preg_replace('# {1,}#', '_', trim($language)); // Replace recursive spaces with one underscore
-			$language = eregi_replace('[^a-zA-Z_]+','',$language);
+			$language = pp_eregi_replace('[^a-zA-Z_]+','',$language);
 							
 			$abbreviation  = strtoupper(trim($_POST['abbr']));
-			$abbreviation  = eregi_replace('[^A-Z]+','',$abbreviation);
+			$abbreviation  = pp_eregi_replace('[^A-Z]+','',$abbreviation);
 			
 			$native_tongue = trim($_POST['native_tongue']);
 			
@@ -572,7 +572,7 @@ if(isset($_GET['view']) AND $_GET['view'] == "options")
 		 * Show success or error message
 		 *
 		 */
-		if(!sizeof(&$error))
+		if(!sizeof($error))
 		{
 			echo "<div class='jcaption'>$admin_lang_optn_upd_done</div><div class='content confirm'>$admin_lang_done <a href='".PHP_SELF."?view=options'>$admin_lang_reload</a></div><p>&nbsp;</p>";
 		}
@@ -1794,14 +1794,14 @@ EOE;
 		{
 			$language = strtolower($_POST['language']);
 			$language = preg_replace('# {1,}#', '_', trim($language));
-			$language = eregi_replace('[^a-zA-Z_]+','',$language);
+			$language = pp_eregi_replace('[^a-zA-Z_]+','',$language);
 						
 		}
 		$abbreviation = '';
 		if(isset($_POST['abbr']) AND strlen($_POST['abbr']) == '2' AND !isset($lang_success))
 		{
 			$abbreviation = strtoupper(trim($_POST['abbr']));
-			$abbreviation  = eregi_replace('[^A-Z]+','',$abbreviation);
+			$abbreviation  = pp_eregi_replace('[^A-Z]+','',$abbreviation);
 		}
 		
 		$native_tongue = (isset($_POST['native_tongue']) AND !isset($lang_success)) ? trim($_POST['native_tongue']) : '';

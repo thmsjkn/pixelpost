@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once dirname(__DIR__) . '/includes/php8_compat.php';
+
 $configFile = __DIR__ . '/local-config.php';
 if (!is_readable($configFile)) {
     fwrite(STDERR, "Missing tests/local-config.php. Copy tests/local-config.php.example and set local credentials.\n");

@@ -42,7 +42,7 @@ $supported_langs = array(
  * @author: Dkozikowski
  */
 if(isset($_POST['language'])) {
-	$lang = eregi_replace('[^a-zA-Z]+','',$_POST['language']);
+	$lang = pp_eregi_replace('[^a-zA-Z]+','',$_POST['language']);
 	setcookie('pp_install_lang', $lang, false, '/', false, 0);
 }
 
@@ -52,7 +52,7 @@ if(isset($_POST['language'])) {
  */
 if(isset($_COOKIE['pp_install_lang'])){ $lang = $_COOKIE['pp_install_lang']; }else{ $lang = "english"; }
 
-if(isset($_POST['language'])) { $lang = eregi_replace('[^a-zA-Z]+','',$_POST['language']); }
+if(isset($_POST['language'])) { $lang = pp_eregi_replace('[^a-zA-Z]+','',$_POST['language']); }
 
 if(file_exists("install/language/install-lang-".$lang.".php")) {
 
@@ -155,8 +155,8 @@ function langOptions($language){
 	if($handle = opendir($dir)) {
 		while (false !== ($file = readdir($handle))) {
 			if(is_file($dir.$file) && ($file != "index.html")) {
-				$file = ereg_replace("install-lang-","",$file);
-				$file = ereg_replace(".php","",$file);
+				$file = pp_ereg_replace("install-lang-","",$file);
+				$file = pp_ereg_replace(".php","",$file);
 				$lang = ucfirst($file);
 
 				$selected = ($file == $language) ? ' selected="selected"' : '';
@@ -181,9 +181,9 @@ function adminLangOptions($language,$admin_language){
 		while (false !== ($file = readdir($handle))) {
 			$admin_pre = substr("$file",0,6);
 			if(is_file($dir.$file) && ($file != "index.html") && $admin_pre == "admin-") {
-				$file = ereg_replace("admin-lang-","",$file);
-				$file = ereg_replace(".php","",$file);
-				$file = ereg_replace("_"," ",$file);
+				$file = pp_ereg_replace("admin-lang-","",$file);
+				$file = pp_ereg_replace(".php","",$file);
+				$file = pp_ereg_replace("_"," ",$file);
 				$lang = ucwords($file);
 
 				$selected  = ($admin_language != "" && $file == $admin_language || $file == $language) ? ' selected="selected"' : '';
@@ -274,8 +274,8 @@ function decode($var){
 	global $salt1, $salt2;
 
 	$var = base64_decode($var);
-	$var = ereg_replace($salt1, "", $var);
-	$var = ereg_replace($salt2, "", $var);
+	$var = pp_ereg_replace($salt1, "", $var);
+	$var = pp_ereg_replace($salt2, "", $var);
 
 	return $var;
 }
@@ -349,7 +349,7 @@ if(@function_exists('gd_info')) {
 
 	$passed['gdinfo'] = true;
 	$gd_array         = gd_info();
-	$gd_version       = ereg_replace('[[:alpha:][:space:]()]+', '', $gd_array['GD Version']);
+	$gd_version       = pp_ereg_replace('[[:alpha:][:space:]()]+', '', $gd_array['GD Version']);
 
 	$result['gdinfo'] = $gd_version;
 }else{
@@ -960,7 +960,7 @@ function activatePxlpstAddons($prefix) {
 		while($row = mysql_fetch_array($result,MYSQL_ASSOC)) {
 
 			$addon = $row['addon_name'];
-			$addon = ereg_replace("_"," ",$addon);
+			$addon = pp_ereg_replace("_"," ",$addon);
 			$addon = ucwords(strtolower($addon));
 
 			$create_status['tpa_disabled_0_'.$c.''] = "<li>$addon</li>";

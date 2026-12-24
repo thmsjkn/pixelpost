@@ -131,118 +131,118 @@ function replace_exif_tags ($language_full, $image_exif, $tpl)
     if(isset($exposure)&&$exposure != "0")
     {
     	$exposure = "$exposure";
-    	$tpl = ereg_replace("<EXIF_EXPOSURE_TIME>",$exposure,$tpl);
+    	$tpl = pp_ereg_replace("<EXIF_EXPOSURE_TIME>",$exposure,$tpl);
     }
     else
     {
     	$exposure = "$empty_exif";
-    	$tpl = ereg_replace("<EXIF_EXPOSURE_TIME>",$exposure,$tpl);
+    	$tpl = pp_ereg_replace("<EXIF_EXPOSURE_TIME>",$exposure,$tpl);
     }
 
     $langexposure = "$lang_exposure $exposure";
-    $tpl = ereg_replace("<LANG_EXPOSURE_TIME>",$langexposure,$tpl);
+    $tpl = pp_ereg_replace("<LANG_EXPOSURE_TIME>",$langexposure,$tpl);
 
 
     if(isset($aperture)&&$aperture != "")
     {
-    	$tpl = ereg_replace("<EXIF_APERTURE>",$aperture,$tpl);
+    	$tpl = pp_ereg_replace("<EXIF_APERTURE>",$aperture,$tpl);
     }
     else
     {
     	$aperture = "$empty_exif";
-    	$tpl = ereg_replace("<EXIF_APERTURE>",$aperture,$tpl);
+    	$tpl = pp_ereg_replace("<EXIF_APERTURE>",$aperture,$tpl);
     }
 
     $langaperture = "$lang_aperture $aperture";
-    $tpl = ereg_replace("<LANG_APERTURE>",$langaperture,$tpl);
+    $tpl = pp_ereg_replace("<LANG_APERTURE>",$langaperture,$tpl);
 
     if(isset($capture_date)&&$capture_date != "")
     {
-    	$tpl = ereg_replace("<EXIF_CAPTURE_DATE>",$capture_date,$tpl);
+    	$tpl = pp_ereg_replace("<EXIF_CAPTURE_DATE>",$capture_date,$tpl);
     }
     else
     {
     	$capture_date = "$empty_exif";
-    	$tpl = ereg_replace("<EXIF_CAPTURE_DATE>",$capture_date,$tpl);
+    	$tpl = pp_ereg_replace("<EXIF_CAPTURE_DATE>",$capture_date,$tpl);
     }
 
     $langcapture_date = "$lang_capture_date $capture_date";
-    $tpl = ereg_replace("<LANG_CAPTURE_DATE>",$langcapture_date,$tpl);
+    $tpl = pp_ereg_replace("<LANG_CAPTURE_DATE>",$langcapture_date,$tpl);
 
     if(isset($focal)&&$focal != "")
     {
-    	$tpl = ereg_replace("<EXIF_FOCAL_LENGTH>",$focal,$tpl);
+    	$tpl = pp_ereg_replace("<EXIF_FOCAL_LENGTH>",$focal,$tpl);
     }
     else
     {
     	$focal = "$empty_exif";
-    	$tpl = ereg_replace("<EXIF_FOCAL_LENGTH>",$focal,$tpl);
+    	$tpl = pp_ereg_replace("<EXIF_FOCAL_LENGTH>",$focal,$tpl);
     }
 
     $langfocal = "$lang_focal $focal";
-    $tpl = ereg_replace("<LANG_FOCAL_LENGTH>",$langfocal,$tpl);
+    $tpl = pp_ereg_replace("<LANG_FOCAL_LENGTH>",$langfocal,$tpl);
 
     if(isset($info_camera_manu)&&$info_camera_manu != "")
     {
-    	$tpl = ereg_replace("<EXIF_CAMERA_MAKE>",$info_camera_manu,$tpl);
+    	$tpl = pp_ereg_replace("<EXIF_CAMERA_MAKE>",$info_camera_manu,$tpl);
     }
     else
     {
     	$info_camera_manu = "$empty_exif";
-    	$tpl = ereg_replace("<EXIF_CAMERA_MAKE>",$info_camera_manu,$tpl);
+    	$tpl = pp_ereg_replace("<EXIF_CAMERA_MAKE>",$info_camera_manu,$tpl);
     }
 		$langcamera_manu = "$lang_camera_maker $info_camera_manu";
-    $tpl = ereg_replace("<LANG_CAMERA_MAKE>",$langcamera_manu,$tpl);
+    $tpl = pp_ereg_replace("<LANG_CAMERA_MAKE>",$langcamera_manu,$tpl);
 
     if(isset($info_camera_model)&&$info_camera_model != "")
     {
-    	$tpl = ereg_replace("<EXIF_CAMERA_MODEL>",$info_camera_model,$tpl);
+    	$tpl = pp_ereg_replace("<EXIF_CAMERA_MODEL>",$info_camera_model,$tpl);
     }
     else
     {
     	$info_camera_model = "$empty_exif";
-    	$tpl = ereg_replace("<EXIF_CAMERA_MODEL>",$info_camera_model,$tpl);
+    	$tpl = pp_ereg_replace("<EXIF_CAMERA_MODEL>",$info_camera_model,$tpl);
     }
 		$langcamera_model = "$lang_camera_model $info_camera_model";
-    $tpl = ereg_replace("<LANG_CAMERA_MODEL>",$langcamera_model,$tpl);
+    $tpl = pp_ereg_replace("<LANG_CAMERA_MODEL>",$langcamera_model,$tpl);
 
     if(isset($iso)&&$iso != "")
     {
-    	$tpl = ereg_replace("<EXIF_ISO>",$iso,$tpl);
+    	$tpl = pp_ereg_replace("<EXIF_ISO>",$iso,$tpl);
     	$iso = "$iso";
     }
     else
     {
     	$iso = "$empty_exif";
-    	$tpl = ereg_replace("<EXIF_ISO>",$iso,$tpl);
+    	$tpl = pp_ereg_replace("<EXIF_ISO>",$iso,$tpl);
     }
 
     $langiso = "$lang_iso $iso";
-    $tpl = ereg_replace("<LANG_ISO>",$langiso,$tpl);
+    $tpl = pp_ereg_replace("<LANG_ISO>",$langiso,$tpl);
 
    	$flash = "$flash";
-   	$tpl = ereg_replace("<EXIF_FLASH>",$flash,$tpl);
+   	$tpl = pp_ereg_replace("<EXIF_FLASH>",$flash,$tpl);
   }
 	return $tpl;
 }
 
 function replace_exif_tags_null($tpl)
 {
-	$tpl = ereg_replace("<EXIF_EXPOSURE_TIME>",NULL,$tpl);
-	$tpl = ereg_replace("<LANG_EXPOSURE_TIME>",NULL,$tpl);
-	$tpl = ereg_replace("<EXIF_APERTURE>",NULL,$tpl);
-	$tpl = ereg_replace("<LANG_APERTURE>",NULL,$tpl);
-	$tpl = ereg_replace("<EXIF_CAPTURE_DATE>",NULL,$tpl);
-	$tpl = ereg_replace("<LANG_CAPTURE_DATE>",NULL,$tpl);
-	$tpl = ereg_replace("<EXIF_FOCAL_LENGTH>",NULL,$tpl);
-	$tpl = ereg_replace("<LANG_FOCAL_LENGTH>",NULL,$tpl);
-	$tpl = ereg_replace("<EXIF_CAMERA_MAKE>",NULL,$tpl);
-	$tpl = ereg_replace("<LANG_CAMERA_MAKE>",NULL,$tpl);
-	$tpl = ereg_replace("<EXIF_CAMERA_MODEL>",NULL,$tpl);
-	$tpl = ereg_replace("<LANG_CAMERA_MODEL>",NULL,$tpl);
-	$tpl = ereg_replace("<EXIF_ISO>",NULL,$tpl);
-	$tpl = ereg_replace("<LANG_ISO>",NULL,$tpl);
-	$tpl = ereg_replace("<EXIF_FLASH>",NULL,$tpl);
+	$tpl = pp_ereg_replace("<EXIF_EXPOSURE_TIME>",NULL,$tpl);
+	$tpl = pp_ereg_replace("<LANG_EXPOSURE_TIME>",NULL,$tpl);
+	$tpl = pp_ereg_replace("<EXIF_APERTURE>",NULL,$tpl);
+	$tpl = pp_ereg_replace("<LANG_APERTURE>",NULL,$tpl);
+	$tpl = pp_ereg_replace("<EXIF_CAPTURE_DATE>",NULL,$tpl);
+	$tpl = pp_ereg_replace("<LANG_CAPTURE_DATE>",NULL,$tpl);
+	$tpl = pp_ereg_replace("<EXIF_FOCAL_LENGTH>",NULL,$tpl);
+	$tpl = pp_ereg_replace("<LANG_FOCAL_LENGTH>",NULL,$tpl);
+	$tpl = pp_ereg_replace("<EXIF_CAMERA_MAKE>",NULL,$tpl);
+	$tpl = pp_ereg_replace("<LANG_CAMERA_MAKE>",NULL,$tpl);
+	$tpl = pp_ereg_replace("<EXIF_CAMERA_MODEL>",NULL,$tpl);
+	$tpl = pp_ereg_replace("<LANG_CAMERA_MODEL>",NULL,$tpl);
+	$tpl = pp_ereg_replace("<EXIF_ISO>",NULL,$tpl);
+	$tpl = pp_ereg_replace("<LANG_ISO>",NULL,$tpl);
+	$tpl = pp_ereg_replace("<EXIF_FLASH>",NULL,$tpl);
 	return $tpl;
 }
 

@@ -22,7 +22,7 @@ Copy Folder Addon version 1.1
 
 */
 
-$copyfolderpath = ereg_replace("/images","",$cfgrow['imagepath']);
+$copyfolderpath = pp_ereg_replace("/images","",$cfgrow['imagepath']);
 $message = '';
 
 if( isset($_POST['folder_path']) && isset($_POST['copyfolder']))
@@ -39,7 +39,7 @@ if( isset($_POST['folder_path']) && isset($_POST['copyfolder']))
 	$upload_dir = $cfgrow['imagepath'];
 	$folder = mysql_real_escape_string($_POST['folder_path']);
 	$folder = "$folder/";
-	$folder = ereg_replace("//","/",$folder);
+	$folder = pp_ereg_replace("//","/",$folder);
 	$secondcount = 0;
 	$query = "select id from ".$pixelpost_db_prefix."categories order by id asc limit 0,1";
 	$catid = mysql_query($query);
@@ -221,7 +221,7 @@ function copy_folder_array_sort($array, $key)
 	}
 	asort ($sort_values);
 	reset ($sort_values);
-	while (list ($arr_key, $arr_val) = each ($sort_values))
+	foreach ($sort_values as $arr_key => $arr_val)
 	{
 		$sorted_arr[] = $array[$arr_key];
 	}
@@ -243,7 +243,7 @@ function copy_folder_get_exif_date($image_name)
 		if ($capture_date=='')	$capture_date = 'bad';
 		else
 		{
-			list($exifyear,$exifmonth,$exifday,$exifhour,$exifmin, $exifsec) = split('[: ]', $capture_date);
+			list($exifyear,$exifmonth,$exifday,$exifhour,$exifmin, $exifsec) = pp_split('[: ]', $capture_date);
 			$capture_date = date("YmdHis", mktime($exifhour, $exifmin, $exifsec, $exifmonth, $exifday, $exifyear));
 		}
 

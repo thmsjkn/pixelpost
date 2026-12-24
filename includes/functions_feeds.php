@@ -63,7 +63,7 @@ EOE;
             $body = stripslashes($body);
             $body = strip_tags($body);
             $body = htmlspecialchars($body,ENT_QUOTES);
-            $body = ereg_replace("\n","\n&lt;br /&gt;",$body);
+            $body = pp_ereg_replace("\n","\n&lt;br /&gt;",$body);
         }
         else
         {
@@ -84,7 +84,7 @@ EOE;
                 $body = stripslashes($body);
                 $body = strip_tags($body);
                 $body = htmlspecialchars($body,ENT_QUOTES);
-                $body = ereg_replace("\n","\n&lt;br /&gt;",$body);
+                $body = pp_ereg_replace("\n","\n&lt;br /&gt;",$body);
             }
             else
             {
@@ -92,7 +92,7 @@ EOE;
                 $body = stripslashes($body);
                 $body = strip_tags($body);
                 $body = htmlspecialchars($body,ENT_QUOTES);
-                $body = ereg_replace("\n","\n&lt;br /&gt;",$body);
+                $body = pp_ereg_replace("\n","\n&lt;br /&gt;",$body);
             }
         }
 			
@@ -210,7 +210,7 @@ EOE;
 
 		$comment_name      = pullout($row['name']);
 		$comment_message   = htmlspecialchars(strip_tags(pullout($row['message'])),ENT_QUOTES);
-		$comment_message   = ereg_replace("\n","\n&lt;br /&gt;",$comment_message);
+		$comment_message   = pp_ereg_replace("\n","\n&lt;br /&gt;",$comment_message);
 		$parent_image      = $cfgrow['siteurl'].$rsspicdir.$row['image'];
 		$comment_datetime  = strtotime($row[2]);
 		$comment_datetime  = date("D, d M Y H:i",$comment_datetime);
@@ -301,7 +301,7 @@ EOE;
             $body = stripslashes($body);
             $body = strip_tags($body);
             $body = htmlspecialchars($body,ENT_QUOTES);
-            $body = ereg_replace("\n","\n<br />",$body);
+            $body = pp_ereg_replace("\n","\n<br />",$body);
         }
         else
         {
@@ -322,7 +322,7 @@ EOE;
                 $body = stripslashes($body);
                 $body = strip_tags($body);
                 $body = htmlspecialchars($body,ENT_QUOTES);
-                $body = ereg_replace("\n","\n<br />",$body);
+                $body = pp_ereg_replace("\n","\n<br />",$body);
             }
             else
             {
@@ -330,7 +330,7 @@ EOE;
                 $body = stripslashes($body);
                 $body = strip_tags($body);
                 $body = htmlspecialchars($body,ENT_QUOTES);
-                $body = ereg_replace("\n","\n<br />",$body);
+                $body = pp_ereg_replace("\n","\n<br />",$body);
             }
         }
         
@@ -462,7 +462,7 @@ EOE;
 			
 		$comment_name       = pullout($row['name']);
 		$comment_message    = htmlspecialchars(strip_tags(pullout($row['message'])),ENT_QUOTES);
-		$comment_message    = ereg_replace("\n","\n<br />",$comment_message);
+		$comment_message    = pp_ereg_replace("\n","\n<br />",$comment_message);
 		$parent_image       = $cfgrow['siteurl'].$rsspicdir.$row['image'];
 		
 		$tag_date           = substr($row[2],0,10);
@@ -512,9 +512,9 @@ EOE;
  */
 $atom_auto = '<link rel="service.feed" type="application/x.atom+xml" title="'.$feed_title.' - ATOM Feed" href="'.$cfgrow['siteurl'].'index.php?x=atom" />';
 
-$tpl = ereg_replace('<ATOM_AUTODETECT_LINK>', $atom_auto, $tpl);
+$tpl = pp_ereg_replace('<ATOM_AUTODETECT_LINK>', $atom_auto, $tpl);
 
-$tpl = ereg_replace('<SITE_ATOM_LINK>', '<a href="./index.php?x=atom">ATOM feed</a>', $tpl);
+$tpl = pp_ereg_replace('<SITE_ATOM_LINK>', '<a href="./index.php?x=atom">ATOM feed</a>', $tpl);
 
 /**
  * Comment Atom template tags
@@ -522,9 +522,9 @@ $tpl = ereg_replace('<SITE_ATOM_LINK>', '<a href="./index.php?x=atom">ATOM feed<
  */
 $comment_atom_auto = '<link rel="service.feed" type="application/x.atom+xml" title="'.$feed_title.' - Comment ATOM Feed" href="'.$cfgrow['siteurl'].'index.php?x=comment_atom" />';
 
-$tpl = ereg_replace('<COMMENT_ATOM_AUTODETECT_LINK>', $comment_atom_auto, $tpl);
+$tpl = pp_ereg_replace('<COMMENT_ATOM_AUTODETECT_LINK>', $comment_atom_auto, $tpl);
 
-$tpl = ereg_replace('<SITE_COMMENT_ATOM_LINK>', '<a href="./index.php?x=comment_atom">ATOM Comment feed</a>', $tpl);
+$tpl = pp_ereg_replace('<SITE_COMMENT_ATOM_LINK>', '<a href="./index.php?x=comment_atom">ATOM Comment feed</a>', $tpl);
 
 /**
  * Rss template tags
@@ -532,9 +532,9 @@ $tpl = ereg_replace('<SITE_COMMENT_ATOM_LINK>', '<a href="./index.php?x=comment_
  */
 $rss_auto = '<link rel="alternate" type="application/rss+xml" title="'.$feed_title.' - RSS Feed" href="'.$cfgrow['siteurl'].'index.php?x=rss" />';
 
-$tpl = ereg_replace('<RSS_AUTODETECT_LINK>', $rss_auto, $tpl);
+$tpl = pp_ereg_replace('<RSS_AUTODETECT_LINK>', $rss_auto, $tpl);
 
-$tpl = ereg_replace('<SITE_RSS_LINK>', '<a href="./index.php?x=rss">RSS 2.0</a>', $tpl);
+$tpl = pp_ereg_replace('<SITE_RSS_LINK>', '<a href="./index.php?x=rss">RSS 2.0</a>', $tpl);
 
 /**
  * Comment Rss template tags
@@ -542,9 +542,9 @@ $tpl = ereg_replace('<SITE_RSS_LINK>', '<a href="./index.php?x=rss">RSS 2.0</a>'
  */
 $comment_rss_auto = '<link rel="alternate" type="application/rss+xml" title="'.$feed_title.' - Comment RSS Feed" href="'.$cfgrow['siteurl'].'index.php?x=comment_rss" />';
 
-$tpl = ereg_replace('<COMMENT_RSS_AUTODETECT_LINK>', $comment_rss_auto, $tpl);
+$tpl = pp_ereg_replace('<COMMENT_RSS_AUTODETECT_LINK>', $comment_rss_auto, $tpl);
 
-$tpl = ereg_replace('<SITE_COMMENT_RSS_LINK>','<a href="./index.php?x=comment_rss">Comment RSS</a>', $tpl);
+$tpl = pp_ereg_replace('<SITE_COMMENT_RSS_LINK>','<a href="./index.php?x=comment_rss">Comment RSS</a>', $tpl);
 
 /**
  * FEED auto discovery tag
@@ -577,5 +577,5 @@ else                                            // NO feed to AUTO DISCOVER
 {
 	$feed_auto_discovery = '<!--Feeds are currently disabled-->';
 }
-$tpl = ereg_replace('<FEED_AUTO_DISCOVERY>', $feed_auto_discovery, $tpl);
+$tpl = pp_ereg_replace('<FEED_AUTO_DISCOVERY>', $feed_auto_discovery, $tpl);
 ?>

@@ -616,23 +616,23 @@ function read_entry(&$result,$in,$seek,$intel,$ifd_name,$globalOffset) {
 		if($result['VerboseOutput']==1) {
 			$result[$ifd_name]['MakerNote']['RawData'] = $data;
 		}
-		if(eregi("NIKON",$make)) {
+		if(pp_eregi("NIKON",$make)) {
 			require_once('makers/nikon.php');
 			parseNikon($data,$result);
 			$result[$ifd_name]['KnownMaker'] = 1;
-		} else if(eregi("OLYMPUS",$make)) {
+		} else if(pp_eregi("OLYMPUS",$make)) {
 			require_once('makers/olympus.php');
 			parseOlympus($data,$result,$seek,$globalOffset);
 			$result[$ifd_name]['KnownMaker'] = 1;
-		} else if(eregi("Canon",$make)) {
+		} else if(pp_eregi("Canon",$make)) {
 			require_once('makers/canon.php');
 			parseCanon($data,$result,$seek,$globalOffset);
 			$result[$ifd_name]['KnownMaker'] = 1;
-		} else if(eregi("FUJIFILM",$make)) {
+		} else if(pp_eregi("FUJIFILM",$make)) {
 			require_once('makers/fujifilm.php');
 			parseFujifilm($data,$result);
 			$result[$ifd_name]['KnownMaker'] = 1;
-		} else if(eregi("SANYO",$make)) {
+		} else if(pp_eregi("SANYO",$make)) {
 			require_once('makers/sanyo.php');
 			parseSanyo($data,$result,$seek,$globalOffset);
 			$result[$ifd_name]['KnownMaker'] = 1;

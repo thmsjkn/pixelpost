@@ -49,7 +49,7 @@ PP_unregister_GLOBALS();
 
 ini_set('arg_separator.output', '&amp;');
 
-error_reporting(0);
+pp_apply_error_reporting();
 
 /**
  * Define constants
@@ -109,7 +109,7 @@ if(isset($_POST['vcookie']))
 }
 
 // cleanup $_GET['x']
-if(isset($_GET['x'])){ $_GET['x'] = eregi_replace('[^a-z0-9_-]', '', $_GET['x']); }
+if(isset($_GET['x'])){ $_GET['x'] = pp_eregi_replace('[^a-z0-9_-]', '', $_GET['x']); }
 
 if(isset($_GET['errors']) && $_SESSION["pixelpost_admin"])
 {
@@ -263,7 +263,7 @@ if(file_exists("language/lang-english.php"))
 if(!empty($language_full))
 {
 	// check if illegal characters are used
-	if (!ereg("^[A-Za-z]+([0-9]+)?$", $language_full)) {
+	if (!pp_ereg("^[A-Za-z]+([0-9]+)?$", $language_full)) {
 		echo '<b>Error:</b><br />Pixelpost cannot include this file. If you need assistance in resolving this error please visit the <a href="http://www.pixelpost.org/forum/">Pixelpost Forum</a>.';
 		setcookie ('lang', "", time() - 3600, '/', false, 0);
 		exit;
@@ -339,7 +339,7 @@ if($language_full==$cfgrow['langfile'])
 {   // we have our default language from the PP installation, so we use our default templates
     if(isset($_GET['x']) && file_exists("templates/".$cfgrow['template']."/".$_GET['x']."_template.html"))
     {
-    	if(eregi("[.]",$_GET['x'])) { die("Come on! forget about it..."); }
+    	if(pp_eregi("[.]",$_GET['x'])) { die("Come on! forget about it..."); }
 
     	$tpl = compile("templates/".$cfgrow['template']."/".$_GET['x']."_template.html");
 
@@ -368,7 +368,7 @@ else
 {
 	if(isset($_GET['x']) && file_exists("templates/".$cfgrow['template']."/".$_GET['x']."_".$language_abr."_template.html")) // we use our special designed language templates.
 	{
-		if (eregi("[.]",$_GET['x'])) { die("Come on! forget about it..."); }
+		if (pp_eregi("[.]",$_GET['x'])) { die("Come on! forget about it..."); }
 
 		$tpl = compile("templates/".$cfgrow['template']."/".$_GET['x']."_".$language_abr."_template.html");
 
@@ -705,8 +705,8 @@ if(!isset($_GET['x']))
 			$thumbnail_row         =  "$behind_thumbs<a href='$showprefix$image_id'><img src='".ltrim($cfgrow['thumbnailpath'], "./")."thumb_".$image_name."' alt='$image_title' title='$image_title' class='current-thumbnail' width='$local_width' height='$local_height' /></a>$ahead_thumbs";
 			$thumbnail_row_reverse =  "$ahead_thumbs_reverse<a href='$showprefix$image_id'><img src='".ltrim($cfgrow['thumbnailpath'], "./")."thumb_".$image_name."' alt='$image_title' title='$image_title' class='current-thumbnail' width='$local_width' height='$local_height' /></a>$behind_thumbs_reverse";
 
-			$tpl  =  ereg_replace("<IMAGE_THUMBNAIL_ROW>",$thumbnail_row,$tpl);
-			$tpl  =  ereg_replace("<IMAGE_THUMBNAIL_ROW_REV>",$thumbnail_row_reverse,$tpl);
+			$tpl  =  pp_ereg_replace("<IMAGE_THUMBNAIL_ROW>",$thumbnail_row,$tpl);
+			$tpl  =  pp_ereg_replace("<IMAGE_THUMBNAIL_ROW_REV>",$thumbnail_row_reverse,$tpl);
 
 		}
 	}
@@ -730,53 +730,53 @@ if(!isset($_GET['x']))
 	
 	$image_categoryword = ($image_category_number >1) ? "$lang_category_plural " : "$lang_category_singular ";
 
-	$tpl = ereg_replace("<SITE_TITLE>",$pixelpost_site_title,$tpl);
-	$tpl = ereg_replace("<SUB_TITLE>",$pixelpost_sub_title,$tpl);
-	$tpl = ereg_replace("<SITE_URL>",$cfgrow['siteurl'],$tpl);
-	$tpl = ereg_replace("<IMAGE_CATEGORY>",$image_categoryword." ".$image_category_all,$tpl);
+	$tpl = pp_ereg_replace("<SITE_TITLE>",$pixelpost_site_title,$tpl);
+	$tpl = pp_ereg_replace("<SUB_TITLE>",$pixelpost_sub_title,$tpl);
+	$tpl = pp_ereg_replace("<SITE_URL>",$cfgrow['siteurl'],$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_CATEGORY>",$image_categoryword." ".$image_category_all,$tpl);
 
 	// for paged_archive addon
-	$tpl = ereg_replace("<IMAGE_CATEGORY_PAGED>",$image_categoryword." ".$image_category_all_paged,$tpl);
-	$tpl = ereg_replace("<IMAGE_DATE_YEAR_FULL>",$image_date_year_full,$tpl);
-	$tpl = ereg_replace("<IMAGE_DATE_YEAR>",$image_date_year,$tpl);
-	$tpl = ereg_replace("<IMAGE_DATE_MONTH>",$image_date_month,$tpl);
-	$tpl = ereg_replace("<IMAGE_DATE_DAY>",$image_date_day,$tpl);
-	$tpl = ereg_replace("<IMAGE_THUMBNAIL>",$image_thumbnail,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_CATEGORY_PAGED>",$image_categoryword." ".$image_category_all_paged,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_DATE_YEAR_FULL>",$image_date_year_full,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_DATE_YEAR>",$image_date_year,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_DATE_MONTH>",$image_date_month,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_DATE_DAY>",$image_date_day,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_THUMBNAIL>",$image_thumbnail,$tpl);
 
 	// thumbnail no link
-	$tpl = ereg_replace("<IMAGE_THUMBNAIL_NO_LINK>",$image_thumbnail_no_link,$tpl);
-	$tpl = ereg_replace("<IMAGE_DATE>",$image_date,$tpl);
-	$tpl = ereg_replace("<IMAGE_TIME>",$image_time,$tpl);
-	$tpl = ereg_replace("<IMAGE_NAME>",$image_name,$tpl);
-	$tpl = ereg_replace("<IMAGE_TITLE>",$image_title,$tpl);
-	$tpl = ereg_replace("<IMAGE_DATETIME>",$image_datetime_formatted,$tpl);
-	$tpl = ereg_replace("<IMAGE_NOTES>",$image_notes,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_THUMBNAIL_NO_LINK>",$image_thumbnail_no_link,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_DATE>",$image_date,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_TIME>",$image_time,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_NAME>",$image_name,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_TITLE>",$image_title,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_DATETIME>",$image_datetime_formatted,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_NOTES>",$image_notes,$tpl);
 
 	// image notes without HTML tags and double quotes
 	$image_notes_clean = strip_tags($image_notes);
 	$image_notes_clean = htmlspecialchars($image_notes_clean,ENT_NOQUOTES);
 	$image_notes_clean = str_replace('"',"'",$image_notes_clean);
-	$tpl = ereg_replace("<IMAGE_NOTES_CLEAN>",$image_notes_clean,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_NOTES_CLEAN>",$image_notes_clean,$tpl);
 
-	$tpl = ereg_replace("<IMAGE_ID>",$image_id,$tpl);
-	$tpl = ereg_replace("<IMAGE_PERMALINK>",$image_permalink,$tpl);
-	$tpl = ereg_replace("<IMAGE_PREVIOUS_LINK>",$image_previous_link,$tpl);
-	$tpl = ereg_replace("<IMAGE_PREVIOUS_THUMBNAIL>",$image_previous_thumbnail,$tpl);
-	$tpl = ereg_replace("<IMAGE_PREVIOUS_ID>",$image_previous_id,$tpl);
-	$tpl = ereg_replace("<IMAGE_PREVIOUS_TITLE>",$image_previous_title,$tpl);
-	$tpl = ereg_replace("<IMAGE_NEXT_LINK>",$image_next_link,$tpl);
-	$tpl = ereg_replace("<IMAGE_NEXT_ID>",$image_next_id,$tpl);
-	$tpl = ereg_replace("<IMAGE_NEXT_TITLE>",$image_next_title,$tpl);
-	$tpl = ereg_replace("<IMAGE_NEXT_THUMBNAIL>",$image_next_thumbnail,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_ID>",$image_id,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_PERMALINK>",$image_permalink,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_PREVIOUS_LINK>",$image_previous_link,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_PREVIOUS_THUMBNAIL>",$image_previous_thumbnail,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_PREVIOUS_ID>",$image_previous_id,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_PREVIOUS_TITLE>",$image_previous_title,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_NEXT_LINK>",$image_next_link,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_NEXT_ID>",$image_next_id,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_NEXT_TITLE>",$image_next_title,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_NEXT_THUMBNAIL>",$image_next_thumbnail,$tpl);
 
-	$tpl = ereg_replace("<IMAGE_LAST_LINK>",$last_image_link,$tpl);
-	$tpl = ereg_replace("<IMAGE_LAST_THUMBNAIL>",$last_image_thumbnail,$tpl);
-	$tpl = ereg_replace("<IMAGE_LAST_ID>",$last_image_id,$tpl);
-	$tpl = ereg_replace("<IMAGE_LAST_TITLE>",$last_image_title,$tpl);
-	$tpl = ereg_replace("<IMAGE_FIRST_LINK>",$first_image_link,$tpl);
-	$tpl = ereg_replace("<IMAGE_FIRST_ID>",$first_image_id,$tpl);
-	$tpl = ereg_replace("<IMAGE_FIRST_TITLE>",$first_image_title,$tpl);
-	$tpl = ereg_replace("<IMAGE_FIRST_THUMBNAIL>",$first_image_thumbnail,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_LAST_LINK>",$last_image_link,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_LAST_THUMBNAIL>",$last_image_thumbnail,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_LAST_ID>",$last_image_id,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_LAST_TITLE>",$last_image_title,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_FIRST_LINK>",$first_image_link,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_FIRST_ID>",$first_image_id,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_FIRST_TITLE>",$first_image_title,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_FIRST_THUMBNAIL>",$first_image_thumbnail,$tpl);
 
 	// Added support for Thumbnail width and height
 	$tpl = str_replace("<THUMBNAIL_WIDTH>",$cfgrow['thumbwidth'],$tpl);
@@ -836,19 +836,19 @@ if(!isset($_GET['x']))
  	$vinfo_url   =  "";
  	$vinfo_email =  "";
 
- 	if(isset($_COOKIE['visitorinfo'])){ list($vinfo_name,$vinfo_url,$vinfo_email) = split("%",$_COOKIE['visitorinfo']); }
+ 	if(isset($_COOKIE['visitorinfo'])){ list($vinfo_name,$vinfo_url,$vinfo_email) = pp_split("%",$_COOKIE['visitorinfo']); }
 
- 	$tpl = ereg_replace("<VINFO_NAME>",$vinfo_name,$tpl);
- 	$tpl = ereg_replace("<VINFO_URL>",$vinfo_url,$tpl);
- 	$tpl = ereg_replace("<VINFO_EMAIL>",$vinfo_email,$tpl);
+ 	$tpl = pp_ereg_replace("<VINFO_NAME>",$vinfo_name,$tpl);
+ 	$tpl = pp_ereg_replace("<VINFO_URL>",$vinfo_url,$tpl);
+ 	$tpl = pp_ereg_replace("<VINFO_EMAIL>",$vinfo_email,$tpl);
 
  	if($cfgrow['token'] == 'T')
  	{
- 		$tpl = ereg_replace("<TOKEN>","<input type='hidden' name='token' value='".$_SESSION['token']."' />",$tpl);
+ 		$tpl = pp_ereg_replace("<TOKEN>","<input type='hidden' name='token' value='".$_SESSION['token']."' />",$tpl);
  	}
  	else
  	{
- 		$tpl = ereg_replace("<TOKEN>",null,$tpl);
+ 		$tpl = pp_ereg_replace("<TOKEN>",null,$tpl);
  	}
 
 	if(isset($_GET['showimage']) && $_GET['showimage'] != "")
@@ -861,7 +861,7 @@ if(!isset($_GET['x']))
 	}
 
 	$image_comments = print_comments($imageid);
-	$tpl = ereg_replace("<IMAGE_COMMENTS>",$image_comments,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_COMMENTS>",$image_comments,$tpl);
 
 	if((isset($_GET['popup']) && $_GET['popup'] == "comment") AND (!isset($_GET['x']) OR $_GET['x'] != "save_comment"))
 	{
@@ -871,8 +871,8 @@ if(!isset($_GET['x']))
 	}
 } // End Images / Main site
 
-$tpl = ereg_replace("<SITE_TITLE>",$pixelpost_site_title,$tpl);
-$tpl = ereg_replace("<SUB_TITLE>",$pixelpost_sub_title,$tpl);
+$tpl = pp_ereg_replace("<SITE_TITLE>",$pixelpost_site_title,$tpl);
+$tpl = pp_ereg_replace("<SUB_TITLE>",$pixelpost_sub_title,$tpl);
 
 // ##########################################################################################//
 // BROWSE STUFF
@@ -893,39 +893,39 @@ require_once("includes/functions_feeds.php");
 // Creating other tags
 // ########################################################################################
 
-$tpl = ereg_replace("<SITE_BROWSELINK>","./".PHP_SELF."?x=browse",$tpl);
-$tpl = ereg_replace("<SITE_BROWSELINK_PAGED>","./".PHP_SELF."?x=browse&amp;pagenum=1",$tpl);
+$tpl = pp_ereg_replace("<SITE_BROWSELINK>","./".PHP_SELF."?x=browse",$tpl);
+$tpl = pp_ereg_replace("<SITE_BROWSELINK_PAGED>","./".PHP_SELF."?x=browse&amp;pagenum=1",$tpl);
 
 
 if(!isset($_GET['x']) || isset($_GET['showimage']))
 {
-	$tpl = ereg_replace("<SITE_VISITORNUMBER>",$pixelpost_visitors,$tpl);
-	$tpl = ereg_replace("<IMAGE_COMMENTS_NUMBER>",$image_comments_number,$tpl);
-	$tpl = ereg_replace("<LATEST_COMMENT_ID>",$latest_comment,$tpl);
-	$tpl = ereg_replace("<LATEST_COMMENT_NAME>",$latest_comment_name,$tpl);
+	$tpl = pp_ereg_replace("<SITE_VISITORNUMBER>",$pixelpost_visitors,$tpl);
+	$tpl = pp_ereg_replace("<IMAGE_COMMENTS_NUMBER>",$image_comments_number,$tpl);
+	$tpl = pp_ereg_replace("<LATEST_COMMENT_ID>",$latest_comment,$tpl);
+	$tpl = pp_ereg_replace("<LATEST_COMMENT_NAME>",$latest_comment_name,$tpl);
 	
 	if($image_comments_number != 1)
 	{
-		$tpl = ereg_replace("<IMAGE_COMMENT_TEXT>",$lang_comment_plural,$tpl);
+		$tpl = pp_ereg_replace("<IMAGE_COMMENT_TEXT>",$lang_comment_plural,$tpl);
 	}
 	else
 	{
-		$tpl = ereg_replace("<IMAGE_COMMENT_TEXT>",$lang_comment_single,$tpl);
+		$tpl = pp_ereg_replace("<IMAGE_COMMENT_TEXT>",$lang_comment_single,$tpl);
 	}
 	
 	if($row['comments'] == 'F')
 	{
-		$tpl = ereg_replace("<COMMENT_POPUP>","<a href='".PHP_SELF."?showimage=$image_id' onclick=\"alert('$lang_comment_popup_disabled');\">$lang_comment_popup</a>",$tpl);
+		$tpl = pp_ereg_replace("<COMMENT_POPUP>","<a href='".PHP_SELF."?showimage=$image_id' onclick=\"alert('$lang_comment_popup_disabled');\">$lang_comment_popup</a>",$tpl);
 	}
 	else
 	{
-		$tpl = ereg_replace("<COMMENT_POPUP>","<a href='".PHP_SELF."?showimage=$image_id' onclick=\"window.open('".PHP_SELF."?popup=comment&amp;showimage=$image_id','Comments','width=480,height=540,scrollbars=yes,resizable=yes');\">$lang_comment_popup</a>",$tpl);
+		$tpl = pp_ereg_replace("<COMMENT_POPUP>","<a href='".PHP_SELF."?showimage=$image_id' onclick=\"window.open('".PHP_SELF."?popup=comment&amp;showimage=$image_id','Comments','width=480,height=540,scrollbars=yes,resizable=yes');\">$lang_comment_popup</a>",$tpl);
 	}
 }
 
 $tpl = str_replace("<BASE_HREF>","<base href='".$cfgrow['siteurl']."' />",$tpl);
-$tpl = ereg_replace("<SITE_URL>",$cfgrow['siteurl'],$tpl);
-$tpl = ereg_replace("<SITE_PHOTONUMBER>",$pixelpost_photonumb,$tpl);
+$tpl = pp_ereg_replace("<SITE_URL>",$cfgrow['siteurl'],$tpl);
+$tpl = pp_ereg_replace("<SITE_PHOTONUMBER>",$pixelpost_photonumb,$tpl);
 
 // ##########################################################################################//
 // COMMENT STUFF

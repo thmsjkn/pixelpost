@@ -3,6 +3,8 @@
 // SVN file version:
 // $Id$
 
+require_once __DIR__ . '/php8_compat.php';
+
 /**
  * PP_unregister_GLOBALS() - Turn register globals off
  * 
@@ -28,35 +30,8 @@ function PP_unregister_GLOBALS() {
 
 
 /**
- * Magic Quotes KILLER *dun! dun! dun!*
- *
- * Will strip all formating applied by magic quotes to any GLOBAL listed in the $in array
- * All data will have to be manually escaped before use.
- *
- * FYI: Magic quotes will be DEPRECIATED and REMOVED from PHP as of version 6!
- * @author http://talks.php.net/show/php-best-practices/26
+ * Magic quotes were removed from PHP. Request data is no longer escaped by PHP.
  */
-if(get_magic_quotes_gpc())
-{
-	if(isset($_GET) OR isset($_POST))// OR isset($_COOKIE) OR isset($_SESSION)
-	{
-		$in = array(&$_GET, &$_POST);//, &$_COOKIE, &$_SESSION);
-		while(list($k,$v) = each($in))
-		{
-			foreach($v as $key => $val)
-			{
-				if(!is_array($val))
-				{
-					$in[$k][$key] = stripslashes($val);
-					continue;
-				}
-				$in[] =& $in[$k][$key];
-			}
-		}
-		//var_dump($in);
-		unset($in);
-	}
-}
 
 
 /**
@@ -126,7 +101,7 @@ function check_and_set($directory)
 function is__writable($path)
 {
 	// recursively return a temporary file path
-	if($path{strlen($path)-1} == '/')
+	if($path[strlen($path)-1] == '/')
 	{
 		return is__writable($path.uniqid(mt_rand()).'.tmp');
 	}
@@ -448,7 +423,7 @@ function unsharp_mask($img, $sharpeningsetting){
     if($threshold > 255)    $threshold = 255;
     
     $radius = abs(round($radius)); // Only integers make sense.
-    if($radius == 0) { return $img; imagedestroy($img); break; }
+    if($radius == 0) { return $img; }
     $w = imagesx($img);
     $h = imagesy($img); 
     $imgCanvas = imagecreatetruecolor($w, $h); 
@@ -689,7 +664,7 @@ function show_splash($extra_message,$splash_dir)
 	if(file_exists($splash_dir."/splash_page.html"))
 	{
 		$splash = file_get_contents($splash_dir.'/splash_page.html');
-		$splash = ereg_replace("<ERROR_MESSAGE>",$extra_message,$splash);
+		$splash = pp_ereg_replace("<ERROR_MESSAGE>",$extra_message,$splash);
 		die($splash);
 	}
 	else
@@ -704,7 +679,7 @@ function show_splash($extra_message,$splash_dir)
  */
 function &reduceExif($exifvalue)
 {
-	$vals = split("/",$exifvalue);
+	$vals = pp_split("/",$exifvalue);
 	if(count($vals) == 2)
 	{
 		// MJS 29092005 - Code to deal with exposure times of > 1 sec
@@ -1368,7 +1343,7 @@ function get_moderation_banlist()
 
 	if($row = mysql_fetch_row($query)){ $banlist = $row[0]; }
 	
-	$moderation_ban_list_array         = split("[\n|\r]", $banlist);
+	$moderation_ban_list_array         = pp_split("[\n|\r]", $banlist);
 	$unique_moderation_ban_list_array  = array_keys(array_flip($moderation_ban_list_array));
 	$cleaned_moderation_ban_list_array = clean_banlists ($unique_moderation_ban_list_array);
 	
@@ -1397,7 +1372,7 @@ function get_blacklist()
 	
 	if($row = mysql_fetch_row($query)){ $banlist = $row[0]; }
 	
-	$blacklist_array		 = split("[\n|\r]", $banlist);
+	$blacklist_array		 = pp_split("[\n|\r]", $banlist);
 	$unique_blacklist_array  = array_keys(array_flip($blacklist_array));
 	$cleaned_blacklist_array = clean_banlists ($unique_blacklist_array);
 	
@@ -1426,7 +1401,7 @@ function get_ref_ban_list()
 	
 	if($row = mysql_fetch_row($query)){ $banlist = $row[0]; }
 
-	$ref_ban_list_array         = split("[\n|\r]", $banlist);
+	$ref_ban_list_array         = pp_split("[\n|\r]", $banlist);
 	$unique_ref_ban_list_array  = array_keys(array_flip($ref_ban_list_array));
 	$cleaned_ref_ban_list_array = clean_banlists ($unique_ref_ban_list_array);
 	

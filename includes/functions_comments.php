@@ -56,7 +56,7 @@ if(isset($_GET['x'])&&$_GET['x'] == "save_comment")
 // $parent_id
 	$parent_id = isset($_POST['parent_id']) ? (int)$_POST['parent_id'] : "";
 
-	if (eregi("\r",$parent_id) || eregi("\n",$parent_id)){
+	if (pp_eregi("\r",$parent_id) || pp_eregi("\n",$parent_id)){
 		eval_addon_front_workspace('comment_blocked_id');
 		header("HTTP/1.0 404 Not Found");
 		header("Status: 404 File Not Found!");
@@ -80,7 +80,7 @@ if(isset($_GET['x'])&&$_GET['x'] == "save_comment")
 
 	// $url
 	$url = isset($_POST['url']) ? $_POST['url'] : "";
-	if(eregi("\r",$url) || eregi("\n",$url))	die("No intrusion! ?? :(");
+	if(pp_eregi("\r",$url) || pp_eregi("\n",$url))	die("No intrusion! ?? :(");
 	if(strpos($url,'https://') === false && strpos($url,'http://') === false && strlen($url) > 0)	$url = "http://".$url;
 	$url = clean_comment($url);
 
@@ -124,18 +124,18 @@ if(isset($_GET['x'])&&$_GET['x'] == "save_comment")
 
 // $name
 	$name = isset($_POST['name']) ? $_POST['name'] : "";
-	if (eregi("\r",$name) || eregi("\n",$name))	die("No intrusion! ?? :(");
+	if (pp_eregi("\r",$name) || pp_eregi("\n",$name))	die("No intrusion! ?? :(");
 	$name = clean_comment($name);
 
 // $parent_name
 	$parent_name = isset($_POST['parent_name']) ? $_POST['parent_name'] : "";
-	if (eregi("\r",$parent_name) || eregi("\n",$parent_name))	die("No intrusion! ?? :(");
+	if (pp_eregi("\r",$parent_name) || pp_eregi("\n",$parent_name))	die("No intrusion! ?? :(");
 	$parent_name = clean_comment($parent_name);
 
 
 // $email
 	$email = isset($_POST['email']) ? clean_comment($_POST['email']) : "";
-	if (eregi("\r",$email) || eregi("\n",$email))	die("No intrusion! ?? :(");
+	if (pp_eregi("\r",$email) || pp_eregi("\n",$email))	die("No intrusion! ?? :(");
 	// aditional check by schonhose
 	if (!$email==""){
 		if (!check_email_address($email)){
@@ -153,9 +153,9 @@ if(isset($_GET['x'])&&$_GET['x'] == "save_comment")
 	if ($numberofats > 1)	die("only one email-adress allowed");
 
 	// Ramin added more protections
-	if (eregi("Content-Transfer-Encoding", $_POST['parent_name'] . $_POST['email'] . $_POST['url'] . $_POST['name'] . $_POST['message'] . $_POST['parent_id']))	die("SPAM Injection Error :(");
-	if (eregi ("MIME-Version", $_POST['parent_name'] . $_POST['email'] . $_POST['url'] . $_POST['name'] . $_POST['message'] . $_POST['parent_id']))	die("SPAM Injection Error :(");
-	if (eregi ("Content-Type", $_POST['parent_name'] . $_POST['email'] . $_POST['url'] . $_POST['name'] . $_POST['message'] . $_POST['parent_id']))	die("SPAM Injection Error :(");
+	if (pp_eregi("Content-Transfer-Encoding", $_POST['parent_name'] . $_POST['email'] . $_POST['url'] . $_POST['name'] . $_POST['message'] . $_POST['parent_id']))	die("SPAM Injection Error :(");
+	if (pp_eregi ("MIME-Version", $_POST['parent_name'] . $_POST['email'] . $_POST['url'] . $_POST['name'] . $_POST['message'] . $_POST['parent_id']))	die("SPAM Injection Error :(");
+	if (pp_eregi ("Content-Type", $_POST['parent_name'] . $_POST['email'] . $_POST['url'] . $_POST['name'] . $_POST['message'] . $_POST['parent_id']))	die("SPAM Injection Error :(");
 	
 	$extra_message = '';
 	
@@ -267,7 +267,7 @@ if(isset($_GET['x'])&&$_GET['x'] == "save_comment")
 		mail($recipient_email,$subject,$body,$headers);
 	}
 
-	$comment_redirect_url = (strlen($_SERVER['HTTP_REFERER']) > 0 && eregi($cfgrow['siteurl'],$_SERVER['HTTP_REFERER']) && eregi("popup=comment",$_SERVER['HTTP_REFERER'])) ? $_SERVER['HTTP_REFERER'] : $link_to_comment;
+	$comment_redirect_url = (strlen($_SERVER['HTTP_REFERER']) > 0 && pp_eregi($cfgrow['siteurl'],$_SERVER['HTTP_REFERER']) && pp_eregi("popup=comment",$_SERVER['HTTP_REFERER'])) ? $_SERVER['HTTP_REFERER'] : $link_to_comment;
 
 	if(isset($_POST['withthankyou']) AND $_POST['withthankyou'] == 'no')	header('Location: ' . $comment_redirect_url . '#comments');
 ?>

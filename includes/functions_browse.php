@@ -33,7 +33,7 @@ if(isset($_GET['x']) && $_GET['x'] == "browse")
 		
 		$lookingfor = 1;
 	}
-	elseif(isset($_GET['archivedate']) && eregi("^[0-9]{4}-[0-9]{2}$", $_GET['archivedate']))
+	elseif(isset($_GET['archivedate']) && pp_eregi("^[0-9]{4}-[0-9]{2}$", $_GET['archivedate']))
 	{
 		$where = "AND (DATE_FORMAT(datetime, '%Y-%m')='".$_GET['archivedate']."')"; //DATE_FORMAT(foo, '%Y-%m-%d')
 		$query = mysql_query("SELECT 1,id,{$headline_selection},image, datetime FROM ".$pixelpost_db_prefix."pixelpost WHERE (datetime<='$cdate') $where ORDER BY ".$cfgrow['display_sort_by']." ".$display_order);
@@ -61,7 +61,7 @@ if(isset($_GET['x']) && $_GET['x'] == "browse")
 									ORDER BY ".$cfgrow['display_sort_by']." ".$display_order;
 		$query = mysql_query($querystr);
 	}
-	elseif(isset($_GET['tag']) && eregi("[a-zA-Z 0-9_]+",$_GET['tag']))
+	elseif(isset($_GET['tag']) && pp_eregi("[a-zA-Z 0-9_]+",$_GET['tag']))
 	{
 		$lookingfor = 1;
 		$default_language_abr = strtolower($PP_supp_lang[$cfgrow['langfile']][0]);
@@ -105,7 +105,7 @@ if(isset($_GET['x']) && $_GET['x'] == "browse")
 		$thumb_output .= "<a href=\"$showprefix$id\"><img src=\"$thumbnail\" alt=\"$title\" title=\"$title\" width=\"$local_width\" height=\"$local_height\" class=\"thumbnails\" /></a>";
 	}
 
-  $tpl = ereg_replace("<THUMBNAILS>",$thumb_output,$tpl);
+  $tpl = pp_ereg_replace("<THUMBNAILS>",$thumb_output,$tpl);
 }
 
 // build browse menu
@@ -125,7 +125,7 @@ while(list($id,$name, $alt_name) = mysql_fetch_row($query))
 	$browse_select .= "<option value='index.php?x=browse&amp;category=$id'>$name</option>";
 }
 $browse_select .= "</select>";
-$tpl = ereg_replace("<BROWSE_CATEGORIES>",$browse_select,$tpl);
+$tpl = pp_ereg_replace("<BROWSE_CATEGORIES>",$browse_select,$tpl);
 
 $browse_order_by = ($language_abr == $default_language_abr) ? 'name' : 'alt_name';
 
@@ -152,6 +152,6 @@ while(list($id,$name,$alt_name) = mysql_fetch_row($query))
 }
 
 $checkboxes .= "<input type='submit' value='Filter' /></form>";
-$tpl = ereg_replace("<BROWSE_CHECKBOXLIST>",$checkboxes,$tpl);
+$tpl = pp_ereg_replace("<BROWSE_CHECKBOXLIST>",$checkboxes,$tpl);
 
 ?>

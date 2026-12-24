@@ -113,7 +113,7 @@ if (!isset($_GET['view']) or $_GET['view'] == '')
                         $exposuredatetime = $exif_result['DateTimeOriginalSubIFD'];
                         if ($exposuredatetime != '')
                         {
-                            list($exifyear, $exifmonth, $exifday, $exifhour, $exifmin, $exifsec) = split('[: ]', $exposuredatetime);
+                            list($exifyear, $exifmonth, $exifday, $exifhour, $exifmin, $exifsec) = pp_split('[: ]', $exposuredatetime);
                             $datetime = date("Y-m-d H:i:s", mktime($exifhour, $exifmin, $exifsec, $exifmonth, $exifday, $exifyear));
                         } else
                             $datetime = gmdate("Y-m-d H:i:s", time() + (3600 * $tz));

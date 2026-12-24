@@ -84,14 +84,14 @@ if (isset($_GET['infoview']) AND $_GET['infoview']=='general' OR isset($_GET['in
     //$guess_path .= $_SERVER['PHP_SELF'];
     //$guess_path = pathinfo($guess_path);
     //$guess_path = $guess_path['dirname'];
-    //$guess_path = eregi_replace("admin","",$guess_path);
+    //$guess_path = pp_eregi_replace("admin","",$guess_path);
     //echo $guess_path."images/</b></i><p />
     echo "<b>$admin_lang_pp_imagepath_conf </b> ".$cfgrow['imagepath']." <p />";
     
     //echo "<i><b>$admin_lang_pp_thumbnailpath  {//$guess_path}thumbnails/</b></i><p />";
     echo "<b>$admin_lang_pp_thumbnailpath_conf</b> ".$cfgrow['thumbnailpath']."<p />";
 	
-    $work_path = eregi_replace("images/","",$cfgrow['imagepath']);
+    $work_path = pp_eregi_replace("images/","",$cfgrow['imagepath']);
 	
     if(!is__writable($cfgrow['imagepath']))	$chmod_message = "<b><font color=\"red\">ERROR - ".$admin_lang_pp_img_chmod1."</font></b><br />".$admin_lang_pp_img_chmod2." ".$admin_lang_pp_img_chmod3;
     else	$chmod_message = "<b><font color=\"green\">OK</font></b> - ".$admin_lang_pp_img_chmod4;
@@ -209,7 +209,7 @@ echo "
        $nreferer = htmlentities($nreferer);
   	    $referer .= "!".$nreferer;
     	}
-    $referer = split("!",$referer);
+    $referer = pp_split("!",$referer);
     $ref_biglist = "";
     foreach($referer as $value) {
 	    if($value != "") {
@@ -219,7 +219,7 @@ echo "
 	    	$ref_biglist .= "$refnumb@$value!";
             }
 	    }
-    $ref_biglist = split("!",$ref_biglist);
+    $ref_biglist = pp_split("!",$ref_biglist);
     rsort($ref_biglist,SORT_NUMERIC);
     foreach($ref_biglist as $value) {
 	    @list($numb,$referer) = explode("@",$value);

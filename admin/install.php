@@ -5,6 +5,8 @@
 
 define('PP_INSTALL', true);
 
+require_once('../includes/php8_compat.php');
+
 /**
  * Define current Pixelpost version. !!!!! IMPORTANT !!!!!
  * This must be the same version number as stored in the version database table

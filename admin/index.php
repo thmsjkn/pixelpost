@@ -41,7 +41,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 */
 
-error_reporting(0);
+require_once('../includes/php8_compat.php');
+pp_apply_error_reporting();
 
 /**
  * Define constants

@@ -83,7 +83,7 @@ $months = array("","$lang_january","$lang_february","$lang_march","$lang_april",
 
 // Don't use calendar
 if($cfgrow['calendar'] == "No Calendar") {
-$tpl = ereg_replace("<SITE_CALENDAR>"," ",$tpl);
+$tpl = pp_ereg_replace("<SITE_CALENDAR>"," ",$tpl);
 }
 
 $curr_month = (isset($_GET['curr_month'])) ? $_GET['curr_month'] : false;
@@ -233,7 +233,7 @@ while($day_count <= $total_days[$curr_month]) {
 	</tr>
 	</table>
 	";
-	$tpl = ereg_replace("<SITE_CALENDAR>",$cal_vz,$tpl);
+	$tpl = pp_ereg_replace("<SITE_CALENDAR>",$cal_vz,$tpl);
 	} // normal cal end
 
 
@@ -310,7 +310,7 @@ while($day_count <= $total_days[$curr_month]) {
 	</td>
 	</tr></table>
 	";
-	$tpl = ereg_replace("<SITE_CALENDAR>",$cal_hz,$tpl);
+	$tpl = pp_ereg_replace("<SITE_CALENDAR>",$cal_hz,$tpl);
 	}
 // end horizontal calendar
 // end calendar in condition, because otherwise calendar would not show because x can never empty

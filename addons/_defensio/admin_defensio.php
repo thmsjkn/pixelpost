@@ -99,7 +99,7 @@ $_SESSION['divide_extreme']="<h2>Very Spammy</h2>";
     
 // widget support
 $defensio_widget = defensio_counter($defensio_conf);
-$tpl = ereg_replace("<DEFENSIO_WIDGET>", $defensio_widget, $tpl);
+$tpl = pp_ereg_replace("<DEFENSIO_WIDGET>", $defensio_widget, $tpl);
 
 //*******************************************************************************************************************
 //   MARK COMMENTS AS SPAM OR HAM (SELECTOR BASED ON FORM SUBMIT)

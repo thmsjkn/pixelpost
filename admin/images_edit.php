@@ -254,7 +254,7 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
                         $exposuredatetime = $exif_result['DateTimeOriginalSubIFD'];
                         if ($exposuredatetime != '')
                         {
-                            list($exifyear, $exifmonth, $exifday, $exifhour, $exifmin, $exifsec) = split('[: ]', $exposuredatetime);
+                            list($exifyear, $exifmonth, $exifday, $exifhour, $exifmin, $exifsec) = pp_split('[: ]', $exposuredatetime);
                             $newdatetime = date("Y-m-d H:i:s", mktime($exifhour, $exifmin, $exifsec, $exifmonth, $exifday, $exifyear));
                         }
                     }

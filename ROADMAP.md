@@ -240,7 +240,7 @@ Work:
 Tests:
 
 - Smoke test that PHPUnit runs
-- Smoke test that Apache and Chromium show the PHP 8.4 parse error from `includes/functions.php` line 129 for `/` and `/admin/install.php`. Local Apache has `display_errors` On, so the parse error is visible in the HTTP body.
+- Smoke test that Apache and Chromium show the PHP 8.4 parse error from `includes/functions.php` line 129 for `/` and `/admin/install.php`. Local Apache has `display_errors` On, so the parse error is visible in the HTTP body. Phase 1 replaces this baseline with installer and splash boot checks.
 
 Exit: local stack matches section 6, and the PHPUnit harness runs.
 
@@ -260,6 +260,8 @@ Work:
 - Turn on explicit error reporting in local development
 
 This phase can keep a thin `mysql_*` compatibility shim **only** as a short-lived bridge if that is the fastest way to boot. The shim must disappear in Phase 2. Prefer jumping straight to PDO if the first screens can be moved quickly.
+
+Phase 1 implementation uses `includes/php8_compat.php` for the temporary `mysql_*` shim and the regex/split helpers.
 
 Tests:
 
