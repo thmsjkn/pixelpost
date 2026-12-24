@@ -375,6 +375,9 @@ EOD;
     function hasMethod($method) {
         return in_array($method, array_keys($this->callbacks));
     }
+    /**
+     * @SuppressWarnings("php:S5332") XML-RPC capability spec URLs are identifiers, not requests.
+     */
     function setCapabilities() {
         // Initialises capabilities array
         $this->capabilities = array(
@@ -658,6 +661,9 @@ class IXR_Base64 {
 class IXR_IntrospectionServer extends IXR_Server {
     var $signatures;
     var $help;
+    /**
+     * @SuppressWarnings("php:S5332") The introspection spec URL is an identifier, not a request.
+     */
     function __construct() {
         $this->setCallbacks();
         $this->setCapabilities();

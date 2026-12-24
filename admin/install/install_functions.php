@@ -50,26 +50,23 @@ if(isset($_POST['language'])) {
  * Determine the correct language to use
  * @author: Dkozikowski
  */
-if(isset($_COOKIE['pp_install_lang']) && pp_language_name_ok($_COOKIE['pp_install_lang'])){ $lang = $_COOKIE['pp_install_lang']; }else{ $lang = "english"; }
+if(isset($_COOKIE['pp_install_lang']) && is_string($_COOKIE['pp_install_lang']) && isset($supported_langs[$_COOKIE['pp_install_lang']])){ $lang = $_COOKIE['pp_install_lang']; }else{ $lang = "english"; }
 
 if(isset($_POST['language'])) { $lang = pp_eregi_replace('[^a-zA-Z]+','',$_POST['language']); }
 
-if(!pp_language_name_ok($lang)) { $lang = "english"; }
+if(!is_string($lang) || !isset($supported_langs[$lang]) || !pp_language_name_ok($lang)) { $lang = "english"; }
 
-if(file_exists("install/language/install-lang-".$lang.".php")) {
+$install_lang_dir = realpath(__DIR__ . '/language');
+$install_lang_file = ($install_lang_dir !== false) ? realpath($install_lang_dir . '/install-lang-' . $lang . '.php') : false;
+if ($install_lang_file === false || $install_lang_dir === false || strpos($install_lang_file, $install_lang_dir . DIRECTORY_SEPARATOR) !== 0) {
+	$install_lang_file = ($install_lang_dir !== false) ? realpath($install_lang_dir . '/install-lang-english.php') : false;
+}
 
-	require("install/language/install-lang-".$lang.".php");
-
-}else{
-
-	if(file_exists("install/language/install-lang-english.php")) {
-
-		require("install/language/install-lang-english.php");
-
-	}else{
-		echo "The requested language was not found!";
-		exit();
-	}
+if ($install_lang_file !== false && $install_lang_dir !== false && strpos($install_lang_file, $install_lang_dir . DIRECTORY_SEPARATOR) === 0) {
+	require($install_lang_file);
+} else {
+	echo "The requested language was not found!";
+	exit();
 }
 ////////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////////

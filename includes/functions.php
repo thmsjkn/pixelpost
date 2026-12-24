@@ -97,6 +97,7 @@ function check_and_set($directory)
  * See http://bugs.php.net/bug.php?id=27609 AND http://bugs.php.net/bug.php?id=30931
  * Source: <http://www.php.net/is_writable#73596>
  *
+ * @SuppressWarnings("php:S2245") mt_rand only names a temporary writability probe, not a secret.
  */
 function is__writable($path)
 {
@@ -280,6 +281,7 @@ function check_upload($string)
 /**
  * Create a thumbnail
  *
+ * @SuppressWarnings("php:S2612") Thumbnail mode 0644 is owner-write and world-readable.
  */
 function createthumbnail($file)
 {
@@ -1789,16 +1791,20 @@ function save_tags_edit($tags_str,$id,$alt = '')
 function create_language_url_from_tag($language_link_abr, $language_link_full)
 {
 	// changing $_SERVER['argv'] to $_SERVER['QUERY_STRING'], because argv may be not "on"
-	if(($_SERVER['QUERY_STRING'] == "") OR (substr($_SERVER['QUERY_STRING'],0,5)=="lang="))
+	$script_name = pp_h(isset($_SERVER['PHP_SELF']) ? $_SERVER['PHP_SELF'] : 'index.php');
+	$language_link_abr = pp_h(strtolower((string) $language_link_abr));
+	$language_link_full = pp_h($language_link_full);
+	$query_string = isset($_SERVER['QUERY_STRING']) ? (string) $_SERVER['QUERY_STRING'] : '';
+	if(($query_string == "") OR (substr($query_string,0,5)=="lang="))
 	{
-		$language_link="<a href='".$_SERVER['PHP_SELF']."?lang=".strtolower( $language_link_abr)."'>".$language_link_full."</a>";
+		$language_link="<a href='".$script_name."?lang=".$language_link_abr."'>".$language_link_full."</a>";
 	}
 	else
 	{
 		// removed &lang=XX from query string, otherways it is added which each language change
-		$arguments=preg_replace('/\&lang=\w{2}/', '',$_SERVER['QUERY_STRING']);
-		$arguments=str_replace("&","&amp;", $arguments);
-		$language_link="<a href='".$_SERVER['PHP_SELF']."?".$arguments."&amp;lang=".strtolower( $language_link_abr)."'>".$language_link_full."</a>";
+		$arguments=preg_replace('/\&lang=\w{2}/', '', $query_string);
+		$arguments=pp_h($arguments);
+		$language_link="<a href='".$script_name."?".$arguments."&amp;lang=".$language_link_abr."'>".$language_link_full."</a>";
 	}
 	return $language_link;
 }

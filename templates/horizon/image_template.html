@@ -13,8 +13,7 @@
 <!-- CSS -->
 <link rel="stylesheet" type="text/css" href="templates/horizon/styles/horizon.css" />
 <!-- SCRIPTS -->
-<script src="templates/horizon/scripts/lib/prototype.js" type="text/javascript"></script>
-<script src="templates/horizon/scripts/src/scriptaculous.js" type="text/javascript"></script>
+<script src="templates/horizon/scripts/horizon.js" type="text/javascript"></script>
 <script language="javascript" type="text/javascript">
 <!--
 	function clearBox(box) {
@@ -35,7 +34,7 @@
 
 <div id="image_notes">
 <IMAGE_NOTES> 
-<p><a href="#" onclick="Effect.toggle('image-info','BLIND'); return false;">(close)</a></p>
+<p><a href="#" onclick="return ppToggleImageInfo();">(close)</a></p>
 
 <div id="addcomment">
 <form method='post' action='index.php?x=save_comment' name='commentform' accept-charset='UTF-8'>
@@ -72,7 +71,7 @@
 <li><a href="<SITE_BROWSELINK>" title="Browse">Browse</a></li>
 <li><a href="index.php?x=about" title="About">About</a></li>
 <li>/</li>
-<li class="secondary"><a href="#" onclick="Effect.toggle('image-info','BLIND'); return false;"><IMAGE_COMMENTS_NUMBER> <IMAGE_COMMENT_TEXT></a></li>
+<li class="secondary"><a href="#" onclick="return ppToggleImageInfo();"><IMAGE_COMMENTS_NUMBER> <IMAGE_COMMENT_TEXT></a></li>
 </ul>
 </div> <!-- /inside -->
 </div> <!-- /header -->
@@ -87,7 +86,7 @@
 <div id="image-navigate" class="inside">
 <ul>
 <li class="left"><IMAGE_PREVIOUS_LINK></li>
-<li class="left" style="text-align:center"><a href="#" onclick="Effect.toggle('image-info','BLIND'); return false;">Info &amp; <IMAGE_COMMENTS_NUMBER> <IMAGE_COMMENT_TEXT></a></li>
+<li class="left" style="text-align:center"><a href="#" onclick="return ppToggleImageInfo();">Info &amp; <IMAGE_COMMENTS_NUMBER> <IMAGE_COMMENT_TEXT></a></li>
 <li class="right" style="text-align:right"><IMAGE_NEXT_LINK></li>
 </ul>
 </div>

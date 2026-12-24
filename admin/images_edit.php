@@ -224,6 +224,7 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
                 $uploadfile = $upload_dir . pp_safe_image_basename($oldfilename);
                 if (move_uploaded_file($_FILES['userfile']['tmp_name'], $uploadfile))
                 {
+                    /** @SuppressWarnings("php:S2612") Reuploaded image mode 0644 is owner-write and world-readable. */
                     chmod($uploadfile, 0644);
                     $result = check_upload($_FILES['userfile']['error']);
                     //$filnamn =strtolower($_FILES['userfile']['name']);

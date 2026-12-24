@@ -219,9 +219,7 @@ if(isset($_GET['view']) AND $_GET['view'] == "comments") {
 		}
        	$name = pullout($row['name']);
         $url = pullout($row['url']);
-        if ($url !== '' && strpos($url, 'http://') === FALSE && strpos($url, 'https://') === FALSE) {
-			$url = 'http://' . $url;
-		}
+        $url = pp_comment_homepage_url($url);
         if ($url === '' || !preg_match('#^https?://#i', $url)) {
 			$url = '#';
 		} else {

@@ -94,7 +94,7 @@ if(isset($_GET['x'])&&$_GET['x'] == "save_comment")
 	// $url
 	$url = isset($_POST['url']) ? $_POST['url'] : "";
 	if(pp_eregi("\r",$url) || pp_eregi("\n",$url))	die("No intrusion! ?? :(");
-	if(strpos($url,'https://') === false && strpos($url,'http://') === false && strlen($url) > 0)	$url = "http://".$url;
+	$url = pp_comment_homepage_url($url);
 	$url = clean_comment($url);
 
 	//get site names found in body of comment.
@@ -219,9 +219,8 @@ if(isset($_GET['x'])&&$_GET['x'] == "save_comment")
 	{
 		$admin_email = $cfgrow['email'];
 		$comment_name = clean_comment($_POST['name']);
-		$comment_url  = clean_comment($_POST['url']);
-
-		if(strpos($comment_url,'https://') === false && strpos($comment_url,'http://') === false && strlen($comment_url) > 0)	$comment_url = "http://".$comment_url;
+		$comment_url  = pp_comment_homepage_url(isset($_POST['url']) ? $_POST['url'] : '');
+		$comment_url  = clean_comment($comment_url);
 
 		$comment_message = clean_comment($_POST['message']);
 		$comment_message = stripslashes($comment_message);

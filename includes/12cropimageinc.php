@@ -153,6 +153,9 @@ function setsize_cropdiv($file)
 }
 
 // special createthumbnail which uses 12cropimage
+/**
+ * @SuppressWarnings("php:S2612") Cropped thumbnail mode 0644 is owner-write and world-readable.
+ */
 function createthumbnail_12crop($w,$h,$dw,$dh,$file)
 {
     global $pixelpost_db_prefix;

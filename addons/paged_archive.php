@@ -167,14 +167,18 @@ $row = pp_fetch_array($photonumb,MYSQL_ASSOC);
 // number of photos in the database
 $pixelpost_all_photonumb = $row['count'] ;
 
-if (isset($_GET['tag'])){
-	$_GET['tag'] = ($_GET['tag']) ? urldecode($_GET['tag']) : '';
+if (isset($_GET['tag']) && is_string($_GET['tag'])){
+	$_GET['tag'] = ($_GET['tag'] !== '') ? urldecode($_GET['tag']) : '';
+} else {
+	unset($_GET['tag']);
 }
 $_GET['category'] = (isset($_GET['category']) && $_GET['category'] > 0) ? (int)$_GET['category'] : "";
 
-if(isset($_GET['tag']) && preg_match("/([a-zA-Z0-9_ \-\pL]+)/u",$_GET['tag']))	$paged_arch_tag_flag = 1;
-else if(isset($_GET['tag']) && preg_match("/([a-zA-Z0-9_ \-]+)/",$_GET['tag']))	$paged_arch_tag_flag = 2;
+if(isset($_GET['tag']) && preg_match("/^[a-zA-Z0-9_ \\-\\pL]+$/u",$_GET['tag']))	$paged_arch_tag_flag = 1;
+else if(isset($_GET['tag']) && preg_match("/^[a-zA-Z0-9_ \\-]+$/",$_GET['tag']))	$paged_arch_tag_flag = 2;
 else	$paged_arch_tag_flag = 0;
+$paged_arch_tag_url = ($paged_arch_tag_flag > 0) ? rawurlencode($_GET['tag']) : '';
+$paged_arch_tag_html = ($paged_arch_tag_flag > 0) ? pp_h($_GET['tag']) : '';
 
 if(isset($_GET['archivedate']) && pp_eregi("^[0-9]{4}-[0-9]{2}$", $_GET['archivedate']))	$paged_arch_archdate_flag = 1;
 else	$paged_arch_archdate_flag = 0;
@@ -434,7 +438,7 @@ if(isset($_GET['x'])&&$_GET['x'] == "browse")
 	{
 		$archivedate_start = $_GET['archivedate'] ."-01 00:00:00";
 		$archivedate_end = $_GET['archivedate'] ."-31 23:59:59";
-		$monthname = isset($_GET['monthname']) ? $_GET['monthname'] : '';
+		$monthname = (isset($_GET['monthname']) && is_string($_GET['monthname']) && preg_match('/^[A-Za-z0-9 ,.\\-]+$/', $_GET['monthname'])) ? $_GET['monthname'] : '';
 		if(isset($_GET['category'])&&$_GET['category'] != "")
 		{
 			$queryr = "SELECT count(DISTINCT t1.id) AS count
@@ -503,13 +507,13 @@ if(isset($_GET['x'])&&$_GET['x'] == "browse")
 		if($cat_id != '')	$Archive_pages_Links .= "<a href='index.php?x=browse&amp;category=$cat_id&amp;pagenum=$temp'>$lang_previous</a> ";
 		else if($paged_arch_tag_flag > 0)
 		{
-			$Archive_pages_Links .= "<a href='index.php?x=browse&amp;tag=".pp_sql_escape($_GET['tag'])."&amp;pagenum=$temp'>$lang_previous</a> ";
+			$Archive_pages_Links .= "<a href='index.php?x=browse&amp;tag=".$paged_arch_tag_url."&amp;pagenum=$temp'>$lang_previous</a> ";
 		}
 		else if($paged_arch_archdate_flag > 0)
 		{
-			$monthname=str_replace(" ","%20",$monthname);
+			$monthname_url=rawurlencode($monthname);
 			$archivedate=$_GET['archivedate'];
-			$Archive_pages_Links .= "<a  href='index.php?x=browse&amp;archivedate=$archivedate&amp;monthname=$monthname&amp;pagenum=$temp'>$lang_previous</a> ";
+			$Archive_pages_Links .= "<a  href='index.php?x=browse&amp;archivedate=$archivedate&amp;monthname=$monthname_url&amp;pagenum=$temp'>$lang_previous</a> ";
 		}
 		else	$Archive_pages_Links .= "<a href='index.php?x=browse&amp;pagenum=$temp'>$lang_previous</a> ";
 	}
@@ -536,9 +540,9 @@ if(isset($_GET['x'])&&$_GET['x'] == "browse")
 		{
 			$pagecounter++;
 			if ($pagecounter != $pagenum){
-				$Archive_pages_Links .= "<span class=\"archive_page_number\"><a href='index.php?x=browse&amp;tag=".pp_sql_escape($_GET['tag'])."&amp;pagenum=$pagecounter'>$pagecounter</a></span> ";
+				$Archive_pages_Links .= "<span class=\"archive_page_number\"><a href='index.php?x=browse&amp;tag=".$paged_arch_tag_url."&amp;pagenum=$pagecounter'>$pagecounter</a></span> ";
 			} else {
-				$Archive_pages_Links .= "<span class=\"archive_active_page_number\"><a href='index.php?x=browse&amp;tag=".pp_sql_escape($_GET['tag'])."&amp;pagenum=$pagecounter'>$pagecounter</a></span> ";
+				$Archive_pages_Links .= "<span class=\"archive_active_page_number\"><a href='index.php?x=browse&amp;tag=".$paged_arch_tag_url."&amp;pagenum=$pagecounter'>$pagecounter</a></span> ";
 				
 			}
 		}
@@ -549,13 +553,13 @@ if(isset($_GET['x'])&&$_GET['x'] == "browse")
 
 		while ($pagecounter < $num_browse_pages)
 		{
-			$monthname=str_replace(" ","%20",$monthname);
+			$monthname_url=rawurlencode($monthname);
 			$pagecounter++;
-			$archivedate=pp_sql_escape($_GET['archivedate']);
+			$archivedate=$_GET['archivedate'];
 			if ($pagecounter != $pagenum){
-				$Archive_pages_Links .= "<span class=\"archive_page_number\"><a  href='index.php?x=browse&amp;archivedate=$archivedate&amp;monthname=$monthname&amp;pagenum=$pagecounter'>$pagecounter</a></span> ";
+				$Archive_pages_Links .= "<span class=\"archive_page_number\"><a  href='index.php?x=browse&amp;archivedate=$archivedate&amp;monthname=$monthname_url&amp;pagenum=$pagecounter'>$pagecounter</a></span> ";
 			} else {
-				$Archive_pages_Links .= "<span class=\"archive_active_page_number\"><a  href='index.php?x=browse&amp;archivedate=$archivedate&amp;monthname=$monthname&amp;pagenum=$pagecounter'>$pagecounter</a></span> ";
+				$Archive_pages_Links .= "<span class=\"archive_active_page_number\"><a  href='index.php?x=browse&amp;archivedate=$archivedate&amp;monthname=$monthname_url&amp;pagenum=$pagecounter'>$pagecounter</a></span> ";
 			}
 		}// whilte
 	}// end if $_GET['archivedate']!=""
@@ -582,13 +586,13 @@ if(isset($_GET['x'])&&$_GET['x'] == "browse")
 		if($cat_id != '')	$Archive_pages_Links .= "<a href='index.php?x=browse&amp;category=$cat_id&amp;pagenum=$temp'>$lang_next</a>";
 		else if($paged_arch_tag_flag > 0)
 		{
-			$Archive_pages_Links .= "<a href='index.php?x=browse&amp;tag=".pp_sql_escape($_GET['tag'])."&amp;pagenum=$temp'>$lang_next</a>";
+			$Archive_pages_Links .= "<a href='index.php?x=browse&amp;tag=".$paged_arch_tag_url."&amp;pagenum=$temp'>$lang_next</a>";
 		}
 		else if($paged_arch_archdate_flag > 0)
 		{
-			$monthname=str_replace(" ","%20",$monthname);
-			$archivedate=pp_sql_escape($_GET['archivedate']);
-			$Archive_pages_Links .= "<a  href='index.php?x=browse&amp;archivedate=$archivedate&amp;monthname=$monthname&amp;pagenum=$temp'>$lang_next</a>";
+			$monthname_url=rawurlencode($monthname);
+			$archivedate=$_GET['archivedate'];
+			$Archive_pages_Links .= "<a  href='index.php?x=browse&amp;archivedate=$archivedate&amp;monthname=$monthname_url&amp;pagenum=$temp'>$lang_next</a>";
 		}
 		else	$Archive_pages_Links .= "<a href='index.php?x=browse&amp;pagenum=$temp'>$lang_next</a>";
 	}
@@ -600,17 +604,18 @@ if(isset($_GET['x'])&&$_GET['x'] == "browse")
 		$category_name_column = pp_sql_identifier($category_name_column, array('name', 'alt_name'), 'name');
 		$query = pp_query("SELECT `{$category_name_column}` FROM ".$pixelpost_db_prefix."categories WHERE id = ?", array((int) $cat_id));
 		$images_category_or_date = pp_fetch_array($query, MYSQL_ASSOC);
-		$images_category_or_date = is_array($images_category_or_date) ? pullout($images_category_or_date[$category_name_column]) : '';
+		$images_category_or_date = is_array($images_category_or_date) ? pp_h(pullout($images_category_or_date[$category_name_column])) : '';
 	}
 	else
 	{
-		if (isset($_GET['tag']))	$images_category_or_date = pp_sql_escape($_GET['tag']);
+		if (isset($_GET['tag']))	$images_category_or_date = $paged_arch_tag_html;
 		else if (isset($_GET['archivedate']))	{
-			$images_category_or_date = pp_sql_escape($_GET['monthname']);
+			$images_category_or_date = isset($monthname) ? $monthname : '';
 			preg_match('/(\w+),\s/', $images_category_or_date, $naturalmonth);
-			$natmonth = 'lang_'.strtolower($naturalmonth[1]);
-			$mynatmonth = $$natmonth;
+			$natmonth = isset($naturalmonth[1]) ? 'lang_'.strtolower($naturalmonth[1]) : '';
+			$mynatmonth = ($natmonth !== '' && isset($$natmonth)) ? $$natmonth : '';
 			$images_category_or_date=preg_replace('/\w+,(\s\d+)/', "$mynatmonth$1", $images_category_or_date);
+			$images_category_or_date = pp_h($images_category_or_date);
 		}
 		else	$images_category_or_date = $lang_browse_all;
 	}

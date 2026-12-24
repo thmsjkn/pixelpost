@@ -191,3 +191,52 @@ function pp_post_text($key)
 {
 	return (isset($_POST[$key]) && is_string($_POST[$key])) ? $_POST[$key] : '';
 }
+
+function pp_default_site_scheme()
+{
+	return (function_exists('pp_is_https') && pp_is_https()) ? 'https://' : 'http://';
+}
+
+function pp_normalize_site_url($url)
+{
+	$url = trim((string) $url);
+	if ($url === '') {
+		return '';
+	}
+	if (substr($url, -1) != '/') {
+		$url .= '/';
+	}
+	$url = preg_replace('#[\\\\/]{3,}#', '/', $url);
+	$url = is_string($url) ? trim($url) : '';
+	if ($url === '') {
+		return '';
+	}
+	if (preg_match('#^(https?)://#i', $url, $scheme)) {
+		$url = strtolower($scheme[1]) . '://' . substr($url, strlen($scheme[0]));
+	} else {
+		$url = pp_default_site_scheme() . ltrim($url, '/');
+	}
+	return $url;
+}
+
+function pp_comment_homepage_url($url)
+{
+	$url = trim((string) $url);
+	if ($url === '') {
+		return '';
+	}
+	if (preg_match('#^(https?)://#i', $url, $scheme)) {
+		$url = strtolower($scheme[1]) . '://' . substr($url, strlen($scheme[0]));
+	} else {
+		$url = 'https://' . $url;
+	}
+	return $url;
+}
+
+function pp_send_template($tpl)
+{
+	if (!is_string($tpl) || $tpl === '') {
+		return;
+	}
+	echo $tpl;
+}

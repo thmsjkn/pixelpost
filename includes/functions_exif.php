@@ -130,6 +130,16 @@ function replace_exif_tags ($language_full, $image_exif, $tpl)
     elseif(isset($flash)&&$flash)	$flash = "$lang_flash_fired";
     else $flash = "$lang_flash_not_detected";
 
+    $exposure = pp_h((string) $exposure);
+    $aperture = pp_h((string) $aperture);
+    $capture_date = pp_h((string) $capture_date);
+    $focal = pp_h((string) $focal);
+    $info_camera_manu = pp_h((string) $info_camera_manu);
+    $info_camera_model = pp_h((string) $info_camera_model);
+    $iso = pp_h((string) $iso);
+    $flash = pp_h((string) $flash);
+    $empty_exif = pp_h((string) $empty_exif);
+
     if(isset($exposure)&&$exposure != "0")
     {
     	$exposure = "$exposure";

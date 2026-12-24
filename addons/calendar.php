@@ -59,7 +59,7 @@ $geos_cat_id = '';
 
 if ( $geos_cat == 1){
 
-	if ( $_GET['showimage'] !="" && $_GET['category'] ==""){
+	if ( isset($_GET['showimage']) && $_GET['showimage'] !="" && (!isset($_GET['category']) || $_GET['category'] =="")){
 		$showimage = (int)$_GET['showimage'];
 		$query22 = pp_query("select cat_id from ".$pixelpost_db_prefix."catassoc where image_id=?", array((int) $showimage));
 		while(list($cat_id) = pp_fetch_row($query22)) {
@@ -67,7 +67,7 @@ if ( $geos_cat == 1){
 		$geos_cat_id = "&amp;category=".$get_cat_id;
 			}
 	} 	
-	if ( $get_cat_id == ""){ $geos_cat_id = "&amp;category=" . $_GET["category"];}
+	if ( $get_cat_id == ""){ $geos_cat_id = "&amp;category=" . (isset($_GET["category"]) ? (int) $_GET["category"] : 0);}
 }
 
 // use the language-variables from the active  language file
@@ -90,8 +90,10 @@ if($cfgrow['calendar'] == "No Calendar") {
 $tpl = pp_ereg_replace("<SITE_CALENDAR>"," ",$tpl);
 }
 
-$curr_month = (isset($_GET['curr_month'])) ? $_GET['curr_month'] : false;
-$curr_year  = (isset($_GET['curr_year'])) ? $_GET['curr_year'] : false;
+$curr_month = (isset($_GET['curr_month'])) ? (int) $_GET['curr_month'] : false;
+$curr_year  = (isset($_GET['curr_year'])) ? (int) $_GET['curr_year'] : false;
+if ($curr_month !== false && ($curr_month < 1 || $curr_month > 12)) { $curr_month = false; }
+if ($curr_year !== false && ($curr_year < 1970 || $curr_year > 2100)) { $curr_year = false; }
 $curr_day   = date("j");
 if(!$curr_year) { $curr_year = date("Y"); }
 if(!$curr_month) { $curr_month = date("n"); }
@@ -119,9 +121,9 @@ if ($next_month <= 9){ $next_month = "0$next_month";}
 	$prev_browsing_month_day = "$curr_year-$prev_month";
 
 	if ( $geos_cat == 1){
-	$query2 = pp_query("SELECT a.* FROM ".$pixelpost_db_prefix."pixelpost a, ".$pixelpost_db_prefix."catassoc b WHERE b.cat_id = ? AND a.id = b.image_id AND (a.datetime like ?) ORDER BY a.datetime desc limit 1", array((int) $_GET["category"], $prev_browsing_month_day.'%'));
+	$query2 = pp_query("SELECT a.* FROM ".$pixelpost_db_prefix."pixelpost a, ".$pixelpost_db_prefix."catassoc b WHERE b.cat_id = ? AND a.id = b.image_id AND (a.datetime like ?) ORDER BY a.datetime desc limit 1", array(isset($_GET["category"]) ? (int) $_GET["category"] : 0, $prev_browsing_month_day.'%'));
 	}
-	if ( ($geos_cat == 1 && $_GET["category"] == "") || $geos_cat != 1) {
+	if ( ($geos_cat == 1 && (!isset($_GET["category"]) || $_GET["category"] == "")) || $geos_cat != 1) {
 	$query2 = pp_query("select * from ".$pixelpost_db_prefix."pixelpost where datetime like ? order by datetime desc limit 1", array($prev_browsing_month_day.'%'));
 	}
 	
@@ -133,9 +135,9 @@ if ($next_month <= 9){ $next_month = "0$next_month";}
        $next_browsing_month_day = "$curr_year-$next_month";
 
 	if ( $geos_cat == 1){
-	$query3 = pp_query("SELECT a.* FROM ".$pixelpost_db_prefix."pixelpost a, ".$pixelpost_db_prefix."catassoc b WHERE b.cat_id = ? AND a.id = b.image_id AND (a.datetime like ?) ORDER BY a.datetime desc limit 1", array((int) $_GET["category"], $next_browsing_month_day.'%'));
+	$query3 = pp_query("SELECT a.* FROM ".$pixelpost_db_prefix."pixelpost a, ".$pixelpost_db_prefix."catassoc b WHERE b.cat_id = ? AND a.id = b.image_id AND (a.datetime like ?) ORDER BY a.datetime desc limit 1", array(isset($_GET["category"]) ? (int) $_GET["category"] : 0, $next_browsing_month_day.'%'));
 	}
-	if ( ($geos_cat == 1 && $_GET["category"] == "") || $geos_cat != 1) {
+	if ( ($geos_cat == 1 && (!isset($_GET["category"]) || $_GET["category"] == "")) || $geos_cat != 1) {
 	$query3 = pp_query("select * from ".$pixelpost_db_prefix."pixelpost where datetime like ? order by datetime desc limit 1", array($next_browsing_month_day.'%'));
 	}
 
@@ -214,9 +216,9 @@ while($day_count <= $total_days[$curr_month]) {
 
 
 	if ( $geos_cat == 1){
-	$query = pp_query("SELECT a.* FROM ".$pixelpost_db_prefix."pixelpost a, ".$pixelpost_db_prefix."catassoc b WHERE b.cat_id = ? AND a.id = b.image_id AND (a.datetime like ?) and (a.datetime <= ?) ORDER BY a.datetime", array((int) $_GET["category"], $image_search.'%', $cdate));
+	$query = pp_query("SELECT a.* FROM ".$pixelpost_db_prefix."pixelpost a, ".$pixelpost_db_prefix."catassoc b WHERE b.cat_id = ? AND a.id = b.image_id AND (a.datetime like ?) and (a.datetime <= ?) ORDER BY a.datetime", array(isset($_GET["category"]) ? (int) $_GET["category"] : 0, $image_search.'%', $cdate));
 	}
-	if ( ($geos_cat == 1 && $_GET["category"] == "") || $geos_cat != 1) {
+	if ( ($geos_cat == 1 && (!isset($_GET["category"]) || $_GET["category"] == "")) || $geos_cat != 1) {
 	$query = pp_query("select * from ".$pixelpost_db_prefix."pixelpost where (datetime like ?) and (datetime<=?) order by datetime", array($image_search.'%', $cdate));
 	}
 
@@ -283,9 +285,9 @@ while($day_count <= $total_days[$curr_month]) {
 	$dayimage = "false";
 
 	if ( $geos_cat == 1){
-	$query = pp_query("SELECT a.* FROM ".$pixelpost_db_prefix."pixelpost a, ".$pixelpost_db_prefix."catassoc b WHERE b.cat_id = ? AND a.id = b.image_id AND (a.datetime like ?) and (a.datetime <= ?) ORDER BY a.datetime", array((int) $_GET["category"], $image_search.'%', $cdate));
+	$query = pp_query("SELECT a.* FROM ".$pixelpost_db_prefix."pixelpost a, ".$pixelpost_db_prefix."catassoc b WHERE b.cat_id = ? AND a.id = b.image_id AND (a.datetime like ?) and (a.datetime <= ?) ORDER BY a.datetime", array(isset($_GET["category"]) ? (int) $_GET["category"] : 0, $image_search.'%', $cdate));
 	}
-	if ( ($geos_cat == 1 && $_GET["category"] == "") || $geos_cat != 1) {
+	if ( ($geos_cat == 1 && (!isset($_GET["category"]) || $_GET["category"] == "")) || $geos_cat != 1) {
 	$query = pp_query("select * from ".$pixelpost_db_prefix."pixelpost where (datetime like ?) and (datetime<=?) order by datetime", array($image_search.'%', $cdate));
 	}
 

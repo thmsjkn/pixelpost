@@ -30,20 +30,7 @@ if(isset($_GET['view']) AND $_GET['view'] == "options")
 			 * Update title, sub-title, site-url
 			 *
 			 */
-			$site_url = $_POST['new_site_url'];
-			
-			if(substr($site_url, -1) != '/'){ $site_url = $site_url.'/'; }	// Add the final backslash (/) if missing
-			
-			$site_url = preg_replace('#[\\\\/]{3,}#', '/', $site_url);		// Remove recursive backslashes
-			
-			if(strtolower(substr(trim($site_url), 0, 7)) != 'http://')		// Make sure we start with http://
-			{
-				$site_url	= 'http://'.trim($site_url);
-			}
-			else
-			{
-				$site_url	= trim($site_url);
-			}
+			$site_url = pp_normalize_site_url(pp_post_text('new_site_url'));
 			
 			
 			/**
@@ -1730,6 +1717,7 @@ EOE;
 			$optnval_ts  = 'yes';
 		}
 		
+		/** @SuppressWarnings("php:S5332") This only rewrites an example URL in a help string. */
 		$tip = str_replace('http://www.pixelpost.org/', '../images/ or ../thumbnails/', $admin_lang_optn_tip);
 		
 				
@@ -1824,7 +1812,10 @@ EOE;
 			$abbreviation  = pp_eregi_replace('[^A-Z]+','',$abbreviation);
 		}
 		
-		$native_tongue = (isset($_POST['native_tongue']) AND !isset($lang_success)) ? trim($_POST['native_tongue']) : '';
+		$native_tongue = (isset($_POST['native_tongue']) AND !isset($lang_success) AND is_string($_POST['native_tongue'])) ? trim($_POST['native_tongue']) : '';
+		$native_tongue_h = pp_h($native_tongue);
+		$language_h = pp_h($language);
+		$abbreviation_h = pp_h($abbreviation);
 		
 		/**
 		 * Query the database and pullout the language array(s).
@@ -1866,13 +1857,13 @@ EOE;
 			$i++;
 			$className = ($i % 2) ? 'cellTwo' : 'cellOne';
 						
-			$delete = ($parts[0] != 'EN') ? '<td class="'.$className.'" align="center"><input type="checkbox" name="delete[]" value="'.$parts[0].'" /></td>' : '<td></td>';
+			$delete = ($parts[0] != 'EN') ? '<td class="'.$className.'" align="center"><input type="checkbox" name="delete[]" value="'.pp_h($parts[0]).'" /></td>' : '<td></td>';
 			
 			$pp_available_langs .= '
 			<tr>
-				<td class="'.$className.'">'.$parts[1].'</td>
-				<td class="'.$className.'">'.$lang.'</td>
-				<td class="'.$className.'" align="center">'.$parts[0].'</td>
+				<td class="'.$className.'">'.pp_h($parts[1]).'</td>
+				<td class="'.$className.'">'.pp_h($lang).'</td>
+				<td class="'.$className.'" align="center">'.pp_h($parts[0]).'</td>
 				<td class="'.$className.'"></td>
 				'.$delete.'
 			</tr>';
@@ -1896,9 +1887,9 @@ echo <<<EOE
 						<td>$admin_lang_adv_local_del</td>
 					</tr>
 					<tr>
-						<td class="cellOne"><input type="text" name="native_tongue" value="$native_tongue" size="30" /></td>
-						<td class="cellOne"><input type="text" name="language" value="$language" size="30" /></td>
-						<td class="cellOne" align="center"><input type="text" name="abbr" value="$abbreviation" size="5" maxlength="2" style="text-align: center;" /></td>
+						<td class="cellOne"><input type="text" name="native_tongue" value="$native_tongue_h" size="30" /></td>
+						<td class="cellOne"><input type="text" name="language" value="$language_h" size="30" /></td>
+						<td class="cellOne" align="center"><input type="text" name="abbr" value="$abbreviation_h" size="5" maxlength="2" style="text-align: center;" /></td>
 						<td class="cellOne"></td>
 						<td class="cellOne" align="center"><input type="checkbox" name="checkall" onclick="checkUncheckAll(this);" /></td>
 					</tr>
@@ -2000,7 +1991,7 @@ function options_anti_spam_html($additional_msg)
 	}
 	
 	// htaccess stuff
-	$htaccess = create_htaccess_banlist();
+	$htaccess = pp_h(create_htaccess_banlist());
 
 	$html =
 <<<EOE
@@ -2055,7 +2046,6 @@ function options_anti_spam_html($additional_msg)
 EOE;
 		if( isset( $_POST['banlistupdate']))
 		{
-			$htaccess = pp_h($htaccess);
 			$html .=
 <<<EOE
 			<div id="htaccess-deny" >

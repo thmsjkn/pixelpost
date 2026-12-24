@@ -72,4 +72,48 @@ final class SecurityHelpersTest extends TestCase
         $this->assertSame('&lt;b&gt;Title&lt;/b&gt;', pp_h(pp_post_text('headline')));
         unset($_POST['headline'], $_SERVER['QUERY_STRING']);
     }
+
+    public function testSiteAndCommentUrlsKeepHttps(): void
+    {
+        $https = !empty($_SERVER['HTTPS']) ? $_SERVER['HTTPS'] : null;
+        $port = isset($_SERVER['SERVER_PORT']) ? $_SERVER['SERVER_PORT'] : null;
+        $forwarded = isset($_SERVER['HTTP_X_FORWARDED_PROTO']) ? $_SERVER['HTTP_X_FORWARDED_PROTO'] : null;
+        unset($_SERVER['HTTPS'], $_SERVER['HTTP_X_FORWARDED_PROTO']);
+        $_SERVER['SERVER_PORT'] = 80;
+
+        $this->assertSame('https://example.test/', pp_normalize_site_url('https://example.test'));
+        $this->assertSame('https://example.test/', pp_normalize_site_url('HTTPS://example.test/'));
+        $this->assertSame('http://example.test/', pp_normalize_site_url('http://example.test'));
+        $this->assertSame('http://example.test/', pp_normalize_site_url('example.test'));
+
+        $_SERVER['HTTPS'] = 'on';
+        $this->assertSame('https://example.test/', pp_normalize_site_url('example.test'));
+
+        $this->assertSame('https://visitor.test', pp_comment_homepage_url('visitor.test'));
+        $this->assertSame('https://visitor.test', pp_comment_homepage_url('https://visitor.test'));
+        $this->assertSame('http://visitor.test', pp_comment_homepage_url('http://visitor.test'));
+        $this->assertSame('', pp_comment_homepage_url(''));
+
+        ob_start();
+        pp_send_template('<p>Safe page</p>');
+        pp_send_template('');
+        pp_send_template(null);
+        $this->assertSame('<p>Safe page</p>', ob_get_clean());
+
+        if ($https === null) {
+            unset($_SERVER['HTTPS']);
+        } else {
+            $_SERVER['HTTPS'] = $https;
+        }
+        if ($port === null) {
+            unset($_SERVER['SERVER_PORT']);
+        } else {
+            $_SERVER['SERVER_PORT'] = $port;
+        }
+        if ($forwarded === null) {
+            unset($_SERVER['HTTP_X_FORWARDED_PROTO']);
+        } else {
+            $_SERVER['HTTP_X_FORWARDED_PROTO'] = $forwarded;
+        }
+    }
 }

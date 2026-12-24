@@ -218,7 +218,7 @@ $default_language_abr = strtolower($PP_supp_lang[$cfgrow['langfile']][0]);
  * Set a cookie to the GET arg 'lang' if it exists.
  *
  */
-if(isset($_GET['lang']))
+if(isset($_GET['lang']) && is_string($_GET['lang']) && preg_match('/^[A-Za-z]{2}$/', substr($_GET['lang'],0,2)))
 {
 	// cookie is saved for 30 days now
 	pp_set_cookie('lang', substr($_GET['lang'],0,2), time() +60*60*24*30, '/');
@@ -230,19 +230,19 @@ if(isset($_GET['lang']))
  *
  */
 $language_abr = "";
-if(isset($_COOKIE['lang'])) { $language_abr = $_COOKIE['lang']; }
+if(isset($_COOKIE['lang']) && is_string($_COOKIE['lang'])) { $language_abr = substr($_COOKIE['lang'],0,2); }
 
 /**
  * Use the default language if none of the previous steps captured a language preference
  *
  */
-if(empty($language_abr)){ $language_abr = $default_language_abr; }
+if(empty($language_abr) || !preg_match('/^[A-Za-z]{2}$/', $language_abr)){ $language_abr = $default_language_abr; }
 
 /**
  * Override the language if $_GET['lang'] is set.
  *
  */
-if(isset($_GET['lang'])){ $language_abr = substr($_GET['lang'],0,2); }
+if(isset($_GET['lang']) && is_string($_GET['lang']) && preg_match('/^[A-Za-z]{2}$/', substr($_GET['lang'],0,2))){ $language_abr = substr($_GET['lang'],0,2); }
 
 /**
  * Convert the two letter $language variable to full name of language file
@@ -559,10 +559,10 @@ if(!isset($_GET['x']))
 
 	if(!is_array($previous_row)){ $previous_row = array('id' => '', 'headline' => '', 'alt_headline' => '', 'image' => '', 'datetime' => ''); }
 
-	$image_previous_name =  $previous_row['image'];
+	$image_previous_name =  pp_safe_image_basename($previous_row['image']);
 	$image_previous_id   =  $previous_row['id'];
 	
-	$image_previous_title    = ($language_abr == $default_language_abr) ? pullout($previous_row['headline']) : pullout($previous_row['alt_headline']);
+	$image_previous_title    = pp_h(($language_abr == $default_language_abr) ? pullout($previous_row['headline']) : pullout($previous_row['alt_headline']));
 
 	$image_previous_datetime =   $previous_row['datetime'];
 	$image_previous_link     =   "<a href='$showprefix$image_previous_id'>$lang_previous</a>";
@@ -591,10 +591,10 @@ if(!isset($_GET['x']))
 
 	if(!is_array($next_row)){ $next_row = array('id' => '', 'headline' => '', 'alt_headline' => '', 'image' => '', 'datetime' => ''); }
 
-	$image_next_name =  $next_row['image'];
+	$image_next_name =  pp_safe_image_basename($next_row['image']);
 	$image_next_id   =  $next_row['id'];
 
-	$image_next_title    = ($language_abr == $default_language_abr) ? pullout($next_row['headline']) : pullout($next_row['alt_headline']);
+	$image_next_title    = pp_h(($language_abr == $default_language_abr) ? pullout($next_row['headline']) : pullout($next_row['alt_headline']));
 
 	$image_next_datetime =  $next_row['datetime'];
 	$image_next_link     =  "<a href='$showprefix$image_next_id'>$lang_next</a>";
@@ -623,10 +623,10 @@ if(!isset($_GET['x']))
 
 	if(!is_array($first_image_row)){ $first_image_row = array('id' => '', 'headline' => '', 'alt_headline' => '', 'image' => '', 'datetime' => ''); }
 
-	$first_image_name =  $first_image_row['image'];
+	$first_image_name =  pp_safe_image_basename($first_image_row['image']);
 	$first_image_id   =  $first_image_row['id'];
 	
-	$first_image_title    = ($language_abr == $default_language_abr) ? pullout($first_image_row['headline']) : pullout($first_image_row['alt_headline']);
+	$first_image_title    = pp_h(($language_abr == $default_language_abr) ? pullout($first_image_row['headline']) : pullout($first_image_row['alt_headline']));
 
 	$first_image_datetime =  $first_image_row['datetime'];
 	$first_image_link     =  "<a href='$showprefix$first_image_id'>$lang_first</a>";
@@ -654,10 +654,10 @@ if(!isset($_GET['x']))
 
 	if(!is_array($last_image_row)){ $last_image_row = array('id' => '', 'headline' => '', 'alt_headline' => '', 'image' => '', 'datetime' => ''); }
 
-	$last_image_name =  $last_image_row['image'];
+	$last_image_name =  pp_safe_image_basename($last_image_row['image']);
 	$last_image_id   =  $last_image_row['id'];
 	
-	$last_image_title    = ($language_abr == $default_language_abr) ? pullout($last_image_row['headline']) : pullout($last_image_row['alt_headline']);
+	$last_image_title    = pp_h(($language_abr == $default_language_abr) ? pullout($last_image_row['headline']) : pullout($last_image_row['alt_headline']));
 
 	$last_image_datetime =  $last_image_row['datetime'];
 	$last_image_link     =  "<a href='$showprefix$last_image_id'>$lang_latest</a>";
@@ -712,8 +712,9 @@ if(!isset($_GET['x']))
 				$headline = ($language_abr == $default_language_abr) ? pullout($headline) : pullout($alt_headline);
 
 				$headline = htmlspecialchars($headline,ENT_QUOTES);
+				$image = pp_safe_image_basename($image);
 
-				if(!empty($image)){ list($local_width,$local_height,$type,$attr) = getimagesize(ltrim($cfgrow['thumbnailpath'], "./")."thumb_".$image); }
+				if($image !== ''){ list($local_width,$local_height,$type,$attr) = getimagesize(ltrim($cfgrow['thumbnailpath'], "./")."thumb_".$image); }
 
 				$ahead_thumbs         .=  "<a href='$showprefix$id'><img src='".ltrim($cfgrow['thumbnailpath'], "./")."thumb_".$image."' alt='$headline' title='$headline' class='thumbnails' width='$local_width' height='$local_height' /></a>";
 				$ahead_thumbs_reverse  =  "<a href='$showprefix$id'><img src='".ltrim($cfgrow['thumbnailpath'], "./")."thumb_".$image."' alt='$headline' title='$headline' class='thumbnails' width='$local_width' height='$local_height' /></a>" .$ahead_thumbs_reverse ;
@@ -731,8 +732,9 @@ if(!isset($_GET['x']))
 				$headline = ($language_abr == $default_language_abr) ? pullout($headline) : pullout($alt_headline);
 
 				$headline = htmlspecialchars($headline,ENT_QUOTES);
+				$image = pp_safe_image_basename($image);
 
-				if(!empty($image)){ list($local_width,$local_height,$type,$attr) = getimagesize(ltrim($cfgrow['thumbnailpath'], "./")."thumb_".$image); }
+				if($image !== ''){ list($local_width,$local_height,$type,$attr) = getimagesize(ltrim($cfgrow['thumbnailpath'], "./")."thumb_".$image); }
 
 				$behind_thumbs          = "<a href='$showprefix$id'><img src='".ltrim($cfgrow['thumbnailpath'], "./")."thumb_".$image."' alt='$headline' title='$headline' class='thumbnails' width='$local_width' height='$local_height' /></a>$behind_thumbs";
 				$behind_thumbs_reverse .= "<a href='$showprefix$id'><img src='".ltrim($cfgrow['thumbnailpath'], "./")."thumb_".$image."' alt='$headline' title='$headline' class='thumbnails' width='$local_width' height='$local_height' /></a>";
@@ -760,7 +762,7 @@ if(!isset($_GET['x']))
 
 	while(list($cat_id,$name,$alt_name) = pp_fetch_row($query))
 	{
-		$name = ($language_abr == $default_language_abr) ? pullout($name) : pullout($alt_name);
+		$name = pp_h(($language_abr == $default_language_abr) ? pullout($name) : pullout($alt_name));
 
 		$image_category_all       .= "<a href='".PHP_SELF."?x=browse&amp;category=$cat_id'>" .$cfgrow['catgluestart'] .$name .$cfgrow['catglueend']."</a> &nbsp;";
 		$image_category_all_paged .= "<a href='".PHP_SELF."?x=browse&amp;category=$cat_id&amp;pagenum=1'>" .$cfgrow['catgluestart'] .$name .$cfgrow['catglueend']."</a> &nbsp;";
@@ -831,7 +833,7 @@ if(!isset($_GET['x']))
 	$latest_comment      =  is_array($latest_comment_row) ? $latest_comment_row['parent_id'] : '';
 
 	$queryrow            =  ($latest_comment !== '') ? sql_array("SELECT headline FROM ".$pixelpost_db_prefix."pixelpost WHERE id=?", array((int) $latest_comment)) : false;
-	$latest_comment_name =  is_array($queryrow) ? pullout($queryrow['headline']) : '';
+	$latest_comment_name =  is_array($queryrow) ? pp_h(pullout($queryrow['headline'])) : '';
 
 
 	// ##########################################################################################//
@@ -907,7 +909,7 @@ if(!isset($_GET['x']))
 	if((isset($_GET['popup']) && $_GET['popup'] == "comment") AND (!isset($_GET['x']) OR $_GET['x'] != "save_comment"))
 	{
 		require_once('includes/addons_lib.php');
-		echo $tpl;
+		pp_send_template($tpl);
 		exit;
 	}
 } // End Images / Main site
@@ -990,5 +992,5 @@ require_once('includes/addons_lib.php');
 // END - ECHO TEMPLATE
 // ##########################################################################################//
 
-if((isset($_GET['x']) && $_GET['x'] != "save_comment") || (!isset($_GET['x']))) { echo $tpl; }
+if((isset($_GET['x']) && $_GET['x'] != "save_comment") || (!isset($_GET['x']))) { pp_send_template($tpl); }
 ?>

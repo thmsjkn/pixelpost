@@ -60,7 +60,7 @@ if(isset($_GET['x']) && $_GET['x'] == "browse")
 									ORDER BY ".$sort_by." ".$display_order;
 		$query = pp_query($querystr, $params);
 	}
-	elseif(isset($_GET['tag']) && pp_eregi("[a-zA-Z 0-9_]+",$_GET['tag']))
+	elseif(isset($_GET['tag']) && is_string($_GET['tag']) && preg_match('/^[a-zA-Z0-9_ \\-\\pL ]+$/u', $_GET['tag']))
 	{
 		$lookingfor = 1;
 		$default_language_abr = strtolower($PP_supp_lang[$cfgrow['langfile']][0]);
