@@ -63,7 +63,7 @@ h1 a:hover {
 	color:#eee;
 	margin:0px;
 	margin-bottom:5px;
-	margin-left:15px;
+	margin-left:0;
 	padding:0px;
 	}
 
@@ -118,6 +118,8 @@ h3 {
     background:#eee;
     padding:5px;
 	border:1px solid #515151;
+	max-width:80%;
+	height:auto;
 	}
 
 #image-navigate {
@@ -152,12 +154,21 @@ h3 {
 	color:#eee;
 	}
 	
+#image-info table {
+	border-collapse:collapse;
+	border-spacing:0;
+	}
+
 #image-notes {
 	width:70%;
 	vertical-align:top;
+	padding-left:0;
+	padding-right:0;
 	}
 #image-exif {
     padding-top:10px;
+	padding-left:0;
+	padding-right:0;
     text-align:right;
 	width:25%;
 	vertical-align:top;

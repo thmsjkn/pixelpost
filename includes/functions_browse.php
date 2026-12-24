@@ -14,16 +14,13 @@ if(isset($_GET['x']) && $_GET['x'] == "browse")
 	$display_order = ($cfgrow['display_order']=='default') ? 'DESC' : 'ASC';
 	$display_order = pp_sql_order_direction($display_order);
 	
-	if(isset($_GET['category']))
+	$pp_cat = 0;
+	if(isset($_GET['category']) && is_numeric($_GET['category']) && (int) $_GET['category'] > 0)
 	{
-		$pp_cat = $_GET['category'];
-	}
-	else
-	{
-		$pp_cat = 0;
+		$pp_cat = (int) $_GET['category'];
 	}
 	
-	if(is_numeric($pp_cat) && $pp_cat != "")
+	if($pp_cat > 0)
 	{
 		// Modified from Mark Lewin's hack for multiple categories
 		$query = pp_query(
@@ -31,7 +28,7 @@ if(isset($_GET['x']) && $_GET['x'] == "browse")
 			INNER JOIN {$pixelpost_db_prefix}pixelpost t2 on t2.id = t1.image_id
 		WHERE t1.cat_id = ? AND (datetime<=?)
 		ORDER BY ".$sort_by." ".$display_order
-		, array((int) $pp_cat, $cdate));
+		, array($pp_cat, $cdate));
 		
 		$lookingfor = 1;
 	}
@@ -103,7 +100,12 @@ if(isset($_GET['x']) && $_GET['x'] == "browse")
 }
 
 // build browse menu
-$browse_select = "<select name='browse' onchange='self.location.href=this.options[this.selectedIndex].value;'><option value=''>$lang_browse_select_category</option><option value='index.php?x=browse&amp;category='>$lang_browse_all</option>";
+if (!isset($pp_cat)) {
+	$pp_cat = 0;
+}
+$browse_filter_active = (isset($_GET['tag']) && $_GET['tag'] !== '') || (isset($_GET['archivedate']) && $_GET['archivedate'] !== '');
+$all_selected = ($pp_cat === 0 && !$browse_filter_active) ? " selected=\"selected\"" : "";
+$browse_select = "<select name='browse' onchange='self.location.href=this.options[this.selectedIndex].value;'><option value=''>$lang_browse_select_category</option><option value='index.php?x=browse&amp;category='$all_selected>$lang_browse_all</option>";
 $query = pp_query("SELECT * FROM ".$pixelpost_db_prefix."categories ORDER BY name");
 
 while(list($id,$name, $alt_name) = pp_fetch_row($query))
@@ -116,7 +118,8 @@ while(list($id,$name, $alt_name) = pp_fetch_row($query))
 	{
   	$name = pullout($alt_name);
   }
-	$browse_select .= "<option value='index.php?x=browse&amp;category=$id'>$name</option>";
+	$cat_selected = ($pp_cat === (int) $id) ? " selected=\"selected\"" : "";
+	$browse_select .= "<option value='index.php?x=browse&amp;category=$id'$cat_selected>$name</option>";
 }
 $browse_select .= "</select>";
 $tpl = pp_ereg_replace("<BROWSE_CATEGORIES>",$browse_select,$tpl);

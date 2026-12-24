@@ -76,8 +76,7 @@ $admin_lang_pw_title                            = "Pixelpostパスワードリ�
 
 $admin_lang_pw_wronguser                        = "あなたが入力したユーザ名は、Pixelpostの管理ユーザのユーザ名と異なります。";
 $admin_lang_pw_back                             = "管理ページに戻る";
-$admin_lang_pw_noemail                          = "あなたはメールアドレスを指定しませんでした! \n<br />
-                                                   あなたのパスワードに関するヒントがない場合、<a href='http://forum.pixelpost.org/'>Pixelpostフォーラム</a>でお尋ねください。\n<br />";
+$admin_lang_pw_noemail                          = "あなたはメールアドレスを指定しませんでした! \n<br />";
 $admin_lang_pw_notsent                          = "パスワードは送信されませんでした! <br />あなたが指定したメールアドレスは、Pixelpost管理パネルのメールアドレスと異なります。<br />";
 $admin_lang_pw_subject                          = "Pixelpostパスワードリカバリ";
 $admin_lang_pw_usertext                         = "あなたのユーザ名:";

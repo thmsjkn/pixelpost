@@ -82,8 +82,7 @@ $admin_lang_pw_title = "Pixelpost  - Przywracanie Hasła";
 
 $admin_lang_pw_wronguser = "Wprowadzona nazwa użytkownika nie jest zgodna z nazwą administratora posiadaną przez Pixelposta.";
 $admin_lang_pw_back      =  "Powrót do strony administracji";
-$admin_lang_pw_noemail   = "Nie wprowadzono wymaganego adresu email! \n<br />
-  Jeśli nie masz pojęcia o haśle, to napisz z prośbą o pomoc na <a href='http://www.pixelpost.org/forum'>forum Pixelposta</a>.\n<br />";
+$admin_lang_pw_noemail   = "Nie wprowadzono wymaganego adresu email! \n<br />";
 $admin_lang_pw_notsent   = "Nic nie wysłano! \n<br /> Wprowadzony adres email nie jest zgodny z wprowadzonym w panelu administratora.<br />";
 $admin_lang_pw_subject   = "Pixelpost - Wiadomość Przywracania Hasła";
 $admin_lang_pw_usertext  = "Nazwa użytkownika:";

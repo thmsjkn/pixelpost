@@ -77,8 +77,7 @@ $admin_lang_pw_title          = "R&eacute;cup&eacute;ration de votre mot de pass
 
 $admin_lang_pw_wronguser      = "Le nom d'utilisateur que vous avez entr&eacute; n'est pas celui de l'administrateur de Pixelpost.";
 $admin_lang_pw_back           =  "Retour &agrave; la page d'administration";
-$admin_lang_pw_noemail        = "Vous n'avez pas entr&eacute; d'adresse email ! \n<br />
-                                 Si vous n'avez aucune id&eacute;e de votre mot de passe, laissez un message dans le <a href='http://forum.pixelpost.org/'>forum Pixelpost</a> pour obtenir de l'aide.\n<br />";
+$admin_lang_pw_noemail        = "Vous n'avez pas entr&eacute; d'adresse email ! \n<br />";
 $admin_lang_pw_notsent        = "Rien envoy&eacute; ! \n<br /> L'adresse email indiqu&eacute;e n'est pas celle de l'administrateur.<br />";
 $admin_lang_pw_subject        = "Message de r&eacute;cup&eacute;ration de votre mot de passe Pixelpost";
 $admin_lang_pw_usertext       = "Votre nom :";

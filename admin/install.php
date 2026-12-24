@@ -225,7 +225,7 @@ if(isset($_GET['view']) && $_GET['view'] == "overview" && isset($_GET['cat']) &&
 }
 if(isset($_GET['view']) && $_GET['view'] == "overview" && isset($_GET['cat']) && $_GET['cat'] == "support") {
 
-	echo '<h1>'.$lang_overview_support.'</h1>'.$lang_overview_sup_1.'&nbsp;<a href="http://www.pixelpost.org/forum/">'.$lang_overview_sup_2.'</a>.<p />'.$lang_overview_sup_3.'<p />'.$lang_overview_sup_4.'&nbsp;<a href="http://www.pixelpost.org/docs/">'.$lang_overview_sup_5.'</a>.';
+	echo '<h1>'.$lang_overview_support.'</h1>'.$lang_overview_sup_4.'&nbsp;<a href="http://www.pixelpost.org/docs/">'.$lang_overview_sup_5.'</a>.';
 }
       
 /**

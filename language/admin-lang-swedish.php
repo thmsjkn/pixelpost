@@ -78,8 +78,7 @@ $admin_lang_pw_title            				= "&Aring;terst&auml;llning f&ouml;r Pixelpo
 
 $admin_lang_pw_wronguser        				= "Det anv&auml;ndarnamn du angav &auml;r inte detsamma som f&ouml;r administrat&ouml;ren av Pixelpost.";
 $admin_lang_pw_back             				=  "Tillbaka till adminsidan";
-$admin_lang_pw_noemail          				= "Du skrev ingen epostadress! \n<br />
-                                   				Om du fullst&auml;ndigt har gl&ouml;mt bort ditt l&ouml;senord kan du skriva ett meddelande i <a href='http://forum.pixelpost.org/'>Pixelposts forum</a>.\n<br />";
+$admin_lang_pw_noemail          				= "Du skrev ingen epostadress! \n<br />";
 $admin_lang_pw_notsent          				= "Inget skickades! \n<br /> Epost-adressen du angav st&auml;mmer inte &ouml;verens med den du har angett i admin-panelen.<br />";
 $admin_lang_pw_subject          				= "Meddelande fr&aring;n Pixelpost, &aring;terwst&auml;llning av l&ouml;senord";
 $admin_lang_pw_usertext         				= "Ditt anv&auml;ndarnamn:";

@@ -593,6 +593,7 @@ function UpgradeTo171($prefix, $newversion) {
 	pp_query("ALTER TABLE `{$prefix}config` ADD `reset_validator` VARCHAR(64) NOT NULL DEFAULT ''") or die("MySQL Error: ". pp_db_error());
 	pp_query("ALTER TABLE `{$prefix}config` ADD `reset_expires` DATETIME NULL DEFAULT NULL") or die("MySQL Error: ". pp_db_error());
 	pp_query("UPDATE `{$prefix}config` SET `token` = 'T'") or die("MySQL Error: ". pp_db_error());
+	pp_ensure_config_option_columns($prefix);
 	pp_query("
 		CREATE TABLE IF NOT EXISTS `{$prefix}auth_log` (
 			`id` INT(11) NOT NULL auto_increment,
@@ -653,8 +654,7 @@ function UpgradeTo18($prefix, $newversion) {
 
 	$user_supp_lang = serialize($user_supp_lang);
 	pp_query("UPDATE `{$prefix}localization` SET `user_supp_lang` = ?", array($user_supp_lang)) or die("MySQL Error: ". pp_db_error());
-	pp_query("ALTER TABLE `{$prefix}config` ADD `feed_enclosure` ENUM('Y', 'N') NOT NULL DEFAULT 'Y' AFTER `feed_external_type`") or die("MySQL Error: ". pp_db_error());
-	pp_query("ALTER TABLE `{$prefix}config` ADD `daysafterlastpost` VARCHAR( 3 ) NOT NULL DEFAULT '1'") or die("MySQL Error: ". pp_db_error());
+	pp_ensure_config_option_columns($prefix);
 
 	// Update version
 	pp_query("INSERT INTO `{$prefix}version` (version) VALUES ($newversion)")or die("MySQL Error: ". pp_db_error());

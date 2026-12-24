@@ -76,9 +76,7 @@ $admin_start_remember         =	"Fammi entrare automaticamente ad ogni visita:";
 $admin_lang_pw_title           = "Pixelpost Recupero Password";
 $admin_lang_pw_wronguser	   = "Lo username indicato non &egrave; quello dell&prime;amministratore di Pixelpost.";
 $admin_lang_pw_back            = "Torna alla pagina di admin";
-$admin_lang_pw_noemail         = "Non hai inserito alcun indirizzo email! \n<br />
-				                 Se non hai idea della tua password, scrivi nel <a href='http://forum.pixelpost.org/'>forum di Pixelpost</a>
-				                 una richiesta di aiuto.\n<br />";
+$admin_lang_pw_noemail         = "Non hai inserito alcun indirizzo email! \n<br />";
 $admin_lang_pw_notsent         = "Nessun invio! \n<br /> L'indirizzo email inserito &egrave; diverso da quello che hai indicato nel pannello di amministrazione.<br />";
 $admin_lang_pw_subject	       = "Messaggio di Recupero Password di Pixelpost";
 $admin_lang_pw_usertext	 	   = "Il tuo username:";

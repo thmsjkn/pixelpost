@@ -249,6 +249,8 @@ a:hover {
 	padding:10px;
 	border:none;
 	margin-bottom:10px;
+	max-width:80%;
+	height:auto;
 	}
 
 

@@ -76,8 +76,7 @@ $admin_lang_pw_title            = "Nyt kodeord til Pixelpost";
 
 $admin_lang_pw_wronguser        = "Brugernavnet er ikke det samme som administratorens.";
 $admin_lang_pw_back             =  "Tilbage til administrationspanelet";
-$admin_lang_pw_noemail          = "Du har ikke udfyldt e-mail adressen! \n<br />
-                                   Hvis du ikke har nogen anelse om dit password, s&aring; skriv en besked p&aring; <a href='http://forum.pixelpost.org/'>Pixelpost forum</a> for hj&aelig;lp.\n<br />";
+$admin_lang_pw_noemail          = "Du har ikke udfyldt e-mail adressen! \n<br />";
 $admin_lang_pw_notsent          = "Intet sendt! \n<br /> Den indtastede e-mail er ikke den samme som den du har indstillet i administrationspanelet.<br />";
 $admin_lang_pw_subject          = "Nyt kodeord til Pixelpost";
 $admin_lang_pw_usertext         = "Dit brugernavn:";

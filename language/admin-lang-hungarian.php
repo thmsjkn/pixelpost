@@ -76,8 +76,7 @@ $admin_lang_pw_title            			= "Pixelpost jelszó kisegítő";
 
 $admin_lang_pw_wronguser        			= "A megadott felhasználónév nem azonos a Pixelpost adminisztrátor 										felhasználónevével.";
 $admin_lang_pw_back             			= "Vissza az adminisztrációhoz";
-$admin_lang_pw_noemail          			= "Kifelejtetted az email címet! \n<br />
-                                   			Ha fogalmad sincs a jelszavadról, írj egy üzenetet a <a href='http://forum.pixelpost.org/'>Pixelpost fórumba</a>.\n<br />";
+$admin_lang_pw_noemail          			= "Kifelejtetted az email címet! \n<br />";
 $admin_lang_pw_notsent          			= "Hiba! \n<br /> A megadott email cím nem azonos az adminisztrációs panelben megadott 								címmel.<br />";
 $admin_lang_pw_subject          			= "Üzenet a Pixelpost rendszertől";
 $admin_lang_pw_usertext         			= "A felhasználóneved:";

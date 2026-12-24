@@ -77,8 +77,7 @@ $admin_lang_pw_title            				= "Recuperarea parolei";
 
 $admin_lang_pw_wronguser        				= "Numele de utilizator folosit nu corespunde numelui de utilizator al adminului.";
 $admin_lang_pw_back             				=  "Inapoi la pagina de administrare";
-$admin_lang_pw_noemail          				= "Nu ai scris nici o adresa de email! \n<br />
-                                   				Daca nu stii nimic despre parola ta, te rog sa lasi un mesaj pe <a href='http://forum.pixelpost.org/'>forumul Pixelpost</a> pentru ajutor.\n<br />";
+$admin_lang_pw_noemail          				= "Nu ai scris nici o adresa de email! \n<br />";
 $admin_lang_pw_notsent          				= "Nu am trimis nimic! \n<br /> Adresa de email pe care ai scris-o nu este adresa de email salvata in panoul de administrare.<br />";
 $admin_lang_pw_subject          				= "Mesaj pentru recuperarea parolei";
 $admin_lang_pw_usertext         				= "Numele tau de utilizator:";

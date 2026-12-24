@@ -79,8 +79,7 @@ $admin_lang_pw_title            				= "Pixelpost Passord Gjennopprettelse";
 
 $admin_lang_pw_wronguser        				= "Brukernavnet du har nevnt er ikke det samme som administrator bruker av Pixelpost.";
 $admin_lang_pw_back             				=  "Tilbake til administrator siden";
-$admin_lang_pw_noemail          				= "Du nevnte ingen e-post adresse i det hele tatt! \n<br />
-                                   				Hvis du har ingen ide om hva ditt passord var, legg igjen en beskjed i <a href='http://forum.pixelpost.org/'>Pixelpost forum</a> for hjelp.\n<br />";
+$admin_lang_pw_noemail          				= "Du nevnte ingen e-post adresse i det hele tatt! \n<br />";
 $admin_lang_pw_notsent          				= "Ingenting sendt! \n<br /> E-post adressen du oppgav er ikke e-post adresses du oppgav i administrator panelet.<br />";
 $admin_lang_pw_subject          				= "Pixelpost Passord Gjennopprettelse Beskjed";
 $admin_lang_pw_usertext         				= "Ditt brukernavn:";

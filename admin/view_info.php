@@ -41,7 +41,7 @@ if (isset($_GET['infoview']) AND $_GET['infoview']=='general' OR isset($_GET['in
 		$gd_info1 = gd_info();
 		$gd_info = $gd_info1['GD Version'];
 		if($gd_info == "")	$gd_info = "$admin_lang_info_gd";
-		else if ($gd_info1["JPG Support"]) $gd_info .= " $admin_lang_info_gd_jpg";
+		else if (!empty($gd_info1["JPEG Support"])) $gd_info .= " $admin_lang_info_gd_jpg";
 	}		// func exist
 
   $version = base64_decode($version);
@@ -50,9 +50,6 @@ if (isset($_GET['infoview']) AND $_GET['infoview']=='general' OR isset($_GET['in
   echo "<div class='jcaption'>$admin_lang_pixelpostinfo</div>
     <div class='content'>
     $admin_lang_pp_currversion $version<br />
-    $admin_lang_pp_version1 <script type=\"text/javascript\" src=\"http://www.pixelpost.org/service/version.js\"></script><script type=\"text/javascript\">if(curr_ver>installed_ver)document.write(message);else document.write('$admin_lang_pp_newest_ver');</script><p />
-    $admin_lang_pp_forum: <a href='http://forum.pixelpost.org/'>forum.pixelpost.org</a>
-    <br /><br /><a href='http://www.pixelpost.org/donate'><img alt='Click here to lend your support to Pixelpost' src='http://www.pixelpost.org/donate/image' border='0' /></a>
     </div>
     <p />
     <div class='jcaption'>$admin_lang_hostinfo</div>
@@ -198,7 +195,7 @@ echo "
     // only count referers from the last seven days
     gmdate("Y-m-d H:i:s",time()+(3600 * $cfgrow['timezone'])); // current date+time
     $from_date = mktime(0,0,0,gmdate("m",time()+(3600 * $cfgrow['timezone'])) ,gmdate("d",time()+(3600 * $cfgrow['timezone'])) -7,gmdate("Y",time()+(3600 * $cfgrow['timezone'])));
-    $from_date = strftime("%Y-%m-%d", $from_date);
+    $from_date = date("Y-m-d", $from_date);
     $from_date = "$from_date 00:00:00";
     $referer = "";
     $query = pp_query("select distinct referer from ".$pixelpost_db_prefix."visitors where (referer!='') AND (datetime>'$from_date')");

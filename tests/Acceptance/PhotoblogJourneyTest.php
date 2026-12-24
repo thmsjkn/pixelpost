@@ -77,6 +77,12 @@ final class PhotoblogJourneyTest extends TestCase
         $frontDom = Chromium::dumpDom($base . '/');
         $this->assertStringContainsString('Journey photo', $frontDom);
 
+        $browse = $this->http->request('GET', '/index.php?x=browse');
+        $this->assertSame(200, $browse['status']);
+        $this->assertStringContainsString('Journey photo', $browse['body']);
+        $this->assertStringContainsString('thumb_', $browse['body']);
+        $this->assertStringNotContainsString('Fatal error', $browse['body']);
+
         $categoryPage = $this->http->request('GET', '/admin/index.php?view=categories');
         $added = $this->http->request('POST', '/admin/index.php?view=categories&action=add', [
             'pp_csrf' => $this->http->csrfToken($categoryPage['body']),

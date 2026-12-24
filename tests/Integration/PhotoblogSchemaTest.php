@@ -31,12 +31,14 @@ final class PhotoblogSchemaTest extends TestCase
             $this->assertContains($table, $tables);
         }
 
-        $config = $pdo->query('SELECT admin, password, template, langfile, token FROM pixelpost_config LIMIT 1')->fetch(PDO::FETCH_ASSOC);
+        $config = $pdo->query('SELECT admin, password, template, langfile, token, daysafterlastpost, feed_enclosure FROM pixelpost_config LIMIT 1')->fetch(PDO::FETCH_ASSOC);
         $this->assertSame(InstallHarness::ADMIN_USER, $config['admin']);
         $this->assertTrue(password_verify(InstallHarness::ADMIN_PASS, $config['password']));
         $this->assertSame('simple', $config['template']);
         $this->assertSame('english', $config['langfile']);
         $this->assertSame('T', $config['token']);
+        $this->assertSame('1', (string) $config['daysafterlastpost']);
+        $this->assertSame('Y', $config['feed_enclosure']);
 
         $configFile = rtrim($GLOBALS['pixelpostTestConfig']['docroot'], '/') . '/includes/pixelpost.php';
         $this->assertFileExists($configFile);

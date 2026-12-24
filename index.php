@@ -277,7 +277,7 @@ if(!empty($language_full))
 {
 	// check if illegal characters are used
 	if (!pp_language_name_ok($language_full)) {
-		echo '<b>Error:</b><br />Pixelpost cannot include this file. If you need assistance in resolving this error please visit the <a href="http://www.pixelpost.org/forum/">Pixelpost Forum</a>.';
+		echo '<b>Error:</b><br />Pixelpost cannot include this file. Make sure that you have chosen a valid language in the adminpanel.';
 		pp_set_cookie('lang', '', time() - 3600, '/');
 		exit;
 	} else {

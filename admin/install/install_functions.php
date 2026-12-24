@@ -147,24 +147,40 @@ function isActive($var,$value){
  * Return all available language options for the language drop-down menu
  * @author: Dkozikowski
  */
+function pp_sort_language_names($langs){
+	usort($langs, function($a, $b) {
+		if ($a === 'english') {
+			return -1;
+		}
+		if ($b === 'english') {
+			return 1;
+		}
+		return strcasecmp($a, $b);
+	});
+	return $langs;
+}
+
 function langOptions($language){
 
 	$options = "";
 	$dir = "install/language/";
+	$langs = array();
 
 	if($handle = opendir($dir)) {
 		while (false !== ($file = readdir($handle))) {
 			if(is_file($dir.$file) && ($file != "index.html")) {
 				$file = pp_ereg_replace("install-lang-","",$file);
 				$file = pp_ereg_replace(".php","",$file);
-				$lang = ucfirst($file);
-
-				$selected = ($file == $language) ? ' selected="selected"' : '';
-
-				$options .= "<option value=\"$file\"$selected>$lang</option>\n";
+				$langs[] = $file;
 			}
 		}
 		closedir($handle);
+	}
+
+	foreach (pp_sort_language_names($langs) as $file) {
+		$lang = ucfirst($file);
+		$selected = ($file == $language) ? ' selected="selected"' : '';
+		$options .= "<option value=\"$file\"$selected>$lang</option>\n";
 	}
 	echo $options;
 }
@@ -176,6 +192,7 @@ function adminLangOptions($language,$admin_language){
 
 	$options = "";
 	$dir = "../language/";
+	$langs = array();
 
 	if($handle = opendir($dir)) {
 		while (false !== ($file = readdir($handle))) {
@@ -183,15 +200,16 @@ function adminLangOptions($language,$admin_language){
 			if(is_file($dir.$file) && ($file != "index.html") && $admin_pre == "admin-") {
 				$file = pp_ereg_replace("admin-lang-","",$file);
 				$file = pp_ereg_replace(".php","",$file);
-				$file = pp_ereg_replace("_"," ",$file);
-				$lang = ucwords($file);
-
-				$selected  = ($admin_language != "" && $file == $admin_language || $file == $language) ? ' selected="selected"' : '';
-
-				$options .= "<option value=\"$file\"$selected>$lang</option>\n";
+				$langs[] = $file;
 			}
 		}
 		closedir($handle);
+	}
+
+	foreach (pp_sort_language_names($langs) as $file) {
+		$lang = ucwords(pp_ereg_replace("_"," ",$file));
+		$selected  = ($admin_language != "" && $file == $admin_language || $file == $language) ? ' selected="selected"' : '';
+		$options .= "<option value=\"$file\"$selected>$lang</option>\n";
 	}
 	echo $options;
 }

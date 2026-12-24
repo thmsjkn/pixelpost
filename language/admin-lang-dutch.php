@@ -77,8 +77,7 @@ $admin_lang_pw_title            = "Herstellen Pixelpost Wachtwoord";
 
 $admin_lang_pw_wronguser        = "De gebruikersnaam die u opgeeft kom niet overeen met de ADMIN gebruiker voor Pixelpost.";
 $admin_lang_pw_back             =  "Terug naar het Administratie Paneel";
-$admin_lang_pw_noemail          = "U heeft geen email adres ingevoerd! \n<br />
-                                   Als u echt niet weet hoe dit moet, lat dan een bericht achter op <a href='http://forum.pixelpost.org/'>Pixelpost forum</a> waarna iemand u zal helpen.\n<br />";
+$admin_lang_pw_noemail          = "U heeft geen email adres ingevoerd! \n<br />";
 $admin_lang_pw_notsent          = "Niets verstuurd! \n<br /> De ingevoerde email adres komt niet overeen met het adres in het Administratie Paneel.<br />";
 $admin_lang_pw_subject          = "Herstellen Pixelpost Wachtwoord Bericht";
 $admin_lang_pw_usertext         = "Uw gebruikersnaam:";

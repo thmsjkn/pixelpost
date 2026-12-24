@@ -276,3 +276,37 @@ function pp_sql_identifier($name, array $allowed, $fallback)
 {
 	return in_array($name, $allowed, true) ? $name : $fallback;
 }
+
+/**
+ * Fresh 1.71 installs previously skipped the original 1.7.1 option columns
+ * because those ALTER statements lived in an unused later upgrade function.
+ */
+function pp_ensure_config_option_columns($prefix)
+{
+	$prefix = preg_replace('/[^A-Za-z0-9_]/', '', (string) $prefix);
+	if ($prefix === '') {
+		return;
+	}
+
+	$table = $prefix . 'config';
+	$exists = pp_query("SHOW TABLES LIKE '" . $table . "'");
+	if (!$exists || !pp_fetch_row($exists)) {
+		return;
+	}
+
+	$columns = array();
+	$result = pp_query('SHOW COLUMNS FROM `' . $table . '`');
+	if (!$result) {
+		return;
+	}
+	while ($row = pp_fetch_assoc($result)) {
+		$columns[] = $row['Field'];
+	}
+
+	if (!in_array('feed_enclosure', $columns, true)) {
+		pp_query("ALTER TABLE `{$table}` ADD `feed_enclosure` ENUM('Y', 'N') NOT NULL DEFAULT 'Y'");
+	}
+	if (!in_array('daysafterlastpost', $columns, true)) {
+		pp_query("ALTER TABLE `{$table}` ADD `daysafterlastpost` VARCHAR(3) NOT NULL DEFAULT '1'");
+	}
+}

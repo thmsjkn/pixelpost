@@ -76,8 +76,7 @@ $admin_lang_pw_title            				= "Recuperaci&oacute;n de clave";
 
 $admin_lang_pw_wronguser        				= "El usuario no es el administrador de PixelPost.";
 $admin_lang_pw_back             				=  "Volver al panel de control";
-$admin_lang_pw_noemail          				= "No has ingresado un eMail! \n<br />
-                                   				Si no recuerdas tu clave, env&iacute;a un mensaje en <a href='http://forum.pixelpost.org/'>Pixelpost forum</a> solicitando ayuda.\n<br />";
+$admin_lang_pw_noemail          				= "No has ingresado un eMail! \n<br />";
 $admin_lang_pw_notsent          				= "No se env&iacute;o nada! \n<br /> El e-Mail ingresado no coincide con la ingresade en el panel de administraci&oacute;n.<br />";
 $admin_lang_pw_subject          				= "Mensaje de recuperaci&oacute;n de clave de PixelPost";
 $admin_lang_pw_usertext         				= "Usuario:";

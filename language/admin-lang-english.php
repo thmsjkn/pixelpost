@@ -77,8 +77,7 @@ $admin_lang_pw_title            				= "Pixelpost Password Recovery";
 
 $admin_lang_pw_wronguser        				= "The username you have mentioned is not the same as the admin user of Pixelpost.";
 $admin_lang_pw_back             				=  "Back to admin page";
-$admin_lang_pw_noemail          				= "You did not mention email address at all! \n<br />
-                                   				If you have no clue about your password, leave a message in <a href='http://forum.pixelpost.org/'>Pixelpost forum</a> for help.\n<br />";
+$admin_lang_pw_noemail          				= "You did not mention email address at all! \n<br />";
 $admin_lang_pw_notsent          				= "Nothing send! \n<br /> The email address you have entered is not the email address you have set in the admin panel.<br />";
 $admin_lang_pw_subject          				= "Pixelpost Password Recovery Message";
 $admin_lang_pw_usertext         				= "Your User-Name:";

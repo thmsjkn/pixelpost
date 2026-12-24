@@ -644,6 +644,11 @@ function start_mysql($config_file = 'includes/pixelpost.php', $request_uri = 'fr
 			show_splash('The photoblog is not available.',$dir);
 		}
 	}
+
+	global $pixelpost_db_prefix;
+	if (!empty($pixelpost_db_prefix)) {
+		pp_ensure_config_option_columns($pixelpost_db_prefix);
+	}
 }
 
 /**

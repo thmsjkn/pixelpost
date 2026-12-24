@@ -76,9 +76,7 @@ $admin_lang_pw_title            = "Pixelpost密码恢复";
 
 $admin_lang_pw_wronguser	= "您输入的用户名与Pixelpost管理员名称不一致。";
 $admin_lang_pw_back             =  "返回管理页面";
-$admin_lang_pw_noemail          = "您没有输入电子邮件！\n<br />
-				   如果您真的记不起密码的话，发个信息到<a href='http://www.pixelpost.org/forum'>Pixelpost论坛</a>
-				   寻求帮助吧。\n<br />";
+$admin_lang_pw_noemail          = "您没有输入电子邮件！\n<br />";
 $admin_lang_pw_notsent          = "没有任何东西！ \n<br /> 您输入的电子邮件与管理面板设置的不一致。<br />";
 $admin_lang_pw_subject		= "Pixelpost密码恢复信息";
 $admin_lang_pw_usertext		= "您的用户名：";
