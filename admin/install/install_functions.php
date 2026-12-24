@@ -50,9 +50,11 @@ if(isset($_POST['language'])) {
  * Determine the correct language to use
  * @author: Dkozikowski
  */
-if(isset($_COOKIE['pp_install_lang'])){ $lang = $_COOKIE['pp_install_lang']; }else{ $lang = "english"; }
+if(isset($_COOKIE['pp_install_lang']) && pp_language_name_ok($_COOKIE['pp_install_lang'])){ $lang = $_COOKIE['pp_install_lang']; }else{ $lang = "english"; }
 
 if(isset($_POST['language'])) { $lang = pp_eregi_replace('[^a-zA-Z]+','',$_POST['language']); }
+
+if(!pp_language_name_ok($lang)) { $lang = "english"; }
 
 if(file_exists("install/language/install-lang-".$lang.".php")) {
 

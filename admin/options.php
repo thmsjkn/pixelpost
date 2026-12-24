@@ -954,9 +954,10 @@ if(isset($_GET['view']) AND $_GET['view'] == "options")
     	    $feed_type_select .= '<option value="'.$val.'"'.$sel.'>'.$opt.'</option>';
 	    }
 		
+$pp_form_action = pp_admin_href(array('optaction' => 'updateall'));
 echo <<<EOE
 		
-		<form method="post" action="{$_SERVER['PHP_SELF']}?{$_SERVER['QUERY_STRING']}&amp;optaction=updateall" accept-charset="UTF-8">
+		<form method="post" action="{$pp_form_action}" accept-charset="UTF-8">
 		
 		
 		<!-- Site Titles and URL -->
@@ -1281,9 +1282,10 @@ EOE;
     	    $calendar_select .= '<option value="'.$val.'"'.$sel.'>'.$opt.'</option>';
 	    }
 		
+$pp_form_action = pp_admin_href(array('optaction' => 'updatetemp'));
 echo <<<EOE
 		
-		<form method="post" name="templateopt" action="{$_SERVER['PHP_SELF']}?{$_SERVER['QUERY_STRING']}&amp;optaction=updatetemp" accept-charset="UTF-8">
+		<form method="post" name="templateopt" action="{$pp_form_action}" accept-charset="UTF-8">
 		
 		<!-- Template Options -->
 		
@@ -1408,9 +1410,10 @@ EOE;
 	        $usm_select .= '<option value="'.$i.'"'.(($i == $cfgrow['thumb_sharpening']) ? ' selected="selected"' : '').'>'.${'admin_lang_optn_thumb_sharp'.$i}.'</option>';
 		}
 		
+$pp_form_action = pp_admin_href(array('optaction' => 'updatethumb'));
 echo <<<EOE
 		
-		<form method="post" action="{$_SERVER['PHP_SELF']}?{$_SERVER['QUERY_STRING']}&amp;optaction=updatethumb" accept-charset="UTF-8">
+		<form method="post" action="{$pp_form_action}" accept-charset="UTF-8">
 		
 		<div class="jcaption">$admin_lang_optn_thumb_row</div>
 		
@@ -1499,9 +1502,10 @@ EOE;
     	
     	//show_anti_spam(); // Moved to advanced menu
     	
+$pp_form_action = pp_admin_href(array('optaction' => 'updateantispam'));
 echo <<<EOE
 
-    	<form method="post" action="{$_SERVER['PHP_SELF']}?{$_SERVER['QUERY_STRING']}&amp;optaction=updateantispam&" accept-charset="UTF-8">
+    	<form method="post" action="{$pp_form_action}" accept-charset="UTF-8">
     	
     	<div class="jcaption">$admin_lang_optn_token</div>
     	
@@ -1579,9 +1583,10 @@ EOE;
     	$decoded_pass = '';
 		$_POST['newadminpass'] = '';
 		
+$pp_form_action = pp_admin_href(array('optaction' => 'updateuser'));
 echo <<<EOE
 
-		<form method="post" action="{$_SERVER['PHP_SELF']}?{$_SERVER['QUERY_STRING']}&amp;optaction=updateuser" accept-charset="UTF-8">
+		<form method="post" action="{$pp_form_action}" accept-charset="UTF-8">
 		
 		<!-- Username / Pass Options -->
 		
@@ -1729,7 +1734,7 @@ EOE;
 		
 				
 echo <<<EOE
-		<form method="post" action="{$_SERVER['PHP_SELF']}?view=options&amp;advancedview=general&amp;optaction=updateadv_gen" accept-charset="UTF-8">
+		<form method="post" action="index.php?view=options&amp;advancedview=general&amp;optaction=updateadv_gen" accept-charset="UTF-8">
 		
 		<!-- Image and Thumbnail Paths -->
 		
@@ -1875,7 +1880,7 @@ EOE;
 		}
 	
 echo <<<EOE
-		<form method="post" action="{$_SERVER['PHP_SELF']}?view=options&amp;advancedview=localization&amp;optaction=updateadv_local" accept-charset="UTF-8">
+		<form method="post" action="index.php?view=options&amp;advancedview=localization&amp;optaction=updateadv_local" accept-charset="UTF-8">
 			
 			<!-- LOCALIZATION -->
 			
@@ -1931,7 +1936,7 @@ EOE;
 	{
 	
 		echo '
-		<form method="post" action="'.$_SERVER['PHP_SELF'].'?view=options&amp;advancedview=antispam&amp;optaction=updateadv_spam" accept-charset="UTF-8">';
+		<form method="post" action="index.php?view=options&amp;advancedview=antispam&amp;optaction=updateadv_spam" accept-charset="UTF-8">';
 			show_anti_spam();
 echo <<<EOE
 			<div class="jcaption">$admin_lang_optn_update</div>
@@ -1982,9 +1987,10 @@ function options_anti_spam_html($additional_msg)
 	global $admin_lang_spam_blacklist_text,$admin_lang_spam_htaccess_text,$admin_lang_spam_check_comm;
 	global $admin_lang_spam_del_bad_comm,$admin_lang_spam_del_bad_ref,$admin_lang_spam_updateblacklist;
 
-	$mod_list	= get_moderation_banlist();
-	$black_list	= get_blacklist();
-	$ref_list	= get_ref_ban_list();
+	$mod_list	= pp_h(get_moderation_banlist());
+	$black_list	= pp_h(get_blacklist());
+	$ref_list	= pp_h(get_ref_ban_list());
+	$additional_msg = str_replace('&lt;br/&gt;', '<br/>', pp_h($additional_msg));
 
 	$query	= "SELECT `acceptable_num_links` FROM `{$pixelpost_db_prefix}banlist` LIMIT 1";
 	$result	= pp_query($query)or die( pp_db_error());
@@ -2049,6 +2055,7 @@ function options_anti_spam_html($additional_msg)
 EOE;
 		if( isset( $_POST['banlistupdate']))
 		{
+			$htaccess = pp_h($htaccess);
 			$html .=
 <<<EOE
 			<div id="htaccess-deny" >

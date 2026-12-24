@@ -169,24 +169,21 @@ if (!isset($_GET['view']) or $_GET['view'] == '')
             $to_echo = '';
             if ($show_thumbnail_creation_page)
             {
-                $to_echo = "<div id='caption'>$admin_lang_ni_posted: $headline</div>
-		 			<div class='content'>$body<br/>
+                $to_echo = "<div id='caption'>$admin_lang_ni_posted: " . pp_h($headline) . "</div>
+		 			<div class='content'>" . pp_h($body) . "<br/>
 		 			$datetime<br/><a href=\"" . PHP_SELF . "?view=images&id=$theid\">[$admin_lang_imgedit_edit]</a><p>";
             } else
             {
                 if ($cfgrow['crop'] != '12c')
                 {
-                    $host = $_SERVER['HTTP_HOST'];
-                    $uri = rtrim(dirname($_SERVER['PHP_SELF']), '/\\');
-                    $extra = 'index.php?view=images';
-                    echo '<meta http-equiv="refresh" content="0;url=http://' . $host . $uri . "/" . $extra . '" />';
+                    echo '<meta http-equiv="refresh" content="0;url=index.php?view=images" />';
                 }
             }
             // Check if the '12c' is selected as the crop then add 3 buttons to the page '+', '-', and 'crop'
             if ($cfgrow['crop'] == '12c')
             {
                 $to_echo .= "$admin_lang_ni_crop_nextstep<br/>
-						 <input type='button' name='Submit1' value='" . $txt['cropimage'] . "' onclick=\"cropCheck('def','" . $filnamn . "');\"/>
+						 <input type='button' name='Submit1' value='" . pp_h($txt['cropimage']) . "' onclick=\"cropCheck('def'," . json_encode($filnamn) . ");\"/>
 						 <input type='button' name='Submit3' value='" . $txt['smaller'] . "' onmousedown=\"cropZoom('in');\" onmouseup='stopZoom();'/>
 						 <input type='button' name='Submit4' value='" . $txt['bigger'] . "' onmousedown=\"cropZoom('out');\" onmouseup='stopZoom();'/>
 						 <br/> ";
@@ -209,7 +206,7 @@ if (!isset($_GET['view']) or $_GET['view'] == '')
                     {
                         // set the size of the crop frame according to the uploaded image
                         setsize_cropdiv($filnamn);
-                        $for_echo = "<img src='" . $cfgrow['imagepath'] . $filnamn . "' id='myimg'/>
+                        $for_echo = "<img src='" . pp_h($cfgrow['imagepath'] . $filnamn) . "' id='myimg'/>
 							<div id='cropdiv'>
 							<table width='100%' height='100%' border='1' cellpadding='0' cellspacing='0' bordercolor='#000000'>
 							<tr><td><img src='" . $spacer . "'/></td></tr>
@@ -253,10 +250,10 @@ if (!isset($_GET['view']) or $_GET['view'] == '')
    <input name="userfile" type="file" size="76"/><p/>
 	<?php echo $admin_lang_ni_image_title; ?>&nbsp;&nbsp;&nbsp;
    <input type="text" name="headline" style="width:550px;" value="<?php if (isset($status) && $status != 'ok')
-            echo $_POST['headline']; ?>"/><p/>
+            echo pp_h(pp_post_text('headline')); ?>"/><p/>
 	<?php echo $admin_lang_ni_tags; ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
    <input type="text" name="tags" style="width:550px;" value="<?php if (isset($status) && $status != 'ok')
-            echo $_POST['tags']; ?>"/><br/>
+            echo pp_h(pp_post_text('tags')); ?>"/><br/>
    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<?php echo $admin_lang_ni_tags_desc; ?><p/>
   	<?php
         eval_addon_admin_workspace_menu('new_image_form_def_lang');
@@ -293,7 +290,7 @@ if (!isset($_GET['view']) or $_GET['view'] == '')
     <p/>
 	<div style="text-align:center;">
     <textarea name="body" style="width:97%;height:100px;" rows="" cols=""><?php if (isset($status) && $status != 'ok')
-            echo $_POST['body']; ?></textarea><p/>
+            echo pp_h(pp_post_text('body')); ?></textarea><p/>
 	</div>
     </div>
     <div class='jcaption'>

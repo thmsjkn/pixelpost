@@ -40,11 +40,15 @@ pp_db_error();
 // if the user selected '12c' as the cropping tool
 if(isset($_GET['x']) AND $_GET['x'] == '12cropthumb')
 {
-    $w    = $_GET['sw'];
-    $h    = $_GET['sh'];
-    $dw   = $_GET['dw'];
-    $dh   = $_GET['dh'];
-    $file = $_GET['filename'];
+    $w    = isset($_GET['sw']) ? (int) $_GET['sw'] : 0;
+    $h    = isset($_GET['sh']) ? (int) $_GET['sh'] : 0;
+    $dw   = isset($_GET['dw']) ? (int) $_GET['dw'] : 0;
+    $dh   = isset($_GET['dh']) ? (int) $_GET['dh'] : 0;
+    $file = isset($_GET['filename']) ? pp_safe_image_basename($_GET['filename']) : '';
+    if ($file === '') {
+        echo 'Some error in 12crop: thumb is not created!';
+        exit;
+    }
 
     if(createthumbnail_12crop($w,$h,$dw,$dh,$file))
     {
@@ -97,7 +101,14 @@ function setsize_cropdiv($file)
     
     define('IMAGE_BASE', rtrim($cfgrow['imagepath'],"/"));
     
+    $file = pp_safe_image_basename($file);
+    if ($file === '') {
+        return false;
+    }
     $image_path = IMAGE_BASE."/".$file;
+    if (!is_file($image_path) || !pp_path_is_inside($image_path, IMAGE_BASE)) {
+        return false;
+    }
     $img = null;
     $ext_exp = explode('.', $image_path);
     $ext_end = end($ext_exp);
@@ -156,7 +167,14 @@ function createthumbnail_12crop($w,$h,$dw,$dh,$file)
     $tmp_img = imagecreatetruecolor($max_width,$max_height);
     
     define('IMAGE_BASE', rtrim($cfgrow['imagepath'],"/"));
+    $file = pp_safe_image_basename($file);
+    if ($file === '') {
+        return false;
+    }
     $image_path = IMAGE_BASE."/".$file;
+    if (!is_file($image_path) || !pp_path_is_inside($image_path, IMAGE_BASE)) {
+        return false;
+    }
     $img = null;
     $ext_exp = explode('.', $image_path);
     $ext_end = end($ext_exp);

@@ -56,7 +56,7 @@ function lib_obj(obj,nest)
   if(!bw.bw) return lib_message('Old browser')
   nest=(!nest) ? "":'document.'+nest+'.'
   this.evnt=bw.dom? document.getElementById(obj):
-    bw.ie4?document.all[obj]:bw.ns4?eval(nest+"document.layers." +obj):0;
+    bw.ie4?document.all[obj]:0;
   if(!this.evnt) return lib_message('The layer does not exist ('+obj+')'
     +'- \nIf your using Netscape please check the nesting of your tags!')
   this.css=bw.dom||bw.ie4?this.evnt.style:this.evnt;
@@ -78,7 +78,7 @@ function lib_obj(obj,nest)
   this.cr=this.css.clip.right||this.c[1]||this.w||0
   this.cb=this.css.clip.bottom||this.c[2]||this.h||0;
   this.cl=this.css.clip.left||this.c[3]||0
-  this.obj = obj + "Object"; eval(this.obj + "=this")
+  this.obj = obj + "Object"; window[this.obj] = this
   return this
 }
 
@@ -129,8 +129,9 @@ function lib_dd(){
 }
 lib_obj.prototype.dragdrop = function(obj){
   if(!dd_is_active) lib_dd()
-  this.evnt.onmouseover=new Function("lib_dd_over("+this.obj+")")
-  this.evnt.onmouseout=new Function("dd_mobj=0")
+  var self = this;
+  this.evnt.onmouseover=function(){ lib_dd_over(self); }
+  this.evnt.onmouseout=function(){ dd_mobj=0; }
   if(obj) this.ddobj=obj
 }
 lib_obj.prototype.nodragdrop = function(){

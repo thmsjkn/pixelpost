@@ -162,3 +162,32 @@ function pp_date_format_ok($format)
 {
 	return is_string($format) && $format !== '' && strlen($format) <= 30 && preg_match('/^[A-Za-z0-9 :\\/_.,-]+$/', $format) === 1;
 }
+
+function pp_addon_filename_ok($name)
+{
+	return is_string($name) && preg_match('/^[A-Za-z0-9_]+$/', $name) === 1;
+}
+
+function pp_admin_url(array $extra = array())
+{
+	$params = array();
+	$query = isset($_SERVER['QUERY_STRING']) ? (string) $_SERVER['QUERY_STRING'] : '';
+	if ($query !== '') {
+		parse_str($query, $params);
+	}
+	foreach ($extra as $key => $value) {
+		$params[$key] = $value;
+	}
+	$built = http_build_query($params, '', '&');
+	return 'index.php' . ($built !== '' ? '?' . $built : '');
+}
+
+function pp_admin_href(array $extra = array())
+{
+	return pp_h(pp_admin_url($extra));
+}
+
+function pp_post_text($key)
+{
+	return (isset($_POST[$key]) && is_string($_POST[$key])) ? $_POST[$key] : '';
+}

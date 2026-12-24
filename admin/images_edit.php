@@ -231,12 +231,12 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
                     $filtyp = $_FILES['userfile']['type'];
                     $filstorlek = $_FILES['userfile']['size'];
                     $status = "ok";
-                    createthumbnail($oldfilename);
+                    createthumbnail(pp_safe_image_basename($oldfilename));
                     //Get the exif data so we can store it.
                     include_once ('../includes/functions_exif.php');
                     $exif_info_db = serialize_exif($uploadfile);
                     $update = sql_query("update " . $pixelpost_db_prefix . "pixelpost set exif_info=? where id=?", array($exif_info_db, (int) $getid));
-                    $file_reupload_str = '<br/>' . $admin_lang_imgedit_file . '<b>' . $oldfilename . '</b> ' . $admin_lang_imgedit_file_isuploaded;
+                    $file_reupload_str = '<br/>' . $admin_lang_imgedit_file . '<b>' . pp_h(pp_safe_image_basename($oldfilename)) . '</b> ' . $admin_lang_imgedit_file_isuploaded;
                     // NEW WORKSPACE ADDED
                     eval_addon_admin_workspace_menu('image_reupload_succesful');
                 } else
@@ -278,7 +278,7 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
 
 
         echo "<div class='jcaption'>$admin_lang_imgedit_update</div>
-      <div class='content confirm'>$admin_lang_done $admin_lang_imgedit_updated #" . $getid . ". " . $file_reupload_str . "</div><p />";
+      <div class='content confirm'>$admin_lang_done $admin_lang_imgedit_updated #" . (int) $getid . ". " . $file_reupload_str . "</div><p />";
     }
 
     echo "<div id='caption'><b>$admin_lang_images</b></div>";
@@ -419,10 +419,12 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
 
         if (isset($_SESSION['numimg_pp']) and $_SESSION['numimg_pp'] == 0 or !isset($_SESSION['numimg_pp']))
             $_SESSION['numimg_pp'] = 10;
-        elseif (isset($_POST['numimg_pp']) && $_POST['numimg_pp'] > 0)
+        elseif (isset($_POST['numimg_pp']) && (int) $_POST['numimg_pp'] > 0)
         {
-            $_SESSION['numimg_pp'] = ($pixelpost_photonumb < $_POST['numimg_pp'] && $pixelpost_photonumb > 0) ? $pixelpost_photonumb : $_POST['numimg_pp'];
+            $requested = (int) $_POST['numimg_pp'];
+            $_SESSION['numimg_pp'] = ($pixelpost_photonumb < $requested && $pixelpost_photonumb > 0) ? $pixelpost_photonumb : $requested;
         }
+        $_SESSION['numimg_pp'] = (int) $_SESSION['numimg_pp'];
 
         $currntpg = ceil($page / $_SESSION['numimg_pp']) + 1;
         // calculate the number of pages
@@ -434,14 +436,15 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
         $query = pp_query("select * from " . $pixelpost_db_prefix . "categories order by name");
         while (list($id, $name) = pp_fetch_row($query))
         {
-            $selectfcats .= "<option value='$id'" . ($id == $selectfcat ? ' selected=\"selected\"' : '') . ">" . pullout($name) . "</option>\n";
+            $selectfcats .= "<option value='" . (int) $id . "'" . ($id == $selectfcat ? ' selected=\"selected\"' : '') . ">" . pp_h(pullout($name)) . "</option>\n";
         }
         // the query for the select by tag statement
         $selectftags = "<option value='' selected=\"selected\">All</option>\n";
         $query = pp_query("select distinct tag from " . $pixelpost_db_prefix . "tags WHERE tag NOT LIKE '' order by tag");
         while (list($tag) = pp_fetch_row($query))
         {
-            $selectftags .= "<option value='$tag'" . ($tag == $selectftag ? ' selected=\"selected\"' : '') . ">" . $tag . "</option>\n";
+            $tag_h = pp_h($tag);
+            $selectftags .= "<option value='" . $tag_h . "'" . ($tag == $selectftag ? ' selected=\"selected\"' : '') . ">" . $tag_h . "</option>\n";
         }
         // the query for the select by alt_tag statement
         if ($cfgrow['altlangfile'] != 'Off')
@@ -450,7 +453,8 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
             $query = pp_query("select distinct alt_tag from " . $pixelpost_db_prefix . "tags WHERE alt_tag NOT LIKE '' order by alt_tag");
             while (list($alt_tag) = pp_fetch_row($query))
             {
-                $selectfalttags .= "<option value='$alt_tag'" . ($alt_tag == $selectfalttag ? ' selected=\"selected\"' : '') . ">" . $alt_tag . "</option>\n";
+                $alt_tag_h = pp_h($alt_tag);
+                $selectfalttags .= "<option value='" . $alt_tag_h . "'" . ($alt_tag == $selectfalttag ? ' selected=\"selected\"' : '') . ">" . $alt_tag_h . "</option>\n";
             }
         }
         // the query for the select by month statement
@@ -458,7 +462,8 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
         $query = pp_query("select distinct DATE_FORMAT(datetime, '%Y-%m') as fmonth from " . $pixelpost_db_prefix . "pixelpost order by datetime desc");
         while (list($fmonth) = pp_fetch_row($query))
         {
-            $selectfmons .= "<option value='$fmonth'" . ($fmonth == $selectfmon ? ' selected=\"selected\"' : '') . ">" . $fmonth . "</option>\n";
+            $fmonth_h = pp_h($fmonth);
+            $selectfmons .= "<option value='" . $fmonth_h . "'" . ($fmonth == $selectfmon ? ' selected=\"selected\"' : '') . ">" . $fmonth_h . "</option>\n";
         }
         $langs = 'admin_lang_' . $cfgrow['langfile'];
         $langs = ${$langs};
@@ -493,33 +498,33 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
 			</tr>";
         }
         echo "<tr>
-		<td align='right'><strong>$admin_lang_show " . ucfirst($admin_lang_ni_month) . ":&nbsp;</strong></td>
-		<td><select name='selectfmon'>$selectfmons</select></td>
-		<td><input class='cmnt-buttons' type='submit' name='filtermon' value='$admin_lang_go' /></td>
+		<td align='right'><strong>" . $admin_lang_show . " " . ucfirst($admin_lang_ni_month) . ":&nbsp;</strong></td>
+		<td><select name='selectfmon'>" . $selectfmons . "</select></td>
+		<td><input class='cmnt-buttons' type='submit' name='filtermon' value='" . $admin_lang_go . "' /></td>
 		</tr>
 		<tr>
-		<td align='right' height='50'><strong>$admin_lang_show ID:&nbsp;</strong></td>
-		<td><input type='text' size='6' name='findfid' value='$findfid' /></td>
-		<td><input class='cmnt-buttons' type='submit' name='findid' value='$admin_lang_go' /></td>
+		<td align='right' height='50'><strong>" . $admin_lang_show . " ID:&nbsp;</strong></td>
+		<td><input type='text' size='6' name='findfid' value='" . pp_h($findfid) . "' /></td>
+		<td><input class='cmnt-buttons' type='submit' name='findid' value='" . $admin_lang_go . "' /></td>
 		</tr>
 		</table></form></div></div>";
 
         //the filter stuff for showing the correct browse pages
         if (isset($selectfcat) and $selectfcat != '')
         {
-            $getfstring = '&amp;selectfcat=' . $selectfcat;
+            $getfstring = '&amp;selectfcat=' . rawurlencode((string) $selectfcat);
         } else
             if (isset($selectftag) and $selectftag != '')
             {
-                $getfstring = '&amp;selectftag=' . $selectftag;
+                $getfstring = '&amp;selectftag=' . rawurlencode((string) $selectftag);
             } else
                 if (isset($selectfalttag) and $selectfalttag != '')
                 {
-                    $getfstring = '&amp;selectfalttag=' . $selectfalttag;
+                    $getfstring = '&amp;selectfalttag=' . rawurlencode((string) $selectfalttag);
                 } else
                     if (isset($selectfmon) and $selectfmon != '')
                     {
-                        $getfstring = '&amp;selectfmon=' . $selectfmon;
+                        $getfstring = '&amp;selectfmon=' . rawurlencode((string) $selectfmon);
                     } else
                     {
                         $getfstring = '';
@@ -528,7 +533,7 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
                     echo "<div class=\"jcaption\"><strong><span id=\"photonumb\">$pixelpost_photonumb</span>$admin_lang_imgedit_title2" . $_SESSION['numimg_pp'] . "$admin_lang_imgedit_title3$currntpg$admin_lang_imgedit_title4$num_img_pages</strong>
 		</div>
 		<div class=\"content\">
-		<form method=\"post\" name=\"manageposts\" id=\"manageposts\"  accept-charset=\"UTF-8\" action=\"index.php?view=images&amp;page=$page$getfstring\">
+		<form method=\"post\" name=\"manageposts\" id=\"manageposts\"  accept-charset=\"UTF-8\" action=\"index.php?view=images&amp;page=" . (int) $page . "$getfstring\">
 			<input class=\"cmnt-buttons\" type=\"button\" onclick=\"checkAll(document.getElementById('manageposts')); return false; \" value=\"$admin_lang_cmnt_check_all\" name=\"chechallbox\" />
 			<input class=\"cmnt-buttons\" type=\"button\" onclick=\"invertselection(document.getElementById('manageposts')); return false; \" value=\"$admin_lang_cmnt_invert_checks\" name=\"invcheckbox\" />
 			<input class=\"cmnt-buttons\" type=\"submit\" name=\"submitdelete\" value=\"$admin_lang_cmnt_del_selected\" onclick=\"return (confirm('Delete all selected images? \\n  \'Cancel\' to stop, \'OK\' to delete.')) ? document.getElementById('manageposts').action='" . PHP_SELF . "?view=images&amp;action=massdelete' : false;\"/>
@@ -636,8 +641,9 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
 
         while (list($id, $datetime, $headline, $body, $image, $category, $alt_headline) = pp_fetch_row($images))
         {
-            $headline = pullout($headline);
-            $alt_headline = pullout($alt_headline);
+            $headline = pp_h(pullout($headline));
+            $alt_headline = pp_h(pullout($alt_headline));
+            $image_h = pp_h($image);
             # 		$headline = htmlentities($headline);
 
             list($local_width, $local_height, $type, $attr) = getimagesize($cfgrow['imagepath'] . $image);
@@ -653,7 +659,7 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
                 $checked = '';
             }
 
-            echo "<li><a href=\"../index.php?showimage=$id\"><img src=\"" . $cfgrow['thumbnailpath'] . "thumb_$image\" align=\"left\" hspace=\"3\" alt=\"Click to go to image\" /></a>
+            echo "<li><a href=\"../index.php?showimage=$id\"><img src=\"" . $cfgrow['thumbnailpath'] . "thumb_$image_h\" align=\"left\" hspace=\"3\" alt=\"Click to go to image\" /></a>
 				<input type=\"checkbox\" class=\"images-checkbox\" name=\"moderate_image_boxes[]\" value=\"$id\" $checked />
 				<strong><a href=\"" . PHP_SELF . "?view=images&amp;id=$id\">[$admin_lang_imgedit_edit]</a> <a href=\"../index.php?showimage=$id\" target=\"_blank\">[$admin_lang_imgedit_preview]</a> <a onclick=\"return confirmDeleteImg()\" href=\"" . PHP_SELF . "?view=images&amp;x=delete&amp;imageid=$id\">[$admin_lang_imgedit_delete]</a></strong><br/>
 				<strong>#$id<br/>
@@ -662,7 +668,7 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
             {
                 echo "<strong>$altlangs $admin_lang_imgedit_alttitle</strong> $alt_headline<br/>";
             }
-            echo "<strong>$admin_lang_imgedit_file_name</strong> $image<br/>
+            echo "<strong>$admin_lang_imgedit_file_name</strong> $image_h<br/>
 				<strong>$admin_lang_imgedit_dimensions</strong> $local_width x $local_height, $fs KB<br/>
 				<strong>$admin_lang_imgedit_tbpublished</strong> $datetime<br/>";
 
@@ -672,7 +678,7 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
 
             while (list($category_name) = pp_fetch_row($category_list))
             {
-                $category_name = pullout($category_name);
+                $category_name = pp_h(pullout($category_name));
                 echo "[$category_name]";
             }
 
@@ -680,11 +686,11 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
 
             // tags
             echo "<strong>$langs $admin_lang_ni_tags:</strong> ";
-            echo list_tags_edit($id);
+            echo pp_h(list_tags_edit($id));
             if ($cfgrow['altlangfile'] != 'Off')
             {
                 echo "<br/><strong>$altlangs $admin_lang_ni_tags:</strong> ";
-                echo list_tags_edit($id, "alt_");
+                echo pp_h(list_tags_edit($id, "alt_"));
             }
             echo "<br/>";
             // added workspace requested by KArin on the forums
@@ -704,7 +710,7 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
 
         if (isset($_GET['page']))
         {
-            $page = '&amp;page=' . $_GET['page'];
+            $page = '&amp;page=' . (int) $_GET['page'];
         } else
         {
             $page = '';
@@ -724,11 +730,11 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
         $imagerow = sql_array("SELECT * FROM " . $pixelpost_db_prefix . "pixelpost where id=?", array((int) $getid));
         $headline = pullout($imagerow['headline']);
         $headline = htmlspecialchars($headline, ENT_QUOTES);
-        $body = pullout($imagerow['body']);
+        $body = pp_h(pullout($imagerow['body']));
 
         $alt_headline = pullout($imagerow['alt_headline']);
         $alt_headline = htmlspecialchars($alt_headline, ENT_QUOTES);
-        $alt_body = pullout($imagerow['alt_body']);
+        $alt_body = pp_h(pullout($imagerow['alt_body']));
 
         $image = $imagerow['image'];
         // fetch the categories
@@ -761,10 +767,10 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
 
         if (isset($_GET['imagesview']) and $_GET['imagesview'] == 'edit' or isset($_GET['imagesview']) and $_GET['imagesview'] == '' or !isset($_GET['imagesview']))
         {
-            $tags = list_tags_edit($_GET['id']);
+            $tags = pp_h(list_tags_edit($_GET['id']));
 
             if ($cfgrow['altlangfile'] != 'Off')
-                $alt_tags = list_tags_edit($_GET['id'], "alt_");
+                $alt_tags = pp_h(list_tags_edit($_GET['id'], "alt_"));
 
             echo "
 			<form method='post' action='" . PHP_SELF . "?view=images&amp;x=update&amp;imageid=" . $getid . "&amp;page=" . $_SESSION['page_pp'] . "' enctype='multipart/form-data' accept-charset='UTF-8'>";
@@ -772,7 +778,7 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
 			<div class='jcaption'>$admin_lang_imgedit_reupimg</div>
 			<div class='content'>
 				<input name='userfile' type='file' size='60'/>
-        		<input name='oldfilename' type = 'hidden' value='$image' />
+        		<input name='oldfilename' type = 'hidden' value='" . pp_h($image) . "' />
 			</div>
 			<div class='jcaption'>$admin_lang_imgedit_title</div>
 			<div class='content'>

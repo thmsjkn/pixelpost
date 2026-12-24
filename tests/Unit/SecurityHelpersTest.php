@@ -50,4 +50,26 @@ final class SecurityHelpersTest extends TestCase
         $this->assertTrue(pp_path_is_inside($import, $import));
         $this->assertFalse(pp_path_is_inside(dirname(__DIR__, 2) . '/includes', $import));
     }
+
+    public function testAdminUrlRebuildEscapesQueryAndAddonNames(): void
+    {
+        $_SERVER['QUERY_STRING'] = 'view=comments&show=<script>alert(1)</script>&page=2';
+        $href = pp_admin_href(array('action' => 'delete', 'delid' => 7));
+        $this->assertStringStartsWith('index.php?', $href);
+        $this->assertStringNotContainsString('<script>', $href);
+        $this->assertStringNotContainsString('alert(1)', $href);
+        $this->assertStringContainsString('action=delete', $href);
+        $this->assertStringContainsString('delid=7', $href);
+        $this->assertStringContainsString('view=comments', $href);
+
+        $this->assertTrue(pp_addon_filename_ok('admin_ping'));
+        $this->assertFalse(pp_addon_filename_ok('../admin_ping'));
+        $this->assertFalse(pp_addon_filename_ok('admin_ping.php'));
+        $this->assertFalse(pp_addon_filename_ok('"><script>'));
+        $this->assertSame('', pp_post_text('missing'));
+        $_POST['headline'] = '<b>Title</b>';
+        $this->assertSame('<b>Title</b>', pp_post_text('headline'));
+        $this->assertSame('&lt;b&gt;Title&lt;/b&gt;', pp_h(pp_post_text('headline')));
+        unset($_POST['headline'], $_SERVER['QUERY_STRING']);
+    }
 }

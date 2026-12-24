@@ -141,10 +141,12 @@ if(isset($_GET['view']) AND $_GET['view'] == "comments") {
 				{
 					$_SESSION['numimg_pp'] = 10;
 				}
-				elseif (isset($_POST['numimg_pp']) && $_POST['numimg_pp'] > 0)
+				elseif (isset($_POST['numimg_pp']) && (int) $_POST['numimg_pp'] > 0)
 				{
-					$_SESSION['numimg_pp'] = ($pixelpost_commentnumb < $_POST['numimg_pp'] && $pixelpost_commentnumb > 0)?$pixelpost_commentnumb:$_POST['numimg_pp'];
+					$requested = (int) $_POST['numimg_pp'];
+					$_SESSION['numimg_pp'] = ($pixelpost_commentnumb < $requested && $pixelpost_commentnumb > 0)?$pixelpost_commentnumb:$requested;
 				}
+				$_SESSION['numimg_pp'] = (int) $_SESSION['numimg_pp'];
 
         $currntpg = ceil($page/$_SESSION['numimg_pp'])+1;
        	// calculate the number of pages
@@ -160,7 +162,7 @@ if(isset($_GET['view']) AND $_GET['view'] == "comments") {
 				<span id=\"smaller\">$admin_lang_cmnt_massdelete_text</span></div>
 				<div class=\"content\">
 
-				<form method=\"post\" name=\"managecomments\" id=\"managecomments\" action=\"".$_SERVER['PHP_SELF']."?".$_SERVER['QUERY_STRING']."\" accept-charset=\"UTF-8\">
+				<form method=\"post\" name=\"managecomments\" id=\"managecomments\" action=\"".pp_admin_href()."\" accept-charset=\"UTF-8\">
 
 				<!-- Moderation Buttons! -->
 				<!-- all boxes -->
@@ -168,23 +170,19 @@ if(isset($_GET['view']) AND $_GET['view'] == "comments") {
 				<!-- invert checkbox -->
         <input class=\"cmnt-buttons\" type=\"button\" onclick=\"invertselection(document.getElementById('managecomments')); return false; \" value=\"$admin_lang_cmnt_invert_checks\" name=\"invcheckbox\" />
 				<!-- delete selected -->
-				<input class=\"cmnt-buttons\" type=\"submit\" name=\"submitdelete\" value=\"$admin_lang_cmnt_del_selected\" onclick=\"
-				document.getElementById('managecomments').action='".$_SERVER['PHP_SELF']."?".$_SERVER['QUERY_STRING']."&amp;action=massdelete'
+				<input class=\"cmnt-buttons\" type=\"submit\" name=\"submitdelete\" value=\"$admin_lang_cmnt_del_selected\" formaction=\"".pp_admin_href(array('action' => 'massdelete'))."\" onclick=\"
 				return confirm('Delete all selected comments? \\n  \'Cancel\' to stop, \'OK\' to delete.')
 				\"/>
 				<!-- report as spam -->
-				<input class=\"cmnt-buttons\" type=\"submit\" name=\"submitdelete\" value=\"$admin_lang_cmnt_rep_spam\" onclick=\"
-				document.getElementById('managecomments').action='".$_SERVER['PHP_SELF']."?".$_SERVER['QUERY_STRING']."&amp;action=spamdelete' \"/>";
+				<input class=\"cmnt-buttons\" type=\"submit\" name=\"submitdelete\" value=\"$admin_lang_cmnt_rep_spam\" formaction=\"".pp_admin_href(array('action' => 'spamdelete'))."\" />";
 				
 			  if (isset($_GET['show']) AND $_GET['show'] == 'masked'){ 
 				echo "<br /><br /><!-- publish selected comments -->
-				<input class=\"cmnt-buttons\"type=\"submit\" name=\"submitpublish\" value=\"$admin_lang_cmnt_publish_sel\" onclick=\"
-							document.getElementById('managecomments').action='".$_SERVER['PHP_SELF']."?".$_SERVER['QUERY_STRING']."&amp;action=masspublish' \" />";
+				<input class=\"cmnt-buttons\"type=\"submit\" name=\"submitpublish\" value=\"$admin_lang_cmnt_publish_sel\" formaction=\"".pp_admin_href(array('action' => 'masspublish'))."\" />";
 				}
 				if ($moderate_where == " and publish='yes' "){
 				echo "<br /><br /><!-- unpublish selected comments -->
-				<input class=\"cmnt-buttons\" type=\"submit\" name=\"submitunpublish\" value=\"$admin_lang_cmnt_unpublish_sel\" onclick=\"
-				document.getElementById('managecomments').action='".$_SERVER['PHP_SELF']."?".$_SERVER['QUERY_STRING']."&amp;action=massunpublish' \" />";
+				<input class=\"cmnt-buttons\" type=\"submit\" name=\"submitunpublish\" value=\"$admin_lang_cmnt_unpublish_sel\" formaction=\"".pp_admin_href(array('action' => 'massunpublish'))."\" />";
 				}
 				
 
@@ -221,9 +219,17 @@ if(isset($_GET['view']) AND $_GET['view'] == "comments") {
 		}
        	$name = pullout($row['name']);
         $url = pullout($row['url']);
-        if(strpos($url,'http://')===FALSE)	$url = 'http://' . $url;
+        if ($url !== '' && strpos($url, 'http://') === FALSE && strpos($url, 'https://') === FALSE) {
+			$url = 'http://' . $url;
+		}
+        if ($url === '' || !preg_match('#^https?://#i', $url)) {
+			$url = '#';
+		} else {
+			$url = pp_h($url);
+		}
 				$image = $row['image'];
-				$parent_id = $row['parent_id'];
+				$image_h = pp_h($image);
+				$parent_id = (int) $row['parent_id'];
 				$ip = $row['ip'];
 				$email = $row['email'];
 				$datetime = $row['datetime'];
@@ -241,7 +247,7 @@ if(isset($_GET['view']) AND $_GET['view'] == "comments") {
 				}
 				echo "
 				<li class='$comment_row_class' ><a href='../index.php?showimage=".$parent_id."'>
-				<img src='".$cfgrow['thumbnailpath']."thumb_$image' alt='$image' /></a>
+				<img src='".$cfgrow['thumbnailpath']."thumb_$image_h' alt='$image_h' /></a>
 
 				$admin_lang_cmnt_name <a target=\"_blank\" href=\"$url\">$name</a>
 				$admin_lang_cmnt_email $email <br />$admin_lang_cmnt_comment
@@ -256,7 +262,7 @@ if(isset($_GET['view']) AND $_GET['view'] == "comments") {
 				 echo "<i>$admin_lang_cmnt_commenter $datetime. $admin_lang_cmnt_ip  $ip.<br /></i>";
 				}				
 				echo"<input type='checkbox' name='moderate_commnts_boxes[]' value='$id' />
-				<a onclick=\"return  confirmDeleteComment()\" href=\"".$_SERVER['PHP_SELF']."?".$_SERVER['QUERY_STRING']."&amp;action=delete&amp;delid=$id\">
+				<a onclick=\"return  confirmDeleteComment()\" href=\"".pp_admin_href(array('action' => 'delete', 'delid' => (int) $id))."\">
 				[$admin_lang_cmnt_delete]</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 
 				<!-- To add edit ability to admin/comments page -->
@@ -265,7 +271,7 @@ if(isset($_GET['view']) AND $_GET['view'] == "comments") {
 				<script language='javascript' type='text/javascript'>flip('editme$id');</script>
 				<textarea name='message$id' rows='4' cols='70' >$edit_message</textarea><br/>
 				<input type='submit' class='cmnt-buttons' value='$admin_lang_cmnt_save'
-				onclick=\" document.getElementById('managecomments').action='".$_SERVER['PHP_SELF']."?".$_SERVER['QUERY_STRING']."&amp;action=edit&amp;editid=$id' \"
+				formaction=\"".pp_admin_href(array('action' => 'edit', 'editid' => (int) $id))."\"
 				/>
 				<!-- </form> -->
 				</div></li>";
@@ -276,13 +282,11 @@ if(isset($_GET['view']) AND $_GET['view'] == "comments") {
    	  // logical place for the buttons.
  			  if (isset($_GET['show']) AND $_GET['show'] == 'masked'){ 
 					echo "<!-- publish selected comments -->
-					<input class=\"cmnt-buttons\"type=\"submit\" name=\"submitpublish\" value=\"$admin_lang_cmnt_publish_sel\" onclick=\"
-								document.getElementById('managecomments').action='".$_SERVER['PHP_SELF']."?".$_SERVER['QUERY_STRING']."&amp;action=masspublish' \" />";
+					<input class=\"cmnt-buttons\"type=\"submit\" name=\"submitpublish\" value=\"$admin_lang_cmnt_publish_sel\" formaction=\"".pp_admin_href(array('action' => 'masspublish'))."\" />";
 				}
 				if ($moderate_where == " and publish='yes' "){
 				echo "<!-- unpublish selected comments -->
-				<input class=\"cmnt-buttons\" type=\"submit\" name=\"submitunpublish\" value=\"$admin_lang_cmnt_unpublish_sel\" onclick=\"
-				document.getElementById('managecomments').action='".$_SERVER['PHP_SELF']."?".$_SERVER['QUERY_STRING']."&amp;action=massunpublish' \" />";
+				<input class=\"cmnt-buttons\" type=\"submit\" name=\"submitunpublish\" value=\"$admin_lang_cmnt_unpublish_sel\" formaction=\"".pp_admin_href(array('action' => 'massunpublish'))."\" />";
 				}
 				eval_addon_admin_workspace_menu('show_commentbuttons_bottom');
    	    echo "</form><br />";
@@ -297,7 +301,7 @@ if(isset($_GET['view']) AND $_GET['view'] == "comments") {
 				while ($pcntr < $num_cmt_pages)
 				{
 					$pcntr++;
-					$image_page_Links .= "<a href='".$_SERVER['PHP_SELF']."?".pagenumber($pagecounter)."'>".($_GET['page']==$pagecounter?'<b>'.$pcntr.'</b>':$pcntr)."</a>\n";
+					$image_page_Links .= "<a href='".pp_h('index.php?'.pagenumber($pagecounter))."'>".((isset($_GET['page']) ? (int) $_GET['page'] : 0)==$pagecounter?'<b>'.$pcntr.'</b>':$pcntr)."</a>\n";
 
 					$pagecounter=$pagecounter+$_SESSION['numimg_pp'];
 				}// end while
@@ -305,22 +309,22 @@ if(isset($_GET['view']) AND $_GET['view'] == "comments") {
 	      if ($page < (($num_cmt_pages-1)*$_SESSION['numimg_pp']))
 	      {
 		    	$newpage = $page+$_SESSION['numimg_pp'];
-		      $image_page_Links .= "<a href='".$_SERVER['PHP_SELF']."?".pagenumber($newpage)."'>$admin_lang_next</a>\n";
+		      $image_page_Links .= "<a href='".pp_h('index.php?'.pagenumber($newpage))."'>$admin_lang_next</a>\n";
 		    }
 
 				if ($page >= $_SESSION['numimg_pp'])
 	      {
 	      	$newpage = $page - $_SESSION['numimg_pp'];
-	      	$image_page_Links  = "<a href='".$_SERVER['PHP_SELF']."?".pagenumber($newpage)."'>$admin_lang_prev</a>\n" .$image_page_Links;
+	      	$image_page_Links  = "<a href='".pp_h('index.php?'.pagenumber($newpage))."'>$admin_lang_prev</a>\n" .$image_page_Links;
 	      }
 	       echo "\n".$image_page_Links."<br/>";
 
 	      }
-	      		$page = '';
+	      		$page = 0;
 				if(isset($_GET['page'])){
-					$page = $_GET['page'];
+					$page = (int) $_GET['page'];
 				}
-				echo '<form method="post" action="'.$_SERVER['PHP_SELF'].'?'.pagenumber($page).'" accept-charset="UTF-8">';
+				echo '<form method="post" action="'.pp_h('index.php?'.pagenumber($page)).'" accept-charset="UTF-8">';
 
 				echo $admin_lang_show.' ';
 				echo '<input type="text" name="numimg_pp" size="3" value="'.$_SESSION['numimg_pp'].'" /> '.$admin_lang_cmnt_page
@@ -331,10 +335,12 @@ if(isset($_GET['view']) AND $_GET['view'] == "comments") {
 }
 
 function pagenumber($num) {
-	if (isset($_GET['page']) && $_GET['page'] != '') {
-		$qstring = preg_replace('/page=\d+/', 'page='.$num, $_SERVER['QUERY_STRING']);
+	$params = array();
+	$query = isset($_SERVER['QUERY_STRING']) ? (string) $_SERVER['QUERY_STRING'] : '';
+	if ($query !== '') {
+		parse_str($query, $params);
 	}
-	else $qstring = $_SERVER['QUERY_STRING'].'&amp;page='.$num;
-	return $qstring;
+	$params['page'] = (int) $num;
+	return http_build_query($params, '', '&');
 }
 ?>

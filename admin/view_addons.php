@@ -10,22 +10,22 @@ pp_require_admin();
 if(isset($_GET['view']) AND $_GET['view'] == "addons") {
 
 // update status of addons
-if (isset($_GET['turnoff'])){
+if (isset($_GET['turnoff']) && pp_addon_filename_ok($_GET['turnoff'])){
 // turn off the addon
 	$addon_name = $_GET['turnoff'];
 
 	$query_ad_s = pp_query("update {$pixelpost_db_prefix}addons set status='off' where addon_name=?", array($addon_name));
 	if (pp_db_error())
-		echo '$admin_lang_failed_addonstatus' .$addon_name;
+		echo pp_h($admin_lang_failed_addonstatus . $addon_name);
 }
 
 // update status of addons
-if (isset($_GET['turnon'])){
+if (isset($_GET['turnon']) && pp_addon_filename_ok($_GET['turnon'])){
 // trun off the addon
 	$addon_name = $_GET['turnon'];
 	$query_ad_s = pp_query("update {$pixelpost_db_prefix}addons set status='on' where addon_name=?", array($addon_name));
 	if (pp_db_error())
-		echo '$admin_lang_failed_addonstatus' .$addon_name;
+		echo pp_h($admin_lang_failed_addonstatus . $addon_name);
 }
     echo "<div id='caption'>
     $admin_lang_addon_title
@@ -34,6 +34,9 @@ if (isset($_GET['turnon'])){
     $query_ad_s = "select id,addon_name,status from {$pixelpost_db_prefix}addons ORDER BY `status` DESC ";
 		$query_ad_s = pp_query($query_ad_s);
 		while (list($id,$addonfilename,$status)= pp_fetch_row($query_ad_s))	{
+			if (!pp_addon_filename_ok($addonfilename)) {
+				continue;
+			}
 			if (file_exists(ADDON_DIR.$addonfilename.".php")){
 				// check if we can read the file
 				if (is_readable(ADDON_DIR.$addonfilename.".php")) {
@@ -50,7 +53,7 @@ if (isset($_GET['turnon'])){
 					}
 				}else{
 					// we cannot read the file so we cannot include it. Show error messages to the user.
-					$addon_error[$filename] = array("status" => $status, "addon_description" => $admin_lang_pp_addon_error, "addon_version" => "?", "filename" => $addonfilename);
+					$addon_error[$addonfilename] = array("status" => $status, "addon_description" => $admin_lang_pp_addon_error, "addon_version" => "?", "filename" => $addonfilename);
 				}					
 			}
 			unset($addon_name);
@@ -63,14 +66,19 @@ if (isset($_GET['turnon'])){
 		if ((isset($addon_on)) && (isset($addon_off))) $addon_list = array_merge($addon_on, $addon_off);
 		elseif (isset($addon_on)) $addon_list = $addon_on;
 		elseif (isset($addon_off)) $addon_list = $addon_off;
+		if (!isset($addon_list) || !is_array($addon_list)) $addon_list = array();
 		foreach ($addon_list as $addon_name => $addon_details){
+			$addon_name_h = pp_h($addon_name);
+			$addon_file_h = pp_h($addon_details['filename']);
+			$addon_version_h = pp_h($addon_details['addon_version']);
+			$addon_status_h = pp_h($addon_details['status']);
 			
 			if ($addon_details['status']=='ON'){
-				echo "<div class='addon_on'>".$addon_name." <i>(".$addon_details['filename']." - version ".$addon_details['addon_version'].")";
-				$toecho_ad_s = " - status: <a href='index.php?view=addons&amp;turnoff=".$addon_details['filename']."' title='$admin_lang_addon_off'>".$addon_details['status']."</a>";
+				echo "<div class='addon_on'>".$addon_name_h." <i>(".$addon_file_h." - version ".$addon_version_h.")";
+				$toecho_ad_s = " - status: <a href='index.php?view=addons&amp;turnoff=".$addon_file_h."' title='$admin_lang_addon_off'>".$addon_status_h."</a>";
 			}else{
-				echo "<div class='addon_off'>".$addon_name." <i>(".$addon_details['filename']." - version ".$addon_details['addon_version'].")";
-				$toecho_ad_s = " - status: <a href='index.php?view=addons&amp;turnon=".$addon_details['filename']."' title='$admin_lang_addon_on'>".$addon_details['status']."</a>";
+				echo "<div class='addon_off'>".$addon_name_h." <i>(".$addon_file_h." - version ".$addon_version_h.")";
+				$toecho_ad_s = " - status: <a href='index.php?view=addons&amp;turnon=".$addon_file_h."' title='$admin_lang_addon_on'>".$addon_status_h."</a>";
 			}
 			echo $toecho_ad_s."
 			</i></div>";
@@ -85,7 +93,7 @@ if (isset($_GET['turnon'])){
 	  // display error addons
 	  if (isset($addon_error)){
   	  foreach ($addon_error as $addon_name => $addon_details)	{
-  			echo "<div class='addon_error'><strong>ERROR: </strong>".$addon_details['filename']."</div>";
+  			echo "<div class='addon_error'><strong>ERROR: </strong>".pp_h($addon_details['filename'])."</div>";
   			echo "<div class='content'>\n";
   			echo $addon_details['addon_description'];
   			echo "</div><p />";

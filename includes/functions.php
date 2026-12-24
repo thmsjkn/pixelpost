@@ -286,6 +286,10 @@ function createthumbnail($file)
 	global $pixelpost_db_prefix;
 	
 	$img = null;
+	$file = pp_safe_image_basename($file);
+	if ($file === '') {
+		return false;
+	}
 	
 	$cfgquery = pp_query("SELECT * FROM `".$pixelpost_db_prefix."config`");
 	$cfgrow   = pp_fetch_array($cfgquery,MYSQL_ASSOC);
@@ -296,6 +300,9 @@ function createthumbnail($file)
 	
 	$image_base = rtrim($cfgrow['imagepath'],"/");
 	$image_path = $image_base.'/'.$file;
+	if (!is_file($image_path) || !pp_path_is_inside($image_path, $image_base)) {
+		return false;
+	}
 	
 	$image_path_exp = explode('.', $image_path);
 	$image_path_end = end($image_path_exp);
@@ -1032,7 +1039,7 @@ function eval_addon_admin_workspace_menu($workspace,$menu_name ='')
 			// if main menu
 			if($funcs['workspace']=='admin_main_menu')
 			{
-				echo "<a href='".$_SERVER['PHP_SELF']."?view=".rawurlencode(strtolower($funcs['menu_name']))."'>".$funcs['menu_name']."</a>";
+				echo "<a href='index.php?view=".rawurlencode(strtolower($funcs['menu_name']))."'>".pp_h($funcs['menu_name'])."</a>";
 				continue;
 			}
 			// no menu
