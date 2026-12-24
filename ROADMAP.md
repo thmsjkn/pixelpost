@@ -356,6 +356,8 @@ Tests:
 - Unit: template compiler, upload name sanitizer, path allow-list
 - Acceptance: PHP in a template does not run; a non-image upload is rejected; visitor pages show no filesystem path
 
+Phase 4 implementation reads templates as text, neutralizes PHP in template files, allow-lists language and template names, validates image uploads, stores EXIF as JSON, restricts copy-folder imports to `import/`, denies web access to `includes/` and `language/`, and hides visitor database errors.
+
 Exit: public pages and admin pages survive the acceptance security checks in section 7.
 
 ### Phase 5 — Product cuts that keep the photoblog usable

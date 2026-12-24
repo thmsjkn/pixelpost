@@ -1,0 +1,164 @@
+<?php
+require_once __DIR__ . '/deny_direct.php';
+pp_deny_direct_file(__FILE__);
+/**
+ * Input, output, file, and template hardening for PixelPost 2.0.
+ */
+
+if (defined('PIXELPOST_SECURITY')) {
+	return;
+}
+define('PIXELPOST_SECURITY', true);
+
+function pp_h($value)
+{
+	return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+}
+
+function pp_send_security_headers()
+{
+	if (headers_sent()) {
+		return;
+	}
+	header('X-Content-Type-Options: nosniff');
+	header('Referrer-Policy: strict-origin-when-cross-origin');
+	header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; frame-ancestors 'self'");
+}
+
+function pp_hide_visitor_errors()
+{
+	if (function_exists('pp_is_admin') && pp_is_admin() && (isset($_GET['errors']) || isset($_GET['errorsall']))) {
+		return;
+	}
+	ini_set('display_errors', '0');
+}
+
+function pp_language_name_ok($name)
+{
+	return is_string($name) && preg_match('/^[A-Za-z]+([0-9]+)?$/', $name) === 1;
+}
+
+function pp_template_name_ok($name)
+{
+	return is_string($name) && preg_match('/^[A-Za-z0-9_-]+$/', $name) === 1;
+}
+
+function pp_neutralize_template_php($text)
+{
+	$text = preg_replace('/<\?(?:php|=)?/i', '&lt;?', (string) $text);
+	$text = preg_replace('/<script\b[^>]*\blanguage\s*=\s*([\'"]?)php\1[^>]*>.*?<\/script>/is', '', $text);
+	return $text;
+}
+
+function pp_compile_template($file)
+{
+	$root = realpath(dirname(__DIR__) . '/templates');
+	$real = realpath($file);
+	if ($root === false || $real === false || !is_readable($real)) {
+		return false;
+	}
+	if ($real !== $root && strpos($real, $root . DIRECTORY_SEPARATOR) !== 0) {
+		return false;
+	}
+	$contents = file_get_contents($real);
+	if ($contents === false) {
+		return false;
+	}
+	return pp_neutralize_template_php($contents);
+}
+
+function pp_sanitize_upload_name($name)
+{
+	$name = strtolower(basename(str_replace('\\', '/', (string) $name)));
+	$name = str_replace(' ', '_', $name);
+	$name = preg_replace('/[^a-z0-9._-]/', '', $name);
+	return is_string($name) ? $name : '';
+}
+
+function pp_allowed_image_extension($name)
+{
+	$ext = strtolower(pathinfo((string) $name, PATHINFO_EXTENSION));
+	return in_array($ext, array('jpg', 'jpeg', 'png', 'gif', 'webp'), true);
+}
+
+function pp_validate_uploaded_image($tmpPath, $originalName)
+{
+	if (!is_string($tmpPath) || $tmpPath === '' || !is_uploaded_file($tmpPath) && !is_readable($tmpPath)) {
+		return false;
+	}
+	$safeName = pp_sanitize_upload_name($originalName);
+	if ($safeName === '' || !pp_allowed_image_extension($safeName)) {
+		return false;
+	}
+	$finfo = new finfo(FILEINFO_MIME_TYPE);
+	$mime = $finfo->file($tmpPath);
+	$allowedMime = array('image/jpeg', 'image/png', 'image/gif', 'image/webp');
+	if (!in_array($mime, $allowedMime, true)) {
+		return false;
+	}
+	$info = @getimagesize($tmpPath);
+	if ($info === false) {
+		return false;
+	}
+	$allowedTypes = array(IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_GIF);
+	if (defined('IMAGETYPE_WEBP')) {
+		$allowedTypes[] = IMAGETYPE_WEBP;
+	}
+	return in_array($info[2], $allowedTypes, true);
+}
+
+function pp_safe_image_basename($name)
+{
+	$name = pp_sanitize_upload_name($name);
+	if ($name === '' || !pp_allowed_image_extension($name)) {
+		return '';
+	}
+	return $name;
+}
+
+function pp_image_storage_path($directory, $name, $prefix = '')
+{
+	$base = pp_safe_image_basename($name);
+	if ($base === '') {
+		return '';
+	}
+	$directory = rtrim((string) $directory, '/\\') . '/';
+	return $directory . $prefix . $base;
+}
+
+function pp_path_is_inside($path, $root)
+{
+	$realPath = realpath($path);
+	$realRoot = realpath($root);
+	if ($realPath === false || $realRoot === false) {
+		return false;
+	}
+	return $realPath === $realRoot || strpos($realPath, $realRoot . DIRECTORY_SEPARATOR) === 0;
+}
+
+function pp_resolve_import_directory($requested)
+{
+	$siteRoot = dirname(__DIR__);
+	$importRoot = $siteRoot . '/import';
+	if (!is_dir($importRoot)) {
+		return false;
+	}
+	$requested = str_replace('\\', '/', (string) $requested);
+	$requested = trim($requested);
+	if ($requested === '' || strpos($requested, '..') !== false) {
+		return false;
+	}
+	if ($requested[0] !== '/') {
+		$requested = $siteRoot . '/' . ltrim($requested, '/');
+	}
+	$real = realpath($requested);
+	if ($real === false || !is_dir($real) || !pp_path_is_inside($real, $importRoot)) {
+		return false;
+	}
+	return $real;
+}
+
+function pp_date_format_ok($format)
+{
+	return is_string($format) && $format !== '' && strlen($format) <= 30 && preg_match('/^[A-Za-z0-9 :\\/_.,-]+$/', $format) === 1;
+}

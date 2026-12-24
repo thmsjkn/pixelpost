@@ -50,6 +50,7 @@ PP_unregister_GLOBALS();
 ini_set('arg_separator.output', '&amp;');
 
 pp_apply_error_reporting();
+pp_send_security_headers();
 
 /**
  * Define constants
@@ -88,6 +89,7 @@ $addon_admin_functions = array(0 => array('function_name' => '', 'workspace' => 
 create_front_addon_array();
 
 pp_session_start();
+pp_hide_visitor_errors();
 
 // Initialize the workspace
 eval_addon_front_workspace('frontpage_init');
@@ -268,7 +270,7 @@ if(file_exists("language/lang-english.php"))
 if(!empty($language_full))
 {
 	// check if illegal characters are used
-	if (!pp_ereg("^[A-Za-z]+([0-9]+)?$", $language_full)) {
+	if (!pp_language_name_ok($language_full)) {
 		echo '<b>Error:</b><br />Pixelpost cannot include this file. If you need assistance in resolving this error please visit the <a href="http://www.pixelpost.org/forum/">Pixelpost Forum</a>.';
 		pp_set_cookie('lang', '', time() - 3600, '/');
 		exit;
@@ -340,6 +342,12 @@ if(isset($_GET['x'])&&$_GET['x'] == "referer")
  * Get the template file based on the language selection
  *
  */
+if(!pp_template_name_ok($cfgrow['template']))
+{
+	echo 'The photoblog is not available.';
+	exit;
+}
+
 if($language_full==$cfgrow['langfile'])
 {   // we have our default language from the PP installation, so we use our default templates
     if(isset($_GET['x']) && file_exists("templates/".$cfgrow['template']."/".$_GET['x']."_template.html"))
@@ -469,7 +477,8 @@ if(!isset($_GET['x']))
 
 	if(!$row['image']){ echo "$lang_nothing_to_show"; exit; }
 
-	$image_name = $row['image'];
+	$image_name = pp_safe_image_basename($row['image']);
+	if ($image_name === '') { echo "$lang_nothing_to_show"; exit; }
 
 	if($language_abr == $default_language_abr)
 	{
@@ -490,7 +499,7 @@ if(!isset($_GET['x']))
 		}
 	}
 
-	$image_title              =   htmlspecialchars($image_title,ENT_NOQUOTES);
+	$image_title              =   pp_h($image_title);
 	$image_id                 =   $row['id'];
 	$image_datetime           =   $row['datetime'];
 	$image_datetime_formatted =   strtotime($image_datetime);
@@ -843,9 +852,9 @@ if(!isset($_GET['x']))
 
  	if(isset($_COOKIE['visitorinfo'])){ list($vinfo_name,$vinfo_url,$vinfo_email) = pp_split("%",$_COOKIE['visitorinfo']); }
 
- 	$tpl = pp_ereg_replace("<VINFO_NAME>",$vinfo_name,$tpl);
- 	$tpl = pp_ereg_replace("<VINFO_URL>",$vinfo_url,$tpl);
- 	$tpl = pp_ereg_replace("<VINFO_EMAIL>",$vinfo_email,$tpl);
+ 	$tpl = pp_ereg_replace("<VINFO_NAME>",pp_h($vinfo_name),$tpl);
+ 	$tpl = pp_ereg_replace("<VINFO_URL>",pp_h($vinfo_url),$tpl);
+ 	$tpl = pp_ereg_replace("<VINFO_EMAIL>",pp_h($vinfo_email),$tpl);
 
  	if($cfgrow['token'] == 'T')
  	{

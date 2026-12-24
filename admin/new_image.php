@@ -68,12 +68,15 @@ if (!isset($_GET['view']) or $_GET['view'] == '')
         }
 
         $status = "no";
+        $filnamn = '';
+        $exif_info_db = '';
 
         // prepare the file
         if ($_FILES['userfile'] != "")
         {
-            $userfile = strtolower(str_replace(" ", "_", $_FILES['userfile']['name']));
+            $userfile = pp_sanitize_upload_name($_FILES['userfile']['name']);
             $tz = $cfgrow['timezone'];
+            $time_stamp_r = '';
 
             if ($cfgrow['timestamp'] == 'yes')
                 $time_stamp_r = gmdate("YmdHis", time() + (3600 * $tz)) . '_';
@@ -83,14 +86,13 @@ if (!isset($_GET['view']) or $_GET['view'] == '')
             // NEW WORKSPACE ADDED
             eval_addon_admin_workspace_menu('image_upload_start');
 
-            if (getimagesize($_FILES['userfile']['tmp_name']))
+            if (pp_validate_uploaded_image($_FILES['userfile']['tmp_name'], $_FILES['userfile']['name']))
             {
                 if (move_uploaded_file($_FILES['userfile']['tmp_name'], $uploadfile))
                 {
                     chmod($uploadfile, 0644);
                     $result = check_upload($_FILES['userfile']['error']);
-                    $filnamn = strtolower($_FILES['userfile']['name']);
-                    $filnamn = $time_stamp_r . $filnamn;
+                    $filnamn = $time_stamp_r . $userfile;
                     $filtyp = $_FILES['userfile']['type'];
                     $filstorlek = $_FILES['userfile']['size'];
                     $status = "ok";
@@ -105,8 +107,7 @@ if (!isset($_GET['view']) or $_GET['view'] == '')
                     {
                         // since we all ready escaped everything for database commit we have
                         // strip the slashes before we can use the exif again.
-                        $exif_info = stripslashes($exif_info_db);
-                        $exif_result = unserialize_exif($exif_info);
+                        $exif_result = unserialize_exif($exif_info_db);
                         $exposuredatetime = $exif_result['DateTimeOriginalSubIFD'];
                         if ($exposuredatetime != '')
                         {

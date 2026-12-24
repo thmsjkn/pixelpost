@@ -1102,6 +1102,8 @@ function create_config_file($config_dir,$config_path) {
 	 *
 	 */
 	$config_data  = "<?php\n\n";
+	$config_data .= "require_once __DIR__ . '/deny_direct.php';\n";
+	$config_data .= "pp_deny_direct_file(__FILE__);\n\n";
 
 	$config_data .= "/*\n\n";
 
@@ -1159,7 +1161,7 @@ function create_config_file($config_dir,$config_path) {
 
 		if(!is_writable($config_dir)) {
 
-			if(!@chmod($config_dir, 0777)){
+			if(!@chmod($config_dir, 0755)){
 
 				$result['writable']		= $lang_writable_no;
 				$result['error']		= $result['writable'];

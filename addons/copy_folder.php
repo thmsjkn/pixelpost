@@ -22,7 +22,7 @@ Copy Folder Addon version 1.1
 
 */
 
-$copyfolderpath = pp_ereg_replace("/images","",$cfgrow['imagepath']);
+$copyfolderpath = 'import';
 $message = '';
 
 if( isset($_POST['folder_path']) && isset($_POST['copyfolder']))
@@ -34,9 +34,14 @@ if( isset($_POST['folder_path']) && isset($_POST['copyfolder']))
 
 	$filenumber = 0;
 	$upload_dir = $cfgrow['imagepath'];
-	$folder = $_POST['folder_path'];
-	$folder = "$folder/";
-	$folder = pp_ereg_replace("//","/",$folder);
+	$folder = pp_resolve_import_directory($_POST['folder_path']);
+	if ($folder === false)
+	{
+		$message = "<span class='confirm'><b>Copy folder is limited to the site import directory.</b></span>";
+	}
+	else
+	{
+	$folder = rtrim($folder, '/') . '/';
 	$secondcount = 0;
 	$query = "select id from ".$pixelpost_db_prefix."categories order by id asc limit 0,1";
 	$catid = pp_query($query);
@@ -79,7 +84,10 @@ if( isset($_POST['folder_path']) && isset($_POST['copyfolder']))
 			if($secondcount < 11)	$secondcount = "0$secondcount";
 			sleep(1);
 		
-			$file = $files[$k];
+			$file = pp_sanitize_upload_name($files[$k]);
+			if ($file === '' || !pp_allowed_image_extension($file)) {
+				continue;
+			}
 		
 			$timenow = time()+(3600 * $tz);
 			if($_POST['sort']=='exifdate' AND $dates[$k]!='bad')	$datetime= $dates[$k];
@@ -144,6 +152,7 @@ if( isset($_POST['folder_path']) && isset($_POST['copyfolder']))
 
 	if($errored)	$message .= "<span class='confirm'>$Errors";
 
+	}
 }
 
 $addon_name = "Pixelpost Copy Folder Contents";

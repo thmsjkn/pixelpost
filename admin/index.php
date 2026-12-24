@@ -44,7 +44,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 require_once('../includes/php8_compat.php');
 require_once('../includes/db.php');
 require_once('../includes/auth.php');
+require_once('../includes/security.php');
 pp_apply_error_reporting();
+pp_send_security_headers();
 
 /**
  * Define constants
@@ -125,7 +127,7 @@ if(file_exists("../language/admin-lang-english.php"))
  */
 if($cfgrow = sql_array("SELECT * FROM `".$pixelpost_db_prefix."config`"))
 {
-	if(file_exists("../language/admin-lang-".$cfgrow['admin_langfile'].".php"))
+	if(pp_language_name_ok($cfgrow['admin_langfile']) && file_exists("../language/admin-lang-".$cfgrow['admin_langfile'].".php"))
 	{
 		$admin_lang_file_name = "admin-lang-".$cfgrow['admin_langfile'];
 	}
@@ -157,7 +159,7 @@ require_once("../language/".$admin_lang_file_name.".php");
  * Check if the language files for the public part exist
  *
  */
-if(file_exists("../language/lang-".$cfgrow['langfile'].".php"))
+if(pp_language_name_ok($cfgrow['langfile']) && file_exists("../language/lang-".$cfgrow['langfile'].".php"))
 {
 	require_once("../language/lang-".$cfgrow['langfile'].".php");
 }

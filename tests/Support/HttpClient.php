@@ -66,6 +66,59 @@ final class HttpClient
         return $this->cookies;
     }
 
+    /**
+     * @param array<string,string> $fields
+     * @param array{name:string,tmp:string,type:string} $file
+     * @return array{status:int,headers:list<string>,body:string}
+     */
+    public function postMultipart(string $path, array $fields, array $file): array
+    {
+        $config = $GLOBALS['pixelpostTestConfig'];
+        $url = rtrim($config['base_url'], '/') . $path;
+        $boundary = '----PixelPostTest' . bin2hex(random_bytes(8));
+        $body = '';
+        foreach ($fields as $name => $value) {
+            $body .= '--' . $boundary . "\r\n";
+            $body .= 'Content-Disposition: form-data; name="' . $name . "\"\r\n\r\n";
+            $body .= $value . "\r\n";
+        }
+        $body .= '--' . $boundary . "\r\n";
+        $body .= 'Content-Disposition: form-data; name="' . $file['name'] . '"; filename="' . basename($file['tmp']) . "\"\r\n";
+        $body .= 'Content-Type: ' . $file['type'] . "\r\n\r\n";
+        $body .= (string) file_get_contents($file['tmp']) . "\r\n";
+        $body .= '--' . $boundary . "--\r\n";
+
+        $header = 'Content-Type: multipart/form-data; boundary=' . $boundary . "\r\n";
+        if ($this->cookies !== []) {
+            $pairs = [];
+            foreach ($this->cookies as $name => $value) {
+                $pairs[] = $name . '=' . $value;
+            }
+            $header = 'Cookie: ' . implode('; ', $pairs) . "\r\n" . $header;
+        }
+        $opts = [
+            'http' => [
+                'method' => 'POST',
+                'ignore_errors' => true,
+                'follow_location' => 0,
+                'timeout' => 20,
+                'header' => $header,
+                'content' => $body,
+            ],
+        ];
+        $response = file_get_contents($url, false, stream_context_create($opts));
+        if ($response === false) {
+            $response = '';
+        }
+        $headers = $http_response_header ?? [];
+        $this->storeCookies($headers);
+        return [
+            'status' => $this->statusCode($headers),
+            'headers' => $headers,
+            'body' => $response,
+        ];
+    }
+
     public function csrfToken(string $html): string
     {
         if (preg_match('/name="pp_csrf"\s+value="([^"]+)"/', $html, $matches) !== 1) {

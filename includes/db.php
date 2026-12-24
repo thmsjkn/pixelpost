@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/deny_direct.php';
+pp_deny_direct_file(__FILE__);
 /**
  * PDO database layer for PixelPost 2.0.
  */

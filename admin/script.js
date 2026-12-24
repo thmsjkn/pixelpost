@@ -75,7 +75,7 @@ var http = createRequestObject();
 function previewDT() {
 	var dt = document.templateopt.new_dateformat.value;
 
-    http.open('get', '../includes/ajax_request.php?format='+dt+'&request=dateformat');
+    http.open('get', 'ajax_request.php?format='+encodeURIComponent(dt)+'&request=dateformat');
     http.onreadystatechange = handleResponse;
     http.send(null);
 }

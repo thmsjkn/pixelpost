@@ -1,5 +1,6 @@
 <?php
-
+require_once __DIR__ . '/deny_direct.php';
+pp_deny_direct_file(__FILE__);
 // SVN file version:
 // $Id$
 
@@ -45,18 +46,21 @@ function serialize_exif ($uploaded_file)
     }
   }  
 	foreach ($flat_exif_tmp as $key=>$value)	$flat_exif_tmp[$key]=trim($value);
-	$exif_info=serialize($flat_exif_tmp);
+	$exif_info=json_encode($flat_exif_tmp);
 	return $exif_info;
 }
 
 function unserialize_exif ($exif_info)
 {
-	//$exif_info = stripslashes($exif_info);
-	if (unserialize($exif_info) !== null)
-	{
-   	$exif_info=unserialize($exif_info);
-  }
-  return $exif_info;
+	if (!is_string($exif_info) || $exif_info === '') {
+		return array();
+	}
+	$decoded = json_decode($exif_info, true);
+	if (is_array($decoded)) {
+		return $decoded;
+	}
+	$legacy = @unserialize($exif_info, array('allowed_classes' => false));
+	return is_array($legacy) ? $legacy : array();
 }
 
 

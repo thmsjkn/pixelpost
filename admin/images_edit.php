@@ -194,8 +194,7 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
                     if ($exif_image[0] != '')
                     {
                         include_once ('../includes/functions_exif.php');
-                        $exif_info = stripslashes($exif_image[0]);
-                        $exif_result = unserialize_exif($exif_info);
+                            $exif_result = unserialize_exif($exif_image[0]);
                         $exposuredatetime = $exif_result['DateTimeOriginalSubIFD'];
                         if ($exposuredatetime != '')
                         {
@@ -220,8 +219,9 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
             $uploadfile = $upload_dir . $oldfilename;
             // NEW WORKSPACE ADDED
             eval_addon_admin_workspace_menu('image_reupload_start');
-            if (getimagesize($_FILES['userfile']['tmp_name']))
+            if (pp_validate_uploaded_image($_FILES['userfile']['tmp_name'], $_FILES['userfile']['name']) && pp_safe_image_basename($oldfilename) !== '')
             {
+                $uploadfile = $upload_dir . pp_safe_image_basename($oldfilename);
                 if (move_uploaded_file($_FILES['userfile']['tmp_name'], $uploadfile))
                 {
                     chmod($uploadfile, 0644);

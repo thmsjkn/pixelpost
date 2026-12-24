@@ -1,11 +1,13 @@
 <?php
-
+require_once __DIR__ . '/deny_direct.php';
+pp_deny_direct_file(__FILE__);
 // SVN file version:
 // $Id$
 
 require_once __DIR__ . '/php8_compat.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/security.php';
 
 /**
  * PP_unregister_GLOBALS() - Turn register globals off
@@ -43,13 +45,7 @@ function PP_unregister_GLOBALS() {
  */
 
 function compile($file) {
-	if(@is_readable($file)){
-		ob_start();
-	    require $file;
-	    return ob_get_clean();
-	}else{
-		return false;
-	}
+	return pp_compile_template($file);
 }
 
 
@@ -68,7 +64,7 @@ function check_and_set($directory)
         }
         else
         {
-            if(@chmod($directory, 0777))
+            if(@chmod($directory, 0755))
             {
                 return "ok";
             }
@@ -226,7 +222,7 @@ function print_comments($imageid)
 		{
 	  		if(preg_match('/^(http|https):\/\/[a-z0-9]+([\-\.]{1}[a-z0-9]+)*\.[a-z]{2,5}'.'((:[0-9]{1,5})?\/.*)?$/i' ,$comment_url))
 			{
-  				$comment_name = "<a href=\"$comment_url\" title=\"$lang_visit_homepage\" target=\"_blank\" rel=\"nofollow\">$comment_name</a>";
+  				$comment_name = "<a href=\"".pp_h($comment_url)."\" title=\"$lang_visit_homepage\" target=\"_blank\" rel=\"nofollow\">$comment_name</a>";
 			}
 			else
 			{
@@ -577,7 +573,7 @@ function mb_unserialize($serial_str)
 	$serial_str = preg_replace_callback('!s:(\d+):"(.*?)";!s', function ($matches) {
 		return 's:' . strlen($matches[2]) . ':"' . $matches[2] . '";';
 	}, $serial_str);
-	return unserialize($serial_str);
+	return unserialize($serial_str, array('allowed_classes' => false));
 }
 
 /**
@@ -632,7 +628,7 @@ function start_mysql($config_file = 'includes/pixelpost.php', $request_uri = 'fr
 	
 	if(!file_exists($config_file))
 	{
-		show_splash("Connect DB Error: ". pp_db_error()." Cause #1",$dir);
+		show_splash('The photoblog is not available.',$dir);
 	}
 
 	if(!pp_db_connect($pixelpost_db_host, $pixelpost_db_pixelpost, $pixelpost_db_user, $pixelpost_db_pass))
@@ -644,7 +640,7 @@ function start_mysql($config_file = 'includes/pixelpost.php', $request_uri = 'fr
 		}
 		else
 		{
-			show_splash("Connect DB Error: ". pp_db_error()." Cause #2",$dir);
+			show_splash('The photoblog is not available.',$dir);
 		}
 	}
 }
