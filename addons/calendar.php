@@ -81,6 +81,10 @@ if ($use_lang_var == "1"){
 $months = array("","$lang_january","$lang_february","$lang_march","$lang_april","$lang_may","$lang_june","$lang_july","$lang_august","$lang_september","$lang_october","$lang_november","$lang_december");
 }
 
+if (!isset($tpl) || !is_string($tpl)) {
+	return;
+}
+
 // Don't use calendar
 if($cfgrow['calendar'] == "No Calendar") {
 $tpl = pp_ereg_replace("<SITE_CALENDAR>"," ",$tpl);

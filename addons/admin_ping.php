@@ -80,6 +80,14 @@ if( isset( $_GET['view']) && $_GET['view']=='addons')
 	{
 		$pinglist = str_replace( "\r\n", "\n", $_POST['pinglist']);
 		$pinglist = str_replace( "\r", "\n", $pinglist);
+		$kept = array();
+		foreach (explode("\n", $pinglist) as $line) {
+			$line = trim($line);
+			if ($line !== '' && pp_ping_url_ok($line)) {
+				$kept[] = $line;
+			}
+		}
+		$pinglist = implode("\n", $kept);
 
 		$query = "SELECT COUNT( * ) FROM {$pixelpost_db_prefix}ping";
 		$row = sql_array($query);
@@ -114,15 +122,16 @@ if( isset( $_GET['view']) && $_GET['view']=='addons')
 $addon_name = "Ping service";
 $addon_description = "List of RPC services for automatic pinging. <br/>
 Example services:<br/>
-http://rpc.pingomatic.com/<br/>
-http://rpc.blogrolling.com/pinger/<br/>
-http://ping.blo.gs/<br/>
+https://rpc.pingomatic.com/<br/>
+https://rpc.twingly.com/<br/>
+
+XML-RPC pings are sent over HTTP or HTTPS. The addon stays off after a fresh install until you enable it.
 
 You can copy paste these services, one at each line, to the form below to start pinging.
 
   <form method='post' action='index.php?view=addons'>
   <input type='hidden' name='pinglistupdate' value='1'>
-  <textarea name='pinglist' value='50' style='width:300px;height:100px;'>$pinglist</textarea><br \>
+  <textarea name='pinglist' value='50' style='width:300px;height:100px;'>".htmlspecialchars($pinglist, ENT_QUOTES, 'UTF-8')."</textarea><br \>
   <input type='submit' value='Update Pinglist'>
   </form>
 ";
@@ -170,7 +179,7 @@ function do_pings()
 	foreach ($pinglistarray as $ping)
 	{
 		$ping = trim($ping);
-		if ($ping!='')	weblog_pings($ping);
+		if ($ping!='' && pp_ping_url_ok($ping))	weblog_pings($ping);
 	}
 
 }
@@ -198,5 +207,15 @@ function trailingslashit($string)
 	if ( '/' != substr($string, -1))	$string .= '/';
 
 	return $string;
+}
+
+function pp_ping_url_ok($url)
+{
+	$url = trim((string) $url);
+	if (!preg_match('#^https?://#i', $url)) {
+		return false;
+	}
+	$bits = parse_url($url);
+	return is_array($bits) && !empty($bits['host']);
 }
 ?>

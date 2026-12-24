@@ -48,6 +48,8 @@ $addon_version = "1.1";
 $tz = $cfgrow["timezone"];
 
 $current_date_time = gmdate($cfgrow['dateformat'],time() + (3600 * $tz));
-$tpl = str_replace("<CURRENT_DATE_TIME>",$current_date_time,$tpl);
+if (isset($tpl) && is_string($tpl)) {
+	$tpl = str_replace("<CURRENT_DATE_TIME>",$current_date_time,$tpl);
+}
 
 ?>

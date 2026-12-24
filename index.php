@@ -91,6 +91,11 @@ create_front_addon_array();
 pp_session_start();
 pp_hide_visitor_errors();
 
+if(isset($_GET['x']) && $_GET['x'] == 'captcha')
+{
+	pp_captcha_send_image(isset($_GET['refresh']));
+}
+
 // Initialize the workspace
 eval_addon_front_workspace('frontpage_init');
 
@@ -135,9 +140,10 @@ if($cfgrow['token'] == 'T')
 {
 	if(!isset($_SESSION['token']))
 	{
-		$_SESSION['token'] = md5($_SERVER["HTTP_USER_AGENT"].$_SERVER["HTTP_ACCEPT_LANGUAGE"].$_SERVER["HTTP_ACCEPT_ENCODING"].$_SERVER["HTTP_ACCEPT_CHARSET"].$_SERVER["HTTP_ACCEPT"].$_SERVER["SERVER_SOFTWARE"].session_id().uniqid(rand(), TRUE));
+		$_SESSION['token'] = bin2hex(random_bytes(16));
 	}
-	if(!isset($_GET['x'])&&$_GET['x'] !== "save_comment")
+	$request_action = isset($_GET['x']) ? $_GET['x'] : '';
+	if($request_action !== "save_comment")
 	{
 		$_SESSION['token_time'] = time();
 	}
@@ -365,7 +371,7 @@ if($language_full==$cfgrow['langfile'])
     		exit;
     	}
 	    
-    	if(isset($_GET['x']) && $_GET['x'] != 'atom' && $_GET['x'] != 'comment_atom' && $_GET['x'] != 'rss' && $_GET['x'] != 'comment_rss' && $_GET['x'] != 'save_comment') // if the x=foo does not exist, error 404
+    	if(isset($_GET['x']) && $_GET['x'] != 'atom' && $_GET['x'] != 'comment_atom' && $_GET['x'] != 'rss' && $_GET['x'] != 'comment_rss' && $_GET['x'] != 'save_comment' && $_GET['x'] != 'captcha') // if the x=foo does not exist, error 404
     	{
 			header("HTTP/1.0 404 Not Found");
 			header("Status: 404 File Not Found!");
@@ -394,7 +400,7 @@ else
 			exit;
 		}
 		
-		if(isset($_GET['x']) && $_GET['x'] != 'atom' && $_GET['x'] != 'comment_atom' && $_GET['x'] != 'rss' && $_GET['x'] != 'comment_rss' && $_GET['x'] != 'save_comment') // if the x=foo does not exist, error 404
+		if(isset($_GET['x']) && $_GET['x'] != 'atom' && $_GET['x'] != 'comment_atom' && $_GET['x'] != 'rss' && $_GET['x'] != 'comment_rss' && $_GET['x'] != 'save_comment' && $_GET['x'] != 'captcha') // if the x=foo does not exist, error 404
 		{
             header("HTTP/1.0 404 Not Found");
             header("Status: 404 File Not Found!");
@@ -858,12 +864,13 @@ if(!isset($_GET['x']))
 
  	if($cfgrow['token'] == 'T')
  	{
- 		$tpl = pp_ereg_replace("<TOKEN>","<input type='hidden' name='token' value='".$_SESSION['token']."' />",$tpl);
+ 		$tpl = pp_ereg_replace("<TOKEN>","<input type='hidden' name='token' value='".pp_h($_SESSION['token'])."' />",$tpl);
  	}
  	else
  	{
  		$tpl = pp_ereg_replace("<TOKEN>",null,$tpl);
  	}
+	$tpl = pp_ereg_replace("<CAPTCHA>", pp_captcha_form_html(), $tpl);
 
 	if(isset($_GET['showimage']) && $_GET['showimage'] != "")
 	{

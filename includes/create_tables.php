@@ -424,7 +424,7 @@ function UpgradeTo16beta($prefix, $newversion) {
 	pp_query("ALTER TABLE `{$prefix}pixelpost` ADD `exif_info` TEXT NULL DEFAULT NULL")or die("MySQL Error: ". pp_db_error());
 
 	// Add token field
-	pp_query("ALTER TABLE `{$prefix}config` ADD `token` ENUM('F', 'T') NOT NULL DEFAULT 'F'")or die("MySQL Error: ". pp_db_error());
+	pp_query("ALTER TABLE `{$prefix}config` ADD `token` ENUM('F', 'T') NOT NULL DEFAULT 'T'")or die("MySQL Error: ". pp_db_error());
 
 	// Add token time
 	pp_query("ALTER TABLE `{$prefix}config` ADD `token_time` VARCHAR(2) NOT NULL DEFAULT '5'")or die("MySQL Error: ". pp_db_error());
@@ -592,6 +592,7 @@ function UpgradeTo171($prefix, $newversion) {
 	pp_query("ALTER TABLE `{$prefix}config` ADD `reset_selector` VARCHAR(32) NOT NULL DEFAULT ''") or die("MySQL Error: ". pp_db_error());
 	pp_query("ALTER TABLE `{$prefix}config` ADD `reset_validator` VARCHAR(64) NOT NULL DEFAULT ''") or die("MySQL Error: ". pp_db_error());
 	pp_query("ALTER TABLE `{$prefix}config` ADD `reset_expires` DATETIME NULL DEFAULT NULL") or die("MySQL Error: ". pp_db_error());
+	pp_query("UPDATE `{$prefix}config` SET `token` = 'T'") or die("MySQL Error: ". pp_db_error());
 	pp_query("
 		CREATE TABLE IF NOT EXISTS `{$prefix}auth_log` (
 			`id` INT(11) NOT NULL auto_increment,

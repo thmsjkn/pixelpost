@@ -236,8 +236,7 @@ if(isset($_GET['view']) AND $_GET['view'] == "comments") {
 				eval_addon_admin_workspace_menu('single_comment_list');
 				$edit_message= str_replace("<br />", "", $message);
 				if (isset($comment_divider_header)){
-		     		// this variable can be used to overide display of the meta information for a comment
-		     		// is used for the defensio addon.
+		     		// this variable can be used to override display of the meta information for a comment
 				 	echo $comment_divider_header;
 				}
 				echo "
@@ -250,8 +249,7 @@ if(isset($_GET['view']) AND $_GET['view'] == "comments") {
 				<div id=\"excerpt_$id\"><b>$message_excerpt</b></div><br />
 				$admin_lang_cmnt_image: \"$imagename\"<br />";
 		    if (isset($comment_meta_information)){
-		     // this variable can be used to overide display of the meta information for a comment
-		     // is used for the defensio addon.
+		     // this variable can be used to override display of the meta information for a comment
 				 echo $comment_meta_information;
 				} else {
 				 //show default

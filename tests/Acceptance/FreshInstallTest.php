@@ -5,21 +5,20 @@ use PHPUnit\Framework\TestCase;
 
 final class FreshInstallTest extends TestCase
 {
-    private string $cookieFile = '';
+    /** @var array<string,string> */
+    private array $cookies = [];
 
     protected function tearDown(): void
     {
         $this->cleanupInstall();
-        if ($this->cookieFile !== '' && is_file($this->cookieFile)) {
-            unlink($this->cookieFile);
-        }
+        $this->cookies = [];
     }
 
     public function testFreshInstallWritesConfigAndSchemaThroughPdo(): void
     {
         $this->cleanupInstall();
         $this->allowInstallerWrites();
-        $this->cookieFile = tempnam(sys_get_temp_dir(), 'ppcookie');
+        $this->cookies = [];
 
         $config = $GLOBALS['pixelpostTestConfig'];
         $hidden = [];
@@ -101,11 +100,11 @@ final class FreshInstallTest extends TestCase
     {
         $this->cleanupInstall();
         $this->allowInstallerWrites();
-        $this->cookieFile = tempnam(sys_get_temp_dir(), 'ppcookie');
+        $this->cookies = [];
         $this->install();
 
         $pdo = $this->pdo();
-        $pdo->exec("INSERT INTO pixelpost_pixelpost (datetime, headline, body, image, category) VALUES (NOW(), 'Safe title', 'Body', 'missing.jpg', '')");
+        $pdo->exec("INSERT INTO pixelpost_pixelpost (datetime, headline, body, image, category) VALUES ('2000-01-01 00:00:00', 'Safe title', 'Body', 'missing.jpg', '')");
         $imageId = (int) $pdo->lastInsertId();
         $pdo->exec("INSERT INTO pixelpost_categories (name, alt_name) VALUES ('News', 'News')");
         $categoryId = (int) $pdo->lastInsertId();
@@ -129,6 +128,13 @@ final class FreshInstallTest extends TestCase
         $this->assertStringNotContainsString('Unknown column', $combined);
 
         $hostile = "hello'); DROP TABLE pixelpost_comments; --";
+        $commentForm = $this->request('GET', '/index.php?popup=comment&showimage=' . $imageId);
+        $token = '';
+        if (preg_match("/name='token' value='([^']+)'/", $commentForm, $tokenMatch) === 1) {
+            $token = html_entity_decode($tokenMatch[1], ENT_QUOTES);
+        }
+        require_once dirname(__DIR__) . '/Support/CaptchaReader.php';
+        $captcha = CaptchaReader::read($this->request('GET', '/index.php?x=captcha'));
         $commentResponse = $this->request('POST', '/index.php?x=save_comment', [
             'parent_id' => (string) $imageId,
             'parent_name' => 'photo',
@@ -136,6 +142,8 @@ final class FreshInstallTest extends TestCase
             'email' => 'visitor@example.test',
             'url' => 'http://example.test',
             'message' => $hostile,
+            'token' => $token,
+            'captcha' => $captcha,
             'withthankyou' => 'no',
         ]);
         $this->assertStringNotContainsString('Fatal error', $commentResponse);
@@ -214,8 +222,12 @@ final class FreshInstallTest extends TestCase
                 'header' => '',
             ],
         ];
-        if ($this->cookieFile !== '' && is_file($this->cookieFile) && filesize($this->cookieFile) > 0) {
-            $opts['http']['header'] .= 'Cookie: ' . trim((string) file_get_contents($this->cookieFile)) . "\r\n";
+        if ($this->cookies !== []) {
+            $pairs = [];
+            foreach ($this->cookies as $name => $value) {
+                $pairs[] = $name . '=' . $value;
+            }
+            $opts['http']['header'] .= 'Cookie: ' . implode('; ', $pairs) . "\r\n";
         }
         if ($method === 'POST') {
             $opts['http']['header'] .= "Content-Type: application/x-www-form-urlencoded\r\n";
@@ -224,10 +236,13 @@ final class FreshInstallTest extends TestCase
         $body = file_get_contents($url, false, stream_context_create($opts));
         $this->assertNotFalse($body, 'No response for ' . $url);
         foreach ($http_response_header ?? [] as $header) {
-            if (stripos($header, 'Set-Cookie:') === 0 && $this->cookieFile !== '') {
+            if (stripos($header, 'Set-Cookie:') === 0) {
                 $cookie = trim(substr($header, strlen('Set-Cookie:')));
-                $cookie = explode(';', $cookie)[0];
-                file_put_contents($this->cookieFile, $cookie);
+                $pair = explode(';', $cookie)[0];
+                $parts = explode('=', $pair, 2);
+                if (count($parts) === 2) {
+                    $this->cookies[trim($parts[0])] = $parts[1];
+                }
             }
         }
         return $body;

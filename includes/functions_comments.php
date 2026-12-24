@@ -17,15 +17,17 @@ if(isset($_GET['x'])&&$_GET['x'] == "save_comment")
 // token check
 	if ($cfgrow['token'] == 'T')
 	{
-		if (isset($_SESSION['token']) && ($_POST['token'] == $_SESSION['token']))
+		$posted_token = isset($_POST['token']) && is_string($_POST['token']) ? $_POST['token'] : '';
+		$session_token = isset($_SESSION['token']) && is_string($_SESSION['token']) ? $_SESSION['token'] : '';
+		if ($session_token !== '' && $posted_token !== '' && hash_equals($session_token, $posted_token))
 		{
-			if ((time() - $_SESSION['token_time']) > ($cfgrow['token_time']*60))
+			if ((time() - (int) $_SESSION['token_time']) > ($cfgrow['token_time']*60))
 			{
 				eval_addon_front_workspace('comment_blocked_waited_too_long');
     		die("You waited more then ".$cfgrow['token_time']." minutes to enter the comment<br /><a href='javascript:history.back()'> Click here to go BACK</a>");
     	} else {
     		// token was good, regenerate a new one
-    		$_SESSION['token'] = md5($_SERVER["HTTP_USER_AGENT"].$_SERVER["HTTP_ACCEPT_LANGUAGE"].$_SERVER["HTTP_ACCEPT_ENCODING"].$_SERVER["HTTP_ACCEPT_CHARSET"].$_SERVER["HTTP_ACCEPT"].$_SERVER["SERVER_SOFTWARE"].session_id().uniqid(rand(), TRUE));
+    		$_SESSION['token'] = bin2hex(random_bytes(16));
     		$_SESSION['token_time'] = time();
     	}
 		}
@@ -37,6 +39,13 @@ if(isset($_GET['x'])&&$_GET['x'] == "save_comment")
     	echo "<!DOCTYPE HTML PUBLIC \"-//IETF//DTD HTML 2.0//EN\"><HTML><HEAD>\n<TITLE>404 Not Found</TITLE>\n</HEAD><BODY>\n<H1>Not Found</H1>\nThe comment could not be accepted because it got flagged as SPAM by our anti-SPAM measures (ERR: 01).<P>\n<P>Additionally, a 404 Not Found error was encountered while trying to use an ErrorDocument to handle the request.\n</BODY></HTML>";
     	exit;
 		}
+	}
+	$posted_captcha = isset($_POST['captcha']) ? $_POST['captcha'] : '';
+	if (!pp_captcha_check($posted_captcha))
+	{
+		eval_addon_front_workspace('comment_blocked_captcha');
+		$captcha_failed = isset($lang_captcha_failed) ? $lang_captcha_failed : 'The captcha code was missing or incorrect. Comment was not saved.';
+		die(pp_h($captcha_failed)."<br /><a href='javascript:history.back()'> Click here to go BACK</a>");
 	}
 	// Get the time of the latest comment in the db
 	$comments_time_result = sql_array("SELECT datetime,ip FROM ".$pixelpost_db_prefix."comments WHERE ip LIKE ? ORDER BY datetime DESC LIMIT 1", array($_SERVER['REMOTE_ADDR']));

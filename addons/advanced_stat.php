@@ -115,7 +115,9 @@ if( pp_query($query))
 	$visitorz = pp_fetch_array($visitorz,MYSQL_ASSOC);
 	$pixelpost_visitors  += $visitorz['count'];
 	$str = $pixelpost_visitors .'';
-	$tpl = pp_ereg_replace("<ADVNCD_SITE_VISITORNUMBER>",$str,$tpl);
+	if (isset($tpl) && is_string($tpl)) {
+		$tpl = pp_ereg_replace("<ADVNCD_SITE_VISITORNUMBER>",$str,$tpl);
+	}
 }
 
 $addon_description .= 'Number of all visitors: '.$pixelpost_visitors ." -- Number visitors this month: ".$visitors['count'];
@@ -184,7 +186,7 @@ function create_stat_table($pixelpost_db_prefix)
 
 
 ///----------------------------------------
-function build_insertquery($pixelpost_db_prefix,$where='',$thismonth)
+function build_insertquery($pixelpost_db_prefix,$where='',$thismonth='')
 {
 	// count all visitors
 	$query = "select count(*) as count from ".$pixelpost_db_prefix."visitors".$where;
@@ -194,7 +196,7 @@ function build_insertquery($pixelpost_db_prefix,$where='',$thismonth)
 	$countall = $countall['count'];
 
 	$thismonth .= "-00 00:00:00";
-	$insertquery = "INSERT INTO {$pixelpost_db_prefix}stats VALUES ( '', '$countall' , '$thismonth' ";
+	$insertquery = "INSERT INTO {$pixelpost_db_prefix}stats VALUES ( NULL, '$countall' , '$thismonth' ";
 
 
 	// top referers
@@ -217,7 +219,7 @@ function build_insertquery($pixelpost_db_prefix,$where='',$thismonth)
 	
 	for ($k = $m ; $k <5 ;$k++)
 	{
-		$insertquery .= ", '', '' , '' ";
+		$insertquery .= ", '0', '' , '' ";
 	}// end for
 	
 	// top visitors ip
@@ -241,7 +243,7 @@ function build_insertquery($pixelpost_db_prefix,$where='',$thismonth)
 
 	for ($k = $m ; $k <5 ;$k++)
 	{
-		$insertquery .= ", '', '' ";
+		$insertquery .= ", '0', '' ";
 	}// end for
 	
 	$insertquery .= ")";
@@ -274,7 +276,7 @@ function stat_update_month($pixelpost_db_prefix,$thismonth)
 	$query = pp_query("select id as id from ".$pixelpost_db_prefix."stats where month = ? LIMIT 0,1", array($thismonth));
 	$monthexist = pp_fetch_row($query);
 
-	if ($monthexist['id'])
+	if (is_array($monthexist) && !empty($monthexist['id']))
 	{
 		//if this month exist it's an error!
 		/*

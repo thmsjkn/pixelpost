@@ -8,6 +8,7 @@ require_once __DIR__ . '/php8_compat.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/security.php';
+require_once __DIR__ . '/captcha.php';
 
 /**
  * PP_unregister_GLOBALS() - Turn register globals off

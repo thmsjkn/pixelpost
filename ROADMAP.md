@@ -41,9 +41,9 @@ This workspace is PixelPost **1.7.1 / 1.7.2** from the abandoned upstream projec
 | Regex API | 161 `ereg*` call sites, plus `split()` |
 | Other PHP 8 fatals | `each()`, `get_magic_quotes_gpc()`, `$string{0}` offsets |
 | Auth | Admin passwords use `password_hash()`. Session stores a random token. Remember-me uses a selector/validator cookie |
-| Templates | `compile()` loads template files with `require`, so PHP in templates executes |
+| Templates | Templates are read as text. PixelPost tags are substituted and PHP in templates is neutralized |
 | Front-end JS | Prototype and Scriptaculous in the Horizon template |
-| Bundled spam addons | Akismet and Defensio, both tied to dead or obsolete remote services |
+| Comment spam | Akismet and Defensio are removed. Comments use a token, image captcha, moderation, and ban lists |
 | Local machine today | PHP 8.4.29, Apache 2.4 with `php8.4`, MariaDB 11.8, PHPUnit 11.5, Chromium 156. Required PHP extensions are installed: `pdo_mysql`, `gd`, `mbstring`, `xml`, `curl`, `exif`, `fileinfo`. Writable document root: `/var/www/html`. Local database: `test` |
 
 The application cannot boot on PHP 8.4 until the removed APIs are gone. Security work and compatibility work therefore start together.
@@ -360,6 +360,8 @@ Phase 4 implementation reads templates as text, neutralizes PHP in template file
 
 Exit: public pages and admin pages survive the acceptance security checks in section 7.
 
+Phase 5 implementation removes Akismet and Defensio, adds a session-bound image captcha to comment forms, requires the comment token and captcha, keeps moderation, ban lists, and flood delay, and leaves the ping addon present but disabled by default. XML-RPC pings can use HTTPS.
+
 ### Phase 5 — Product cuts that keep the photoblog usable
 
 **Purpose:** Remove dead dependencies and keep the features already chosen.
@@ -536,7 +538,7 @@ The host MySQL version should be noted during the first production deploy and ad
 
 These do not block Phase 0. They should be answered before the matching phase starts.
 
-1. Should 2.0 keep the XML-RPC ping addon enabled by default?
+1. The XML-RPC ping addon stays in the tree and is disabled by default. Ping-O-Matic still accepts HTTPS `weblogUpdates.ping`.
 2. Local `mail()` delivers to local users through Exim. Outbound delivery beyond this host is not configured here and still needs a host check before production.
 3. Will the personal site sit in the domain root or in a subdirectory?
 4. Which host MySQL version is actually provided?

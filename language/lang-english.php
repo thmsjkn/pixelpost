@@ -62,6 +62,9 @@ $lang_comment_popup              = "Comments";
 $lang_comment_popup_disabled     = "Commenting on this picture has been disabled";
 $lang_comment_plural			 = "Comments";
 $lang_comment_single			 = "Comment";
+$lang_captcha_label              = "Enter the code shown";
+$lang_captcha_refresh            = "Refresh";
+$lang_captcha_failed             = "The captcha code was missing or incorrect. Comment was not saved.";
 
 // EXIF DATA
 $lang_exposure                   = "Exposure:";

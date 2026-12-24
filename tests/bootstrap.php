@@ -5,6 +5,7 @@ require_once dirname(__DIR__) . '/includes/php8_compat.php';
 require_once dirname(__DIR__) . '/includes/db.php';
 require_once dirname(__DIR__) . '/includes/auth.php';
 require_once dirname(__DIR__) . '/includes/security.php';
+require_once dirname(__DIR__) . '/includes/captcha.php';
 
 $configFile = __DIR__ . '/local-config.php';
 if (!is_readable($configFile)) {

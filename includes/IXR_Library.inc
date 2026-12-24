@@ -464,6 +464,7 @@ class IXR_Client {
     var $server;
     var $port;
     var $path;
+    var $scheme;
     var $useragent;
     var $response;
     var $message = false;
@@ -471,11 +472,13 @@ class IXR_Client {
     // Storage place for an error message
     var $error = false;
     function __construct($server, $path = false, $port = 80) {
+        $this->scheme = 'http';
         if (!$path) {
             // Assume we have been given a URL instead
             $bits = parse_url($server);
+            $this->scheme = isset($bits['scheme']) ? strtolower($bits['scheme']) : 'http';
             $this->server = $bits['host'];
-            $this->port = isset($bits['port']) ? $bits['port'] : 80;
+            $this->port = isset($bits['port']) ? $bits['port'] : (($this->scheme === 'https') ? 443 : 80);
             $this->path = isset($bits['path']) ? $bits['path'] : '/';
             // Make absolutely sure we have a path
             if (!$this->path) {
@@ -505,7 +508,8 @@ class IXR_Client {
         if ($this->debug) {
             echo '<pre>'.htmlspecialchars($request)."\n</pre>\n\n";
         }
-        $fp = @fsockopen($this->server, $this->port);
+        $target = ($this->scheme === 'https' ? 'ssl://' : '') . $this->server;
+        $fp = @fsockopen($target, $this->port);
         if (!$fp) {
             $this->error = new IXR_Error(-32300, 'transport error - could not open socket');
             return false;

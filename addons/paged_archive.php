@@ -51,7 +51,7 @@ $addon_version = "1.7";
 
 global $default_language_abr, $language_abr, $PP_supp_lang, $cdate, $image_id, $tpl;
 
-$maxpthumb = $cfgrow['maxpthumb'];
+$maxpthumb = isset($cfgrow['maxpthumb']) ? $cfgrow['maxpthumb'] : 100;
 
 if ($cfgrow['display_order']=='default')	$display_order = 'DESC';
 else	$display_order = 'ASC';
@@ -94,6 +94,8 @@ if ($table != "")
 if($fieldexists==0)
 {
 	$result = pp_query("ALTER TABLE $table ADD `maxpthumb` VARCHAR( 5) DEFAULT '100' NOT NULL ");
+	$cfgrow['maxpthumb'] = '100';
+	$maxpthumb = '100';
 }
 
 // if the maximum number of thumbnails in the admin section is updated
@@ -146,6 +148,10 @@ select<br/>
 &lt;FOCUS_TAG_LINKS_AS_LIST_PAGED_NO_NUM&gt; // Like &lt;FOCUS_TAG_LINKS_AS_LIST_PAGED&gt; but without number of photos for this tag<br /></p>
 
 ";
+
+if (!isset($tpl) || !is_string($tpl)) {
+	return;
+}
 
 // date time of now!
 $tz = $cfgrow['timezone'];

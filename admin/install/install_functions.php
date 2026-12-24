@@ -926,12 +926,7 @@ function activatePxlpstAddons($prefix) {
 	global $lang_dsb_addon_00_01;
 
 	// list of default PP addons:
-	$default_addons = array('_akismet/admin_akismet_comment',
-							'_akismet/front_akismet_comment',
-							'_defensio/admin_defensio',
-							'_defensio/front_defensio',
-							'admin_12CropImage',
-							'admin_ping',
+	$default_addons = array('admin_12CropImage',
 							'admin_update_exif',
 							'advanced_stat',
 							'calendar',
@@ -939,16 +934,24 @@ function activatePxlpstAddons($prefix) {
 							'current_datetime',
 							'paged_archive');
 
+	$has_backup = is_field_exists('status_backup', 'addons');
 	foreach($default_addons as $addon_name) {
-    	pp_query("UPDATE `{$prefix}addons` SET `status` = `status_backup`, `status_backup` = 'res' WHERE `addon_name` = '{$addon_name}'");
+		if ($has_backup) {
+    		pp_query("UPDATE `{$prefix}addons` SET `status` = `status_backup`, `status_backup` = 'res' WHERE `addon_name` = ?", array($addon_name));
+		} else {
+			pp_query("UPDATE `{$prefix}addons` SET `status` = 'on' WHERE `addon_name` = ?", array($addon_name));
+		}
     }
+	$num_rows = 0;
+	$result = false;
+	if ($has_backup) {
+		// we can get a list of disabled third party addons here:
+		$result   = pp_query("SELECT `addon_name` FROM `{$prefix}addons` where `status_backup` = 'on'");
+		$num_rows = @pp_num_rows($result);
 
-	// we can get a list of disabled third party addons here:
-	$result   = pp_query("SELECT `addon_name` FROM `{$prefix}addons` where `status_backup` = 'on'");
-	$num_rows = @pp_num_rows($result);
-
-	// cleanup temp field
-	pp_query("ALTER TABLE `{$prefix}addons` DROP `status_backup`");
+		// cleanup temp field
+		pp_query("ALTER TABLE `{$prefix}addons` DROP `status_backup`");
+	}
 
 	if($num_rows > 0){
 		$create_status['tpa_disabled_01'] = "$lang_dsb_addon_01<br /><br />";
