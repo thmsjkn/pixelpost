@@ -98,8 +98,6 @@ final class PhotoblogJourneyTest extends TestCase
             'headline' => 'Edited journey photo',
             'body' => 'Edited body',
             'tags' => 'edited sky',
-            'alt_headline' => '',
-            'alt_body' => '',
             'comments_settings' => 'M',
             'autodate' => '0',
             'post_year' => '2000',

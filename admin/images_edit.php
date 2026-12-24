@@ -166,9 +166,17 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
     {
         $headline = $_POST['headline'];
         $body = $_POST['body'];
-        $alt_headline = $_POST['alt_headline'];
-        $alt_body = $_POST['alt_body'];
+        if (isset($_POST['alt_headline']))
+        {
+            $alt_headline = $_POST['alt_headline'];
+            $alt_body = isset($_POST['alt_body']) ? $_POST['alt_body'] : '';
+        } else
+        {
+            $alt_headline = '';
+            $alt_body = '';
+        }
         $comments_settings = $_POST['comments_settings'];
+        $file_reupload_str = '';
         $getid = intval($_GET['imageid']);
 
         $newdatetime = intval($_POST['post_year']) . "-" . intval($_POST['post_month']) . "-" . intval($_POST['post_day']) . " " . intval($_POST['post_hour']) . ":" . intval($_POST['post_minute']) . ":" . date('s');

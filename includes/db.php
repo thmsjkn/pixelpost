@@ -125,11 +125,14 @@ function pp_query($sql, $params = [])
 
 	try {
 		if ($params === []) {
-			return $pdo->query($sql);
+			$result = $pdo->query($sql);
+		} else {
+			$stmt = $pdo->prepare($sql);
+			$stmt->execute(array_values($params));
+			$result = $stmt;
 		}
-		$stmt = $pdo->prepare($sql);
-		$stmt->execute(array_values($params));
-		return $stmt;
+		$GLOBALS['pp_db_error'] = '';
+		return $result;
 	} catch (PDOException $e) {
 		$GLOBALS['pp_db_error'] = $e->getMessage();
 		return false;

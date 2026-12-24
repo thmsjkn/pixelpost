@@ -22,4 +22,17 @@ final class PdoConnectTest extends TestCase
         $this->assertSame($hostile, $payload['payload']);
         $this->assertNotSame('', pp_server_info());
     }
+
+    public function testSuccessfulQueryClearsThePreviousError(): void
+    {
+        $config = $GLOBALS['pixelpostTestConfig'];
+        $this->assertTrue(pp_db_connect($config['db_host'], $config['db_name'], $config['db_user'], $config['db_pass']));
+
+        $this->assertFalse(pp_query('SELECT * FROM pixelpost_missing_table_for_error_clear'));
+        $this->assertNotSame('', pp_db_error());
+
+        $result = pp_query('SELECT 1');
+        $this->assertNotFalse($result);
+        $this->assertSame('', pp_db_error());
+    }
 }

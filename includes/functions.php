@@ -847,8 +847,9 @@ function add_new_addons_2table($dir){
 												$query = "INSERT INTO `{$pixelpost_db_prefix}addons` VALUES ( NULL, '$filename', 'off', 'normal')";
 												break; 	
 										}
-										pp_query($query);
-										if(pp_db_error()){ echo 'Failed to insert addon: ' .$filename .'.php'; }
+										if (!pp_query($query)) {
+											echo 'Failed to insert addon: ' . $filename . '.php';
+										}
 									}
 								}
 								closedir($handle_subdir);
@@ -881,8 +882,9 @@ function add_new_addons_2table($dir){
 								$query = "INSERT INTO {$pixelpost_db_prefix}addons VALUES ( NULL, '$filename', 'off', 'normal')";
 								break; 	
 						}
-						pp_query( $query);
-						if(pp_db_error()){ echo 'Failed to insert addon: ' .$filename .'.php'; }
+						if (!pp_query($query)) {
+							echo 'Failed to insert addon: ' . $filename . '.php';
+						}
 					}
 				}
 			}
@@ -907,8 +909,9 @@ function delete_obsolete_addon($dir)
 		{
 			if(!file_exists($dir.$addon_name.'.php'))
 			{
-				pp_query("DELETE FROM `".$pixelpost_db_prefix."addons` WHERE `id` = '$id'");
-				if(pp_db_error()){ echo 'Failed to delete the addon_name: '.$addon_name; }
+				if (!pp_query("DELETE FROM `".$pixelpost_db_prefix."addons` WHERE `id` = '$id'")) {
+					echo 'Failed to delete the addon_name: '.$addon_name;
+				}
 			}
 		}
 	}
