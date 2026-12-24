@@ -54,6 +54,7 @@ function compile($file) {
 /**
  * Check if directory exists. If it does not, attempt to create it.
  *
+ * @SuppressWarnings("php:S2612") Directory mode 0755 is owner-write only.
  */
 function check_and_set($directory)
 {
@@ -1224,6 +1225,8 @@ $tz_array = array('-12'   => '[UTC - 12]',
 function update_banlist()
 {
 	global $pixelpost_db_prefix;
+	global $admin_lang_spam_err_2, $admin_lang_spam_err_3, $admin_lang_spam_err_4, $admin_lang_spam_err_5;
+	global $admin_lang_spam_upd;
 	
 	$result = '';
 	

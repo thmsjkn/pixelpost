@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 use PHPUnit\Framework\TestCase;
 
+require_once dirname(__DIR__) . '/Support/InstallHarness.php';
+
 final class FreshInstallTest extends TestCase
 {
     /** @var array<string,string> */
@@ -285,7 +287,7 @@ final class FreshInstallTest extends TestCase
     {
         $config = $GLOBALS['pixelpostTestConfig'];
         $includes = rtrim($config['docroot'], '/') . '/includes';
-        $this->assertTrue(chmod($includes, 0777), 'includes/ must be writable by the Apache user during install');
+        InstallHarness::allowWebWrite($includes);
     }
 
     private function cleanupInstall(): void
@@ -297,7 +299,7 @@ final class FreshInstallTest extends TestCase
             unlink($configPath);
         }
         if (is_dir($includes)) {
-            chmod($includes, 0775);
+            InstallHarness::restoreDirectoryMode($includes);
         }
         $workspaceConfig = dirname(__DIR__, 2) . '/includes/pixelpost.php';
         if (is_file($workspaceConfig)) {

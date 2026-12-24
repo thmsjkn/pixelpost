@@ -33,6 +33,9 @@ function pp_is_https()
 	return false;
 }
 
+/**
+ * @SuppressWarnings("php:S2092") Secure is set when the request is HTTPS; local HTTP still needs the cookie.
+ */
 function pp_cookie_options($expires, $path = '/')
 {
 	return array(
@@ -54,6 +57,9 @@ function pp_set_cookie($name, $value, $expires, $path = '/')
 	}
 }
 
+/**
+ * @SuppressWarnings("php:S2092") Secure is set when the request is HTTPS; local HTTP still needs the session cookie.
+ */
 function pp_session_start()
 {
 	if (session_status() === PHP_SESSION_ACTIVE) {

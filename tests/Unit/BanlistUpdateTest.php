@@ -1,0 +1,56 @@
+<?php
+declare(strict_types=1);
+
+use PHPUnit\Framework\TestCase;
+
+final class BanlistUpdateTest extends TestCase
+{
+    public static function setUpBeforeClass(): void
+    {
+        require_once dirname(__DIR__, 2) . '/includes/functions.php';
+        require dirname(__DIR__, 2) . '/language/admin-lang-english.php';
+        foreach (get_defined_vars() as $name => $value) {
+            if (str_starts_with($name, 'admin_lang_spam_')) {
+                $GLOBALS[$name] = $value;
+            }
+        }
+    }
+
+    protected function tearDown(): void
+    {
+        unset(
+            $_POST['banlistupdate'],
+            $_POST['moderation_list'],
+            $_POST['blacklist'],
+            $_POST['ref_ban_list'],
+            $_POST['acceptable_num_links']
+        );
+        $GLOBALS['pp_db_error'] = '';
+    }
+
+    public function testUpdateBanlistReportsLanguageStringsWhenDatabaseWriteFails(): void
+    {
+        $GLOBALS['pp_pdo'] = null;
+        $GLOBALS['pixelpost_db_prefix'] = 'pixelpost_';
+        $_POST['banlistupdate'] = '1';
+        $_POST['moderation_list'] = "one\r\ntwo";
+        $_POST['blacklist'] = 'blocked';
+        $_POST['ref_ban_list'] = 'spam.example';
+        $_POST['acceptable_num_links'] = '2';
+
+        $result = update_banlist();
+
+        $this->assertStringContainsString($GLOBALS['admin_lang_spam_err_2'], $result);
+        $this->assertStringContainsString($GLOBALS['admin_lang_spam_err_3'], $result);
+        $this->assertStringContainsString($GLOBALS['admin_lang_spam_err_4'], $result);
+        $this->assertStringContainsString($GLOBALS['admin_lang_spam_err_5'], $result);
+        $this->assertStringContainsString('No database connection', $result);
+    }
+
+    public function testAdminRedirectPagesDeclareLanguage(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $this->assertStringContainsString('<html lang="en">', (string) file_get_contents($root . '/admin/index.html'));
+        $this->assertStringContainsString('<html lang="en">', (string) file_get_contents($root . '/admin/install/index.html'));
+    }
+}

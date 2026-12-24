@@ -119,7 +119,7 @@ final class InstallHarness
             unlink($configPath);
         }
         if (is_dir($includes)) {
-            chmod($includes, 0775);
+            self::restoreDirectoryMode($includes);
         }
         $this->cleanupUploads();
         $workspaceConfig = dirname(__DIR__, 2) . '/includes/pixelpost.php';
@@ -137,23 +137,62 @@ final class InstallHarness
         }
     }
 
+    /**
+     * @SuppressWarnings("php:S2612") Tests keep 0775 and grant Apache write access with an ACL.
+     */
+    public static function allowWebWrite(string $path): void
+    {
+        if (!is_dir($path)) {
+            throw new RuntimeException($path . ' is missing');
+        }
+        if (!chmod($path, 0775)) {
+            throw new RuntimeException($path . ' must stay owner-writable during tests');
+        }
+        if (!self::setApacheAcl($path, true)) {
+            throw new RuntimeException($path . ' needs an Apache write ACL during tests');
+        }
+    }
+
+    /**
+     * @SuppressWarnings("php:S2612") Restores 0775 after the Apache write ACL is removed.
+     */
+    public static function restoreDirectoryMode(string $path): void
+    {
+        if (!is_dir($path)) {
+            return;
+        }
+        self::setApacheAcl($path, false);
+        chmod($path, 0775);
+    }
+
+    private static function setApacheAcl(string $path, bool $enable): bool
+    {
+        $setfacl = trim((string) shell_exec('command -v setfacl'));
+        if ($setfacl === '') {
+            return false;
+        }
+        $args = $enable
+            ? [$setfacl, '-m', 'u:www-data:rwx', $path]
+            : [$setfacl, '-x', 'u:www-data', $path];
+        $command = implode(' ', array_map('escapeshellarg', $args));
+        exec($command, $output, $code);
+        if (!$enable) {
+            return true;
+        }
+        return $code === 0;
+    }
+
     private function allowInstallerWrites(): void
     {
         $config = $GLOBALS['pixelpostTestConfig'];
-        $includes = rtrim($config['docroot'], '/') . '/includes';
-        if (!chmod($includes, 0777)) {
-            throw new RuntimeException('includes/ must be writable by the Apache user during install');
-        }
+        self::allowWebWrite(rtrim($config['docroot'], '/') . '/includes');
     }
 
     private function allowUploadWrites(): void
     {
         $config = $GLOBALS['pixelpostTestConfig'];
         foreach (['images', 'thumbnails'] as $directory) {
-            $path = rtrim($config['docroot'], '/') . '/' . $directory;
-            if (!is_dir($path) || !chmod($path, 0777)) {
-                throw new RuntimeException($directory . '/ must be writable by the Apache user during tests');
-            }
+            self::allowWebWrite(rtrim($config['docroot'], '/') . '/' . $directory);
         }
     }
 
@@ -170,7 +209,7 @@ final class InstallHarness
                     unlink($file);
                 }
             }
-            chmod($path, 0775);
+            self::restoreDirectoryMode($path);
         }
     }
 

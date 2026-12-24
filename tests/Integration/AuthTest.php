@@ -26,8 +26,8 @@ final class AuthTest extends TestCase
     public function testLoginSuccessFailureAndPasswordChange(): void
     {
         $pdo = $this->install->pdo();
-        $hash = $pdo->query('SELECT password FROM pixelpost_config LIMIT 1')->fetchColumn();
-        $this->assertNotSame(md5(InstallHarness::ADMIN_PASS), $hash);
+        $hash = (string) $pdo->query('SELECT password FROM pixelpost_config LIMIT 1')->fetchColumn();
+        $this->assertDoesNotMatchRegularExpression('/^[a-f0-9]{32}$/i', $hash);
         $this->assertTrue(password_verify(InstallHarness::ADMIN_PASS, $hash));
 
         $failed = $this->install->login('wrong-password');

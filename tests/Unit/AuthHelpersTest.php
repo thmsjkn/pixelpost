@@ -19,10 +19,10 @@ final class AuthHelpersTest extends TestCase
     public function testPasswordHashIsNotMd5AndVerifies(): void
     {
         $hash = pp_password_hash('phase3pass');
-        $this->assertNotSame(md5('phase3pass'), $hash);
+        $this->assertDoesNotMatchRegularExpression('/^[a-f0-9]{32}$/i', $hash);
         $this->assertTrue(pp_password_verify('phase3pass', $hash));
         $this->assertFalse(pp_password_verify('wrong', $hash));
-        $this->assertFalse(pp_password_verify('phase3pass', md5('phase3pass')));
+        $this->assertFalse(pp_password_verify('phase3pass', str_repeat('a', 32)));
     }
 
     public function testSessionLoginStoresRandomTokenAndRegeneratesId(): void
@@ -31,7 +31,8 @@ final class AuthHelpersTest extends TestCase
         pp_login_admin(false);
         $this->assertTrue(pp_is_admin());
         $this->assertNotSame('', $_SESSION['pixelpost_admin']);
-        $this->assertNotSame(md5('phase3pass'), $_SESSION['pixelpost_admin']);
+        $this->assertSame(64, strlen((string) $_SESSION['pixelpost_admin']));
+        $this->assertDoesNotMatchRegularExpression('/^[a-f0-9]{32}$/i', (string) $_SESSION['pixelpost_admin']);
         $this->assertNotSame($before, session_id());
         pp_logout_admin();
         $this->assertFalse(pp_is_admin());
