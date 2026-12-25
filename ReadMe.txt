@@ -1,3 +1,5 @@
+Outdated links: addresses on pixelpost.org, wiki.pixelpost.org, and forum.pixelpost.org belong to the abandoned original project and no longer serve those pages.
+
 Pixelpost version 2.0.0
 
 SVN file version:
@@ -6,9 +8,9 @@ $Id$
 Welcome to Pixelpost version 2.0.0!
 
 -------------------------------------------------------------------------
-Pixelpost www:  	http://www.pixelpost.org/
-Pixelpost wiki: 	http://wiki.pixelpost.org/ 
-Pixelpost forum: 	http://forum.pixelpost.org
+Pixelpost www:  	http://www.pixelpost.org/ (outdated)
+Pixelpost wiki: 	http://wiki.pixelpost.org/ (outdated) 
+Pixelpost forum: 	http://forum.pixelpost.org (outdated)
 
 Version 1.7:
 Development Team:
@@ -20,7 +22,7 @@ Connie Mueller-Goedecke
 Version 1.1 to Version 1.3: Linus <http://www.shapestyle.se>
 
 Contact: thecrew (at) pixelpost (dot) org
-Copyright 2007 Pixelpost.org <http://www.pixelpost.org>
+Copyright 2007 Pixelpost.org <http://www.pixelpost.org> (outdated)
 
 -------------------------------------------------------------------------
 License: http://www.gnu.org/copyleft/gpl.html
@@ -58,8 +60,8 @@ Do read the ReadMe-Files!!
 
 You may also find information here: 
 
-Pixelpost wiki: 	http://wiki.pixelpost.org/ 
-Pixelpost forum: 	http://forum.pixelpost.org
+Pixelpost wiki: 	http://wiki.pixelpost.org/ (outdated) 
+Pixelpost forum: 	http://forum.pixelpost.org (outdated)
 
 -------------------------------------------------------------------------
 PROGRAM REQUIREMENTS

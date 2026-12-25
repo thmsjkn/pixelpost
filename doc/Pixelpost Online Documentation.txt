@@ -1,0 +1,1 @@
+Outdated link: Pixelpost Online Documentation.url points at http://www.pixelpost.org/docs/ (outdated). That address belonged to the abandoned original project and no longer serves the documentation.

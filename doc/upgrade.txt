@@ -1,3 +1,5 @@
+Outdated links: addresses on pixelpost.org, wiki.pixelpost.org, and forum.pixelpost.org belong to the abandoned original project and no longer serve those pages.
+
 # GettingStarted: Upgrade to PixelPost 2.0.0
 
 ## Upgrade
@@ -36,6 +38,6 @@ Thanks to our team member Dave for all of his great work on this! (Sorry, but th
 
 5.  Follow the instructions provided on screen and enjoy photoblogging with Pixelpost! 
 
-Retrieved from http://www.pixelpost.org/docs/GettingStarted/Upgrade 
+Retrieved from http://www.pixelpost.org/docs/GettingStarted/Upgrade (outdated) 
 
 Page last modified on November 07, 2007, at 03:45 AM

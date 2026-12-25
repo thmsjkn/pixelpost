@@ -1,3 +1,5 @@
+Outdated links: addresses on pixelpost.org, wiki.pixelpost.org, and forum.pixelpost.org belong to the abandoned original project and no longer serve those pages.
+
 # Introduction: Changelog
 
 ## Changelog from Pixelpost 1.7 to PixelPost 2.0.0
@@ -144,7 +146,7 @@ PixelPost 2.0.0 is a clean restart of the abandoned 1.7 line. The photoblog, com
 *   Code added for selecting language files and language specific templates while maintaining backwards compatibility 
 *   TAG replacement and stuff is added in an addon 
 *   If no language is set the 'old' way is used to display the page 
-*   Support for [<LANGUAGE=XX>][1] tags (creates url) and [<ALTERNATIVE_LANGUAGE>][2] tag (for switching between the secondary language) 
+*   Support for [<LANGUAGE=XX>][1] (outdated) tags (creates url) and [<ALTERNATIVE_LANGUAGE>][2] (outdated) tag (for switching between the secondary language) 
 *   Added secondary language support for title and description 
 
 
@@ -153,7 +155,7 @@ PixelPost 2.0.0 is a clean restart of the abandoned 1.7 line. The photoblog, com
 
 *   Switch template select: removed duplicate entry 
 *   Showing exif is an option in the admin panel 
-*   Added Mark all images in admin area (see: <http://forum.pixelpost.org/showthread.php?t=5361>) 
+*   Added Mark all images in admin area (see: <http://forum.pixelpost.org/showthread.php?t=5361> (outdated)) 
 *   Added a massdelete image option and a mass publish option 
 *   Added additional info to the file upload error message when there are incorrect write rights to the /images directory 
 *   Global setting, set through the Options, is used as default for new picture 
@@ -172,7 +174,7 @@ PixelPost 2.0.0 is a clean restart of the abandoned 1.7 line. The photoblog, com
 *   When uploading picture Exif info is stored in database and on viewing restored from database 
 *   Added SVN tags for development 
 *   Fixed small bug when get\_file\_contents is disabled when checking for latest pixelpost version. if get\_file\_contents returns false, cURL method is tried. If cURL returns false, "Unable to retrieve current version" is displayed 
-*   When gpc\_magic\_quotes is not set PP title and site url is escaped by using addslahes. Bug fix for <http://forum.pixelpost.org/showthread.php?t=5366> 
+*   When gpc\_magic\_quotes is not set PP title and site url is escaped by using addslahes. Bug fix for <http://forum.pixelpost.org/showthread.php?t=5366> (outdated) 
 *   Added code for adding alt_fields in the categories table and tags table 
 *   Fixed problem with incorrect variable name used for taking thumbnail image size 
 *   Many more minor bugs fixed 
@@ -267,7 +269,7 @@ PixelPost 2.0.0 is a clean restart of the abandoned 1.7 line. The photoblog, com
 
 *   Corrected atom-url for autodetect 
 *   RSS and ATOM Feed working / validating with apostrophes and special characters 
-*   Beside [<ATOM_AUTODETECT>][3], which created the "href-part" of the autodetection-link in the header-section of image_template.html, we have now 2 new AUTODETECT-Tags: for RSS + Atom, implemented in the templates which come with Pixelpost 
+*   Beside [<ATOM_AUTODETECT>][3] (outdated), which created the "href-part" of the autodetection-link in the header-section of image_template.html, we have now 2 new AUTODETECT-Tags: for RSS + Atom, implemented in the templates which come with Pixelpost 
 
 
 
@@ -292,8 +294,8 @@ PixelPost 2.0.0 is a clean restart of the abandoned 1.7 line. The photoblog, com
 
 ### New Tags
 
-*   [<SITE_URL>][4] will show the complete URL of the site 
-*   [<BASE_HREF>][5], set in the header of a template, allows to set all links relative to the Site-URI 
+*   [<SITE_URL>][4] (outdated) will show the complete URL of the site 
+*   [<BASE_HREF>][5] (outdated), set in the header of a template, allows to set all links relative to the Site-URI 
 
 
 
@@ -338,7 +340,7 @@ PixelPost 2.0.0 is a clean restart of the abandoned 1.7 line. The photoblog, com
 
 ### Minor changes
 
-*   Fixed that double quotes in [<IMAGE\_NOTE\_CLEAN>][6] broke the layout in IE 
+*   Fixed that double quotes in [<IMAGE\_NOTE\_CLEAN>][6] (outdated) broke the layout in IE 
 *   Fixed a bug that prevent deleting the comments with banned words or refs with names in the banned list 
 *   Bugfix for comment save 
 *   Corrected the information about creating thumbnails 
@@ -374,13 +376,13 @@ PixelPost 2.0.0 is a clean restart of the abandoned 1.7 line. The photoblog, com
 *   More ways to integrate new templates 
 *   Better EXIF-support 
 
-Retrieved from http://www.pixelpost.org/docs/Introduction/Changelog
+Retrieved from http://www.pixelpost.org/docs/Introduction/Changelog (outdated)
 
 Page last modified on November 03, 2007, at 04:01 PM
 
- [1]: http://www.pixelpost.org/docs/TemplateTags/LANGUAGExx
- [2]: http://www.pixelpost.org/docs/TemplateTags/ALTERNATIVE_LANGUAGE
- [3]: http://www.pixelpost.org/docs/TemplateTags/ATOM_AUTODETECT
- [4]: http://www.pixelpost.org/docs/TemplateTags/SITE_URL
- [5]: http://www.pixelpost.org/docs/TemplateTags/BASE_HREF
- [6]: http://www.pixelpost.org/docs/TemplateTags/IMAGE_NOTES_CLEAN
+ [1]: http://www.pixelpost.org/docs/TemplateTags/LANGUAGExx (outdated)
+ [2]: http://www.pixelpost.org/docs/TemplateTags/ALTERNATIVE_LANGUAGE (outdated)
+ [3]: http://www.pixelpost.org/docs/TemplateTags/ATOM_AUTODETECT (outdated)
+ [4]: http://www.pixelpost.org/docs/TemplateTags/SITE_URL (outdated)
+ [5]: http://www.pixelpost.org/docs/TemplateTags/BASE_HREF (outdated)
+ [6]: http://www.pixelpost.org/docs/TemplateTags/IMAGE_NOTES_CLEAN (outdated)

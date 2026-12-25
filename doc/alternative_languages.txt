@@ -1,3 +1,5 @@
+Outdated links: addresses on pixelpost.org, wiki.pixelpost.org, and forum.pixelpost.org belong to the abandoned original project and no longer serve those pages.
+
 # GettingStarted: AlternativeLanguage 
 
 ##  Alternative Language 
@@ -32,15 +34,15 @@ So right before "\_template.html" I add a "\_xx" where xx is the abbreviation of
 
 I've included some tags to make switching easier: 
 
-[<ALTERNATIVE_LANGUAGE>][1] Gives a full URL to switch to the alternative language set from the adminpanel (warning: requires alternative language templates). Best part of this is when you switch to the alternative language a link will be displayed for the default language and vice versa. 
+[<ALTERNATIVE_LANGUAGE>][1] (outdated) Gives a full URL to switch to the alternative language set from the adminpanel (warning: requires alternative language templates). Best part of this is when you switch to the alternative language a link will be displayed for the default language and vice versa. 
 
-[<LANGUAGE=xx>][2] Gives a full URL to switch to any language (provided there are templates) The xx part is the language abbreviation mentioned earlier. (This is a fixed link. If you switch to this language this link will not change) 
+[<LANGUAGE=xx>][2] (outdated) Gives a full URL to switch to any language (provided there are templates) The xx part is the language abbreviation mentioned earlier. (This is a fixed link. If you switch to this language this link will not change) 
 
 So switching to another language will use new templates but will also include the correct language file and for the alternative language the alternative tags, categories, titles, image description will be used. 
 
-Retrieved from http://www.pixelpost.org/docs/GettingStarted/AlternativeLanguage 
+Retrieved from http://www.pixelpost.org/docs/GettingStarted/AlternativeLanguage (outdated) 
 
 Page last modified on October 24, 2007, at 02:29 PM
 
- [1]: http://www.pixelpost.org/docs/TemplateTags/ALTERNATIVE_LANGUAGE
- [2]: http://www.pixelpost.org/docs/TemplateTags/LANGUAGExx
+ [1]: http://www.pixelpost.org/docs/TemplateTags/ALTERNATIVE_LANGUAGE (outdated)
+ [2]: http://www.pixelpost.org/docs/TemplateTags/LANGUAGExx (outdated)

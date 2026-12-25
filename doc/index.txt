@@ -1,3 +1,5 @@
+Outdated links: addresses on pixelpost.org, wiki.pixelpost.org, and forum.pixelpost.org belong to the abandoned original project and no longer serve those pages.
+
 # Main: HomePage
 
 ## Introduction
@@ -12,35 +14,35 @@ There are a plethora of software for the literary minded out there, far fewer fo
 
 ## The Next Step 
 
-New to Pixelpost? No problem, installation is a breeze. Check out the [Guide to Installing][1]. 
+New to Pixelpost? No problem, installation is a breeze. Check out the [Guide to Installing][1] (outdated). 
 
-A Pixelpost veteran? Still be sure to check out the [Guide to Upgrading][2]. 
+A Pixelpost veteran? Still be sure to check out the [Guide to Upgrading][2] (outdated). 
 
 
 
 ## The Next Next Steps 
 
-We do our best to make Pixelpost as simple to use as possible but every now and then you may run into problems not covered in this documentation. Your first point of call should be the [Pixelpost Wiki][3]. If you are still stuck after checking out the [Pixelpost Wiki][3], then feel free to amble into the [Pixelpost Forum][4] and throw your problem at the experienced users there. 
+We do our best to make Pixelpost as simple to use as possible but every now and then you may run into problems not covered in this documentation. Your first point of call should be the [Pixelpost Wiki][3] (outdated). If you are still stuck after checking out the [Pixelpost Wiki][3] (outdated), then feel free to amble into the [Pixelpost Forum][4] (outdated) and throw your problem at the experienced users there. 
 
 
 
 ## So, What's Changed? 
 
-A heck of a lot! So much so, that we've had to cram it all into a separate page. Check out the [Changelog][5] if you're interested in what we're up to. You can check all the new template tags, as well as the old ones, in [The Tag List][6]. 
+A heck of a lot! So much so, that we've had to cram it all into a separate page. Check out the [Changelog][5] (outdated) if you're interested in what we're up to. You can check all the new template tags, as well as the old ones, in [The Tag List][6] (outdated). 
 
 
 
 ## Where can I find the old Wiki? 
 
-Fear not! You can still access it here: <http://wiki.pixelpost.org> 
+Fear not! You can still access it here: <http://wiki.pixelpost.org> (outdated) 
 
-Retrieved from http://www.pixelpost.org/docs/Main/HomePage 
+Retrieved from http://www.pixelpost.org/docs/Main/HomePage (outdated) 
 
 Page last modified on September 07, 2007, at 10:03 AM
 
- [1]: http://www.pixelpost.org/docs/GettingStarted/Install
- [2]: http://www.pixelpost.org/docs/GettingStarted/Upgrade
- [3]: http://wiki.pixelpost.org
- [4]: http://www.pixelpost.org/forum/
- [5]: http://www.pixelpost.org/docs/Main/Changelog
- [6]: http://www.pixelpost.org/docs/TemplateTags/TemplateTags
+ [1]: http://www.pixelpost.org/docs/GettingStarted/Install (outdated)
+ [2]: http://www.pixelpost.org/docs/GettingStarted/Upgrade (outdated)
+ [3]: http://wiki.pixelpost.org (outdated)
+ [4]: http://www.pixelpost.org/forum/ (outdated)
+ [5]: http://www.pixelpost.org/docs/Main/Changelog (outdated)
+ [6]: http://www.pixelpost.org/docs/TemplateTags/TemplateTags (outdated)

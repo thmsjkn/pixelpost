@@ -44,6 +44,8 @@ a.varlink { text-decoration:none; }
   </div>
 <!--PageText-->
 <div id='wikitext'>
+<p class='vspace'><strong>Outdated links.</strong> Links to pixelpost.org, wiki.pixelpost.org, and forum.pixelpost.org belong to the abandoned original project. Those documentation, wiki, and forum addresses no longer serve those pages.</p>
+
 <h2><a name='v2_0_0' id='v2_0_0'></a> Changelog from Pixelpost 1.7 to PixelPost 2.0.0</h2>
 <p>PixelPost 2.0.0 is a clean restart of the abandoned 1.7 line. The photoblog, comments, feeds, languages, templates, and addon system stay. The release makes that tree safe to host on current PHP.</p>
 <h3>Runtime and install</h3>
@@ -136,12 +138,12 @@ a.varlink { text-decoration:none; }
 </li><li>Code added for selecting language files and language specific templates while maintaining backwards compatibility
 </li><li>TAG replacement and stuff is added in an addon
 </li><li>If no language is set the 'old' way is used to display the page
-</li><li>Support for <a class='wikilink' href='http://www.pixelpost.org/docs/TemplateTags/LANGUAGExx?action=print'>&lt;LANGUAGE=XX&gt;</a> tags (creates url) and <a class='wikilink' href='http://www.pixelpost.org/docs/TemplateTags/ALTERNATIVE_LANGUAGE?action=print'>&lt;ALTERNATIVE_LANGUAGE&gt;</a> tag (for switching between the secondary language)
+</li><li>Support for <a class='wikilink' href='http://www.pixelpost.org/docs/TemplateTags/LANGUAGExx?action=print'>&lt;LANGUAGE=XX&gt;</a> (outdated) tags (creates url) and <a class='wikilink' href='http://www.pixelpost.org/docs/TemplateTags/ALTERNATIVE_LANGUAGE?action=print'>&lt;ALTERNATIVE_LANGUAGE&gt;</a> (outdated) tag (for switching between the secondary language)
 </li><li>Added secondary language support for title and description
 </li></ul><div class='vspace'></div><h3>Usability</h3>
 <ul><li>Switch template select: removed duplicate entry
 </li><li>Showing exif is an option in the admin panel
-</li><li>Added Mark all images in admin area (see: <a class='urllink' href='http://forum.pixelpost.org/showthread.php?t=5361' rel='nofollow'>http://forum.pixelpost.org/showthread.php?t=5361</a>)
+</li><li>Added Mark all images in admin area (see: <a class='urllink' href='http://forum.pixelpost.org/showthread.php?t=5361' rel='nofollow'>http://forum.pixelpost.org/showthread.php?t=5361</a> (outdated))
 </li><li>Added a massdelete image option and a mass publish option
 </li><li>Added additional info to the file upload error message when there are incorrect write rights to the /images directory
 </li><li>Global setting, set through the Options, is used as default for new picture
@@ -156,7 +158,7 @@ a.varlink { text-decoration:none; }
 </li><li>When uploading picture Exif info is stored in database and on viewing restored from database
 </li><li>Added SVN tags for development
 </li><li>Fixed small bug when get_file_contents is disabled when checking for latest pixelpost version. if get_file_contents returns false, cURL method is tried. If cURL returns false, "Unable to retrieve current version" is displayed
-</li><li>When gpc_magic_quotes is not set PP title and site url is escaped by using addslahes. Bug fix for <a class='urllink' href='http://forum.pixelpost.org/showthread.php?t=5366' rel='nofollow'>http://forum.pixelpost.org/showthread.php?t=5366</a>
+</li><li>When gpc_magic_quotes is not set PP title and site url is escaped by using addslahes. Bug fix for <a class='urllink' href='http://forum.pixelpost.org/showthread.php?t=5366' rel='nofollow'>http://forum.pixelpost.org/showthread.php?t=5366</a> (outdated)
 </li><li>Added code for adding alt_fields in the categories table and tags table
 </li><li>Fixed problem with incorrect variable name used for taking thumbnail image size
 </li><li>Many more minor bugs fixed
@@ -216,7 +218,7 @@ a.varlink { text-decoration:none; }
 </li></ul><div class='vspace'></div><h3>Feeds</h3>
 <ul><li>Corrected atom-url for autodetect
 </li><li>RSS and ATOM Feed working / validating with apostrophes and special characters
-</li><li>Beside <a class='wikilink' href='http://www.pixelpost.org/docs/TemplateTags/ATOM_AUTODETECT?action=print'>&lt;ATOM_AUTODETECT&gt;</a>, which created the "href-part" of the autodetection-link in the header-section of image_template.html, we have now 2 new AUTODETECT-Tags: for RSS + Atom, implemented in the templates which come with Pixelpost
+</li><li>Beside <a class='wikilink' href='http://www.pixelpost.org/docs/TemplateTags/ATOM_AUTODETECT?action=print'>&lt;ATOM_AUTODETECT&gt;</a> (outdated), which created the "href-part" of the autodetection-link in the header-section of image_template.html, we have now 2 new AUTODETECT-Tags: for RSS + Atom, implemented in the templates which come with Pixelpost
 </li></ul><div class='vspace'></div><h3>Security / SPAM</h3>
 <ul><li>No hijacking of the script possible
 </li><li>index.php shows 404-message when image number is not numeric or "x=ref" is called
@@ -233,8 +235,8 @@ a.varlink { text-decoration:none; }
 </li><li>Only one email-address can be entered in comment-form
 </li><li>Visitor booking can be turned OFF/ON
 </li></ul><div class='vspace'></div><h3>New Tags</h3>
-<ul><li><a class='wikilink' href='http://www.pixelpost.org/docs/TemplateTags/SITE_URL?action=print'>&lt;SITE_URL&gt;</a> will show the complete URL of the site
-</li><li><a class='wikilink' href='http://www.pixelpost.org/docs/TemplateTags/BASE_HREF?action=print'>&lt;BASE_HREF&gt;</a>, set in the header of a template, allows to set all links relative to the Site-URI
+<ul><li><a class='wikilink' href='http://www.pixelpost.org/docs/TemplateTags/SITE_URL?action=print'>&lt;SITE_URL&gt;</a> (outdated) will show the complete URL of the site
+</li><li><a class='wikilink' href='http://www.pixelpost.org/docs/TemplateTags/BASE_HREF?action=print'>&lt;BASE_HREF&gt;</a> (outdated), set in the header of a template, allows to set all links relative to the Site-URI
 </li></ul><div class='vspace'></div><h3>Addons</h3>
 <ul><li>Admin-addons are introduced
 </li><li>You can have customize admin section with additional addons
@@ -263,7 +265,7 @@ a.varlink { text-decoration:none; }
 <ul><li>Install will prompt that it will create addons table
 </li><li>No buttons / icons are packed to the release anymore
 </li></ul><div class='vspace'></div><h3>Minor changes</h3>
-<ul><li>Fixed that double quotes in <a class='wikilink' href='http://www.pixelpost.org/docs/TemplateTags/IMAGE_NOTES_CLEAN?action=print'>&lt;IMAGE_NOTE_CLEAN&gt;</a> broke the layout in IE
+<ul><li>Fixed that double quotes in <a class='wikilink' href='http://www.pixelpost.org/docs/TemplateTags/IMAGE_NOTES_CLEAN?action=print'>&lt;IMAGE_NOTE_CLEAN&gt;</a> (outdated) broke the layout in IE
 </li><li>Fixed a bug that prevent deleting the comments with banned words or refs with names in the banned list
 </li><li>Bugfix for comment save
 </li><li>Corrected the information about creating thumbnails
@@ -297,7 +299,7 @@ a.varlink { text-decoration:none; }
 </div>
 
   <div id='printfoot'>
-    <div class='from'>Retrieved from http://www.pixelpost.org/docs/Introduction/Changelog</div>
+    <div class='from'>Retrieved from http://www.pixelpost.org/docs/Introduction/Changelog (outdated)</div>
     <div class='lastmod'>Page last modified on November 03, 2007, at 04:01 PM</div></div>
 <!--HTMLFooter-->
 </body>
