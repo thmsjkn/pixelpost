@@ -79,7 +79,7 @@ final class FreshInstallTest extends TestCase
         $this->assertStringNotContainsString('Fatal error', $body);
         $this->assertStringNotContainsString('MySQL Error', $body);
         $this->assertStringNotContainsString('Failed to insert addon', $body);
-        $this->assertStringContainsString('1.71', $body);
+        $this->assertStringContainsString('2.0.0', $body);
 
         $pdo = $this->pdo();
         $tables = $pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);

@@ -56,7 +56,7 @@ if (isset($_GET['infoview']) AND $_GET['infoview']=='general' OR isset($_GET['in
     <div class='content'>
 	<br />
 	<b>URL</b> http://".pp_h($_SERVER['SERVER_NAME']).pp_h(isset($_SERVER['SCRIPT_NAME']) ? $_SERVER['SCRIPT_NAME'] : '/admin/index.php')."<p />
-	<b>PHP-version</b> ".phpversion()." ($admin_lang_pp_min_php: 4.3.0&nbsp;)<p />
+	<b>PHP-version</b> ".phpversion()." ($admin_lang_pp_min_php: 8.4.0&nbsp;)<p />
 	$sess_save_path<p />
 	<b>MySQL version</b> ".$pp_server_info." ($admin_lang_pp_min_mysql: 3.23.58&nbsp;)<p />
 	<b>GD-lib</b> $gd_info<p />

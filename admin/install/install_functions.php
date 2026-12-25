@@ -316,7 +316,7 @@ $passed = array('php' => false, 'gdinfo' => false, 'image_found' => false, 'imag
  *
  */
 $php_version = phpversion();
-if (version_compare($php_version, '4.3.3') < 0) {
+if (version_compare($php_version, '8.4.0') < 0) {
 
 	$result['php'] = $php_version.", ".$lang_fail;
 }else{
@@ -1109,7 +1109,7 @@ function get_env($append, $admin = true){
 ////////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////////
 /**
- * @SuppressWarnings("php:S2612") Config directory 0755 and config file 0644 are owner-write only.
+ * @SuppressWarnings("php:S2612") Config directory 0755 and config file 0640 are owner-write only.
  */
 function create_config_file($config_dir,$config_path) {
 
@@ -1234,7 +1234,7 @@ function create_config_file($config_dir,$config_path) {
 
 		if($written){
 
-			@chmod($config_path, 0644);
+			@chmod($config_path, 0640);
 
 			$result['chmod']     = $lang_passed;
 			$result['css_chmod'] = "grnHighlightBold";

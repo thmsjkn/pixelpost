@@ -51,6 +51,7 @@ ini_set('arg_separator.output', '&amp;');
 
 pp_apply_error_reporting();
 pp_send_security_headers();
+pp_enforce_https();
 
 /**
  * Define constants

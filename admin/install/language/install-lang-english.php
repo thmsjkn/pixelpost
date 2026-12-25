@@ -280,7 +280,7 @@ $lang_config_write_msg = "Writes contents to configuration file.";
 
 
 $lang_config_chmod     = "CHMOD file:";
-$lang_config_chmod_msg = "Sets the configuration file permissions (CHMOD 644). If this step fails, do not worry. You can manually change the permissions at a later date.";
+$lang_config_chmod_msg = "Sets the configuration file permissions (CHMOD 640). If this step fails, do not worry. You can manually change the permissions at a later date.";
 
 
 $lang_config_exist     = "Configuration exists:";

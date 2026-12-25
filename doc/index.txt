@@ -1,8 +1,8 @@
-# Main: HomePage 
+# Main: HomePage
 
-## Introduction 
+## Introduction
 
-Meet Pixelpost, a small photoblog application that's a no-brainer to set up and use - this is truly for anyone wishing regularly to post their photos on the web like a blog. 
+PixelPost 2.0.0 is a small photoblog application. It is meant for posting photos on the web like a blog. 
 
 It is very heavily geared towards photobloggers and comes with a set of features that caters to photobloggers needs. 
 

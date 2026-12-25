@@ -44,7 +44,34 @@ a.varlink { text-decoration:none; }
   </div>
 <!--PageText-->
 <div id='wikitext'>
-<h2><a name='v1_6' id='v1_6'></a> Changelog from Pixelpost 1.6 to Pixelpost 1.7</h2>
+<h2><a name='v2_0_0' id='v2_0_0'></a> Changelog from Pixelpost 1.7 to PixelPost 2.0.0</h2>
+<p>PixelPost 2.0.0 is a clean restart of the abandoned 1.7 line. The photoblog, comments, feeds, languages, templates, and addon system stay. The release makes that tree safe to host on current PHP.</p>
+<h3>Runtime and install</h3>
+<ul><li>PHP 8.4 or newer, including PHP 8.6</li>
+<li>Required extensions: pdo_mysql, gd, mbstring, exif, fileinfo, xml</li>
+<li>Fresh install is the supported path</li>
+<li>An installed 1.7.1 site can record version 2.0.0 from the installer after admin login</li>
+<li>The installer locks after a successful install</li>
+<li>The configuration file is set to mode 0640 when the host allows it</li></ul>
+<h3>Security</h3>
+<ul><li>Database access uses PDO with bound parameters</li>
+<li>Admin passwords use password_hash()</li>
+<li>Admin sessions use a random token, and admin POST requests require a CSRF token</li>
+<li>Password recovery uses a time-limited reset token</li>
+<li>Templates are read as text. PHP in templates is not executed</li>
+<li>Image uploads are checked for type, image data, and a safe stored name</li>
+<li>Visitor pages hide database errors and filesystem paths</li>
+<li>HTTPS is required for every host except the host name localhost</li>
+<li>HTTP remains available for localhost, including admin pages</li>
+<li>HTTPS is required for 127.0.0.1, ::1, and every other host name</li></ul>
+<h3>Comments, templates, and addons</h3>
+<ul><li>Akismet and Defensio are removed</li>
+<li>Comments require the existing token and an image captcha</li>
+<li>Moderation, ban lists, and comment flood delay stay</li>
+<li>The simple template links to an imprint and a privacy statement</li>
+<li>About, imprint, and privacy ship as sample files. The edited live pages stay on the server across uploads</li>
+<li>Bundled addons stay available. The ping addon is present and off after a fresh install</li></ul>
+<div class='vspace'></div><h2><a name='v1_6' id='v1_6'></a> Changelog from Pixelpost 1.6 to Pixelpost 1.7</h2>
 <h3>The Big Changes</h3>
 <ul><li>Install and Upgrade assistant
 </li><li>Front workspaces

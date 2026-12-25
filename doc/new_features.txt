@@ -1,4 +1,16 @@
-# GettingStarted: NewFeatures 
+# GettingStarted: NewFeatures
+
+## What's New in Version 2.0.0
+
+PixelPost 2.0.0 keeps the photoblog and updates the application for current PHP and hosting.
+
+* PHP 8.4 or newer
+* PDO database access
+* Password hashing, CSRF checks, and a locked installer
+* Captcha-protected comments, with Akismet and Defensio removed
+* Tag-only templates
+* Imprint and privacy pages in the simple template
+* HTTPS required except for the host name localhost
 
 ## What's New in Version 1.7 
 

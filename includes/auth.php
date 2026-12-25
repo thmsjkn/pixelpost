@@ -33,6 +33,52 @@ function pp_is_https()
 	return false;
 }
 
+function pp_request_hostname()
+{
+	$host = strtolower(trim((string) ($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? '')));
+	if ($host === '') {
+		return '';
+	}
+	if ($host[0] === '[') {
+		$end = strpos($host, ']');
+		return $end === false ? $host : substr($host, 1, $end - 1);
+	}
+	if (substr_count($host, ':') === 1) {
+		return explode(':', $host, 2)[0];
+	}
+	return $host;
+}
+
+/**
+ * HTTP stays available for the host name localhost, including admin.
+ * Every other host, including 127.0.0.1 and ::1, must use HTTPS.
+ */
+function pp_http_allowed()
+{
+	return pp_request_hostname() === 'localhost';
+}
+
+function pp_enforce_https()
+{
+	if (PHP_SAPI === 'cli' || pp_is_https() || pp_http_allowed()) {
+		return;
+	}
+
+	$host = (string) ($_SERVER['HTTP_HOST'] ?? '');
+	if ($host === '' || preg_match('/[\r\n]/', $host)) {
+		http_response_code(400);
+		exit;
+	}
+
+	$uri = (string) ($_SERVER['REQUEST_URI'] ?? '/');
+	if ($uri === '' || $uri[0] !== '/') {
+		$uri = '/';
+	}
+
+	header('Location: https://' . $host . $uri, true, 301);
+	exit;
+}
+
 /**
  * @SuppressWarnings("php:S2092") Secure is set when the request is HTTPS; local HTTP still needs the cookie.
  */

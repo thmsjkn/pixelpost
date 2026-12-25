@@ -45,14 +45,14 @@ a.varlink { text-decoration:none; }
 <!--PageText-->
 <div id='wikitext'>
 <h2>Installation</h2>
-<p>Installation is now smooth and clean thanks to our new install assistant. It is self-explanatory, with tips and hints helping you know what to do if anything fails.
+<p>PixelPost 2.0.0 needs PHP 8.4 or newer, MySQL or MariaDB, and the PHP extensions pdo_mysql, gd, mbstring, exif, fileinfo, and xml. HTTPS is required for the host name of the site. HTTP is accepted only when the host name is localhost, including the admin pages. The addresses 127.0.0.1 and ::1 require HTTPS.
 </p>
 <div class='vspace'></div><h2>How do I start?</h2>
-<ol><li>First, download Pixelpost (there is a download link on our home page)
-</li><li>Second, create a database in your MySQL administration (if you don't have one already).<br /><span  style='color: #aaaaaa;'><strong><em>Tip:</strong> Usually you find your MySQL administration in <strong>www.yourdomain.com/mysqladmin</strong> or in <strong>www.yourdomain.com/phpmyadmin</strong>. Contact your web host if you need help creating a database.</em></span>
-</li><li>Third, unzip the Pixelpost package and upload it to your server. You can place it into the domain root as well as any folder of your choice.
-</li><li>Open your browser and go to the following address:<br /><strong>www.example.com/(photoblog_foldername)/admin/install.php</strong>
-</li><li>Follow the instructions provided on screen and enjoy photoblogging with Pixelpost!
+<ol><li>Create a database.
+</li><li>Upload the PixelPost files. The site can sit in the domain root or in a folder.
+</li><li>Open <strong>https://www.example.com/(photoblog_foldername)/admin/install.php</strong>. For a local install without a certificate, open <strong>http://localhost/(photoblog_foldername)/admin/install.php</strong>.
+</li><li>Follow the installer. It checks PHP and writes <code>includes/pixelpost.php</code>.
+</li><li>Confirm <code>includes/pixelpost.php</code> is readable by PHP and is not writable by other accounts. The installer sets mode 0640 when the host allows it.
 </li><li>Copy the simple-template samples to the live site pages, then edit the live files: <code>about_template.sample.html</code> to <code>about_template.html</code>, <code>imprint_template.sample.html</code> to <code>imprint_template.html</code>, and <code>privacy_template.sample.html</code> to <code>privacy_template.html</code>. The package ships the samples only. A later upload replaces the samples and leaves the edited live pages on the server. Then copy any sample wording you want into those live pages.
 </li></ol><div class='vspace'></div><h2>Screenshots</h2>
 <h4>Welcome Screen</h4>

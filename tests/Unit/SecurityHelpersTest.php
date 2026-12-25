@@ -109,6 +109,24 @@ final class SecurityHelpersTest extends TestCase
         $this->assertSame('zh', pp_admin_html_lang('simplified_chinese'));
         $this->assertSame('en', pp_admin_html_lang('unknown'));
 
+        $host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : null;
+        $_SERVER['HTTP_HOST'] = 'localhost';
+        $this->assertTrue(pp_http_allowed());
+        $_SERVER['HTTP_HOST'] = 'localhost:8080';
+        $this->assertTrue(pp_http_allowed());
+        $_SERVER['HTTP_HOST'] = '127.0.0.1';
+        $this->assertFalse(pp_http_allowed());
+        $_SERVER['HTTP_HOST'] = '[::1]';
+        $this->assertFalse(pp_http_allowed());
+        $this->assertSame('::1', pp_request_hostname());
+        $_SERVER['HTTP_HOST'] = 'photos.example';
+        $this->assertFalse(pp_http_allowed());
+        if ($host === null) {
+            unset($_SERVER['HTTP_HOST']);
+        } else {
+            $_SERVER['HTTP_HOST'] = $host;
+        }
+
         if ($https === null) {
             unset($_SERVER['HTTPS']);
         } else {

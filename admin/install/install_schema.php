@@ -68,6 +68,9 @@ switch($installed_version) {
 	case 1.7:		//upgrade from 1.7 to 1.71
 		$ins_data[] = UpgradeTo171($prefix,'1.71');
 
+	case 1.71:		//upgrade from 1.71 to 2.0.0
+		$ins_data[] = UpgradeTo200($prefix, '2.0.0');
+
 	break;
 	
 	default:

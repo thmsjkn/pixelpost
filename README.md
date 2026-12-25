@@ -1,48 +1,54 @@
-# PixelPost 2.0
+# PixelPost 2.0.0
 
-PixelPost 2.0 is a maintained photoblog fork. Local development uses PHP 8.4, Apache, MariaDB, PHPUnit, and Chromium.
+PixelPost 2.0.0 is a maintained photoblog. It runs on PHP 8.4 or newer, including PHP 8.6, with MySQL or MariaDB.
 
-## Local tests
+## Requirements
 
-Copy `tests/local-config.php.example` to `tests/local-config.php` and set the local database credentials.
+- PHP 8.4 or newer
+- PHP extensions: `pdo_mysql`, `gd`, `mbstring`, `exif`, `fileinfo`, `xml`
+- MySQL or MariaDB
+- A web server that can run PHP
+- HTTPS for every host except the host name `localhost`
 
-Sync the tree to the Apache document root, then run the full suite:
+HTTP is accepted for `localhost`, including the admin pages. HTTPS is required for every other host name, and for the loopback addresses `127.0.0.1` and `::1`.
+
+## Install
+
+1. Create a database.
+2. Upload the application files over FTP or SFTP.
+3. Open `admin/install.php` and follow the installer.
+4. Confirm `includes/pixelpost.php` is readable by PHP and is not writable by other accounts. The installer sets mode `0640` when the host allows it.
+5. Copy the simple-template samples to the live page names, then edit the live files:
+   - `templates/simple/about_template.sample.html` to `about_template.html`
+   - `templates/simple/imprint_template.sample.html` to `imprint_template.html`
+   - `templates/simple/privacy_template.sample.html` to `privacy_template.html`
+
+The package ships the samples only. A later upload replaces the samples and leaves the edited live pages on the server. After an upload, read the new samples and copy any wording you want into the live pages. A mirror that deletes files missing from the package must keep those three live pages.
+
+## Upload checklist
+
+- Upload the application tree only.
+- Keep the existing `includes/pixelpost.php` when updating a installed site.
+- Keep the live about, imprint, and privacy pages.
+- Leave `images/`, `thumbnails/`, and `includes/` writable only as far as the host needs for uploads and the first install.
+- Open the site over HTTPS and confirm the admin login, one upload, one comment, and the RSS and Atom feeds.
+
+## Tests
+
+Tests are for development. Copy `tests/local-config.php.example` to `tests/local-config.php` and set the local database, site URL, and document root.
 
 ```text
-tests/sync-docroot.sh
 phpunit
-```
-
-Or run both steps together:
-
-```text
-tests/run.sh
-```
-
-The suite has three layers:
-
-```text
 phpunit --testsuite Unit
 phpunit --testsuite Integration
 phpunit --testsuite Acceptance
 ```
 
-Unit tests include a `php -l` syntax gate over every `.php` and `.inc` file. Acceptance tests expect the app at `http://127.0.0.1/` and leave the test database empty after each install journey.
+Use `http://localhost` as the local site URL when the local server has no HTTPS certificate. Acceptance tests need the application served from the configured document root.
 
-## Site pages
+## Documentation
 
-The simple template ships these samples:
-
-- `templates/simple/about_template.sample.html`
-- `templates/simple/imprint_template.sample.html`
-- `templates/simple/privacy_template.sample.html`
-
-Copy each sample to the live page name before editing it:
-
-- `about_template.html`
-- `imprint_template.html`
-- `privacy_template.html`
-
-The first visit copies a sample when the live page is missing and the template directory is writable. Edit the live files. Leave the sample files unchanged.
-
-The repository ships the samples only. A later upload replaces the sample files and leaves the live `about_template.html`, `imprint_template.html`, and `privacy_template.html` files on the server. After the upload, read the new samples and copy any wording you want into the live pages. A mirror that deletes files missing from the package must keep those three live pages.
+- Install: `doc/install.txt`
+- Upgrade: `doc/upgrade.txt`
+- Changelog: `doc/changelog.txt`
+- Security: `SECURITY.md`

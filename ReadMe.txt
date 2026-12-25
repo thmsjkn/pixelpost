@@ -1,9 +1,9 @@
-Pixelpost version 1.7.1
+Pixelpost version 2.0.0
 
 SVN file version:
 $Id$
 
-Welcome to the Pixelpost version 1.7!
+Welcome to Pixelpost version 2.0.0!
 
 -------------------------------------------------------------------------
 Pixelpost www:  	http://www.pixelpost.org/
@@ -68,9 +68,10 @@ PROGRAM REQUIREMENTS
 These are the requirements for Pixelpost:
 - sufficient Webspace: not for Pixelpost (around 400 KB), but for your images ;=)
 - Apache Webserver or Windows IIS
-- PHP, version 4.3.0 or higher
-- PHP with GD-lib (with JPG-support), required for thumbnailing
-- MySQL version 3.24.58 or higher
+- PHP, version 8.4 or higher
+- PHP extensions: pdo_mysql, gd with JPEG support, mbstring, exif, fileinfo, xml
+- MySQL or MariaDB
+- HTTPS, except when the site is opened as http://localhost
 - a MySQL database already working. If you have no MySQL Database running, create
   a database first (or ask your hoster to do it for you)
 

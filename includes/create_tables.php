@@ -143,7 +143,7 @@ function UpgradeTo14($prefix) {
 	pp_query("CREATE TABLE IF NOT EXISTS `{$prefix}version` (
 				 `id` INT(10) unsigned NOT NULL auto_increment,
 				 `upgrade_date` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-				 `version` FLOAT NOT NULL DEFAULT '0',
+				 `version` VARCHAR(16) NOT NULL DEFAULT '0',
 				 PRIMARY KEY  (`id`),
 				 KEY `version` (`version`)) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci")or die("MySQL Error: ". pp_db_error());
 
@@ -664,6 +664,25 @@ function UpgradeTo18($prefix, $newversion) {
 	
 	$create_status[$lang_create_update_to."&nbsp;".$newversion] = $lang_updated;
 	
+	return $create_status;
+}
+
+/**
+ * Record PixelPost 2.0.0. The version column must keep the patch number,
+ * which a FLOAT column cannot store.
+ */
+function UpgradeTo200($prefix, $newversion)
+{
+	global $lang_updated, $lang_create_update_to;
+
+	$create_status = array();
+	$prefix = preg_replace('/[^A-Za-z0-9_]/', '', (string) $prefix);
+
+	pp_query("ALTER TABLE `{$prefix}version` MODIFY `version` VARCHAR(16) NOT NULL DEFAULT '0'") or die("MySQL Error: ". pp_db_error());
+	pp_query("INSERT INTO `{$prefix}version` (`version`) VALUES (?)", array((string) $newversion)) or die("MySQL Error: ". pp_db_error());
+
+	$create_status[$lang_create_update_to."&nbsp;".$newversion] = $lang_updated;
+
 	return $create_status;
 }
 ?>

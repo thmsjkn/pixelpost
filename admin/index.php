@@ -47,6 +47,7 @@ require_once('../includes/auth.php');
 require_once('../includes/security.php');
 pp_apply_error_reporting();
 pp_send_security_headers();
+pp_enforce_https();
 
 /**
  * Define constants
@@ -82,7 +83,7 @@ require_once("../includes/pixelpost.php");
 require_once("../includes/functions.php");
 
 // Pixelpost Version
-$version = "MS43LjEgKEJldHRlciB0aGFuIEV2ZXIpIC0gSmFudWFyeSAyMDA4";
+$version = "Mi4wLjA=";
 
 $pixelpost_prefix_used = $pixelpost_db_prefix;
 
@@ -94,11 +95,6 @@ start_mysql('../includes/pixelpost.php','admin');
  *
  */
 $installed_version = Get_Pixelpost_Version($pixelpost_db_prefix);
-if($installed_version < 1.71 )
-{
-	header("Location: install.php");
-	exit;
-}
 
 // Changed to allow upgrades
 if($cfgquery = pp_query("SELECT * FROM `".$pixelpost_db_prefix."config`"))
@@ -208,6 +204,11 @@ if(isset($_GET['x'],$_POST['user'],$_POST['password']) AND $_GET['x'] == "login"
 if(!pp_is_admin())
 {
 	$login = "true";
+}
+elseif(version_compare((string) $installed_version, '2.0.0', '<'))
+{
+	header("Location: install.php");
+	exit;
 }
 elseif($_SERVER['REQUEST_METHOD'] === 'POST')
 {

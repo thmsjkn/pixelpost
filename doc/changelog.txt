@@ -1,5 +1,40 @@
 # Introduction: Changelog
 
+## Changelog from Pixelpost 1.7 to PixelPost 2.0.0
+
+PixelPost 2.0.0 is a clean restart of the abandoned 1.7 line. The photoblog, comments, feeds, languages, templates, and addon system stay. The release makes that tree safe to host on current PHP.
+
+### Runtime and install
+
+* PHP 8.4 or newer, including PHP 8.6
+* Required extensions: pdo_mysql, gd, mbstring, exif, fileinfo, xml
+* Fresh install is the supported path
+* An installed 1.7.1 site can record version 2.0.0 from the installer after admin login
+* The installer locks after a successful install
+* The configuration file is set to mode 0640 when the host allows it
+
+### Security
+
+* Database access uses PDO with bound parameters
+* Admin passwords use password_hash()
+* Admin sessions use a random token, and admin POST requests require a CSRF token
+* Password recovery uses a time-limited reset token
+* Templates are read as text. PHP in templates is not executed
+* Image uploads are checked for type, image data, and a safe stored name
+* Visitor pages hide database errors and filesystem paths
+* HTTPS is required for every host except the host name localhost
+* HTTP remains available for localhost, including admin pages
+* HTTPS is required for 127.0.0.1, ::1, and every other host name
+
+### Comments, templates, and addons
+
+* Akismet and Defensio are removed
+* Comments require the existing token and an image captcha
+* Moderation, ban lists, and comment flood delay stay
+* The simple template links to an imprint and a privacy statement
+* About, imprint, and privacy ship as sample files. The edited live pages stay on the server across uploads
+* Bundled addons stay available. The ping addon is present and off after a fresh install
+
 ##  Changelog from Pixelpost 1.6 to Pixelpost 1.7
 
 ### The Big Changes

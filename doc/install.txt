@@ -1,20 +1,19 @@
-# GettingStarted: Install 
+# GettingStarted: Install PixelPost 2.0.0
 
-## Installation 
+## Installation
 
-Installation is now smooth and clean thanks to our new install assistant. It is self-explanatory, with tips and hints helping you know what to do if anything fails. 
+PixelPost 2.0.0 needs PHP 8.4 or newer, MySQL or MariaDB, and the PHP extensions pdo_mysql, gd, mbstring, exif, fileinfo, and xml.
 
-## How do I start? 
+HTTPS is required for the host name of the site. HTTP is accepted only when the host name is localhost, including the admin pages. The addresses 127.0.0.1 and ::1 require HTTPS.
 
-1.  First, download Pixelpost (there is a download link on our home page) 
-2.  Second, create a database in your MySQL administration (if you don't have one already).  
-    ***Tip:* Usually you find your MySQL administration in** www.yourdomain.com/mysqladmin or in
-    **www.yourdomain.com/phpmyadmin**. Contact your web host if you need help creating a database. 
-3.  Third, unzip the Pixelpost package and upload it to your server. You can place it into the domain 
-    root as well as any folder of your choice. 
-4.  Open your browser and go to the following address:  
-    **www.example.com/(photoblog_foldername)/admin/install.php** 
-5.  Follow the instructions provided on screen and enjoy photoblogging with Pixelpost!
+## How do I start?
+
+1.  Create a database.
+2.  Upload the PixelPost files. The site can sit in the domain root or in a folder.
+3.  Open https://www.example.com/(photoblog_foldername)/admin/install.php
+    For a local install without a certificate, open http://localhost/(photoblog_foldername)/admin/install.php
+4.  Follow the installer. It checks PHP and writes includes/pixelpost.php.
+5.  Confirm includes/pixelpost.php is readable by PHP and is not writable by other accounts. The installer sets mode 0640 when the host allows it.
 6.  Copy the simple-template samples to the live site pages, then edit the live files:
     templates/simple/about_template.sample.html to about_template.html
     templates/simple/imprint_template.sample.html to imprint_template.html

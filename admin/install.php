@@ -8,13 +8,14 @@ define('PP_INSTALL', true);
 require_once('../includes/php8_compat.php');
 require_once('../includes/db.php');
 require_once('../includes/auth.php');
+pp_enforce_https();
 
 /**
  * Define current Pixelpost version. !!!!! IMPORTANT !!!!!
  * This must be the same version number as stored in the version database table
  *
  */
-define('PP_VERSION', '1.71');
+define('PP_VERSION', '2.0.0');
 
 // Start Timer
 $time = microtime();

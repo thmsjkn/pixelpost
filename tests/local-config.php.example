@@ -6,7 +6,7 @@ return [
     'db_name' => 'test',
     'db_user' => 'tom',
     'db_pass' => 'replace_me',
-    'base_url' => 'http://127.0.0.1',
+    'base_url' => 'http://localhost',
     'docroot' => '/var/www/html',
     'chromium' => 'chromium',
     'mail_to' => 'tom@localhost',

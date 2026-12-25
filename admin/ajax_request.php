@@ -4,6 +4,7 @@ require_once('../includes/php8_compat.php');
 require_once('../includes/db.php');
 require_once('../includes/auth.php');
 require_once('../includes/security.php');
+pp_enforce_https();
 
 pp_session_start();
 
