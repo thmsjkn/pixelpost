@@ -8,8 +8,8 @@ pp_require_admin();
 // view=comments
 if(isset($_GET['view']) AND $_GET['view'] == "comments") {
  // delete a comment
-    if(isset($_GET['action']) AND $_GET['action'] == "delete") {
-	    $delid = (int) $_GET['delid'];
+    if(pp_is_post() AND isset($_GET['action']) AND $_GET['action'] == "delete") {
+	    $delid = (int) (isset($_POST['delid']) ? $_POST['delid'] : $_GET['delid']);
 	    $query = sql_query("DELETE FROM ".$pixelpost_db_prefix."comments WHERE id=?", array((int)$delid));
 	    echo "<div class='jcaption'>$admin_lang_cmnt_deleted </div>";
 	    }
@@ -260,8 +260,8 @@ if(isset($_GET['view']) AND $_GET['view'] == "comments") {
 				 echo "<i>$admin_lang_cmnt_commenter $datetime. $admin_lang_cmnt_ip  $ip.<br /></i>";
 				}				
 				echo"<input type='checkbox' name='moderate_commnts_boxes[]' value='$id' />
-				<a onclick=\"return  confirmDeleteComment()\" href=\"".pp_admin_href(array('action' => 'delete', 'delid' => (int) $id))."\">
-				[$admin_lang_cmnt_delete]</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+				<button type=\"submit\" class=\"link-button\" formaction=\"".pp_admin_href(array('action' => 'delete', 'delid' => (int) $id))."\" onclick=\"return confirmDeleteComment()\">
+				[$admin_lang_cmnt_delete]</button>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 
 				<!-- To add edit ability to admin/comments page -->
 				<a href='#' onclick=\"flip('editme$id'); return false;\">[$admin_lang_cmnt_edit]</a>

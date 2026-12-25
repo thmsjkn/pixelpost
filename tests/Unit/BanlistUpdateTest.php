@@ -47,6 +47,25 @@ final class BanlistUpdateTest extends TestCase
         $this->assertStringContainsString('No database connection', $result);
     }
 
+    public function testCleanReflistStripsSchemeWithoutAReferenceNotice(): void
+    {
+        $notices = array();
+        set_error_handler(static function ($severity, $message) use (&$notices) {
+            $notices[] = $message;
+            return true;
+        });
+
+        try {
+            $this->assertSame('spam.example', clean_reflist('http://spam.example'));
+            $this->assertSame('spam.example/path', clean_reflist('https://spam.example/path'));
+            $this->assertSame('192.0.2.10', clean_reflist('192.0.2.10'));
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertSame(array(), $notices);
+    }
+
     public function testAdminRedirectPagesDeclareLanguage(): void
     {
         $root = dirname(__DIR__, 2);

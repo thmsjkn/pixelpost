@@ -2010,7 +2010,7 @@ function options_anti_spam_html($additional_msg)
 						<textarea name="moderation_list" class="banlists" style="width:200px;height:100px;" rows="" cols="">$mod_list</textarea>
 						<br />
 					
-						<a href="index.php?view=options&amp;advancedview=antispam&amp;antispamaction=moderation">$admin_lang_spam_check_comm</a>
+						<button type="submit" class="link-button" name="antispamaction" value="moderation">$admin_lang_spam_check_comm</button>
 					</td>
 					<td style="padding-right:5px;">
 						<strong>$admin_lang_spam_blacklist</strong>
@@ -2019,7 +2019,7 @@ function options_anti_spam_html($additional_msg)
 						<textarea name="blacklist" class="banlists" style="width:200px;height:100px;" rows="" cols="">$black_list</textarea>
 						<br />
 						
-						<a href="index.php?view=options&amp;advancedview=antispam&amp;antispamaction=deletecmnt">$admin_lang_spam_del_bad_comm</a>
+						<button type="submit" class="link-button" name="antispamaction" value="deletecmnt">$admin_lang_spam_del_bad_comm</button>
 					</td>
 					<td style="padding-right:5px;">
 						<strong>$admin_lang_spam_reflist </strong>
@@ -2028,7 +2028,7 @@ function options_anti_spam_html($additional_msg)
 						<textarea name="ref_ban_list" class="banlists" style="width:200px;height:100px;" rows="" cols="">$ref_list</textarea>
 						<br />
 						
-						<a href="index.php?view=options&amp;advancedview=antispam&amp;antispamaction=deleterefs" >$admin_lang_spam_del_bad_ref</a>
+						<button type="submit" class="link-button" name="antispamaction" value="deleterefs">$admin_lang_spam_del_bad_ref</button>
 					</td>
 				</tr>
 			</table >

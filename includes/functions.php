@@ -1457,9 +1457,10 @@ function is_comment_in_moderation_list($cmnt_message,$cmnt_ip,$cmnt_name)
 // Clean the ref list entry. No HTTP
 function clean_reflist($entry)
 {
-	$entry = explode('http://',$entry);
-	$entry = end($entry);
-	$entry = end(explode('https://',$entry));
+	$http_parts = explode('http://', (string) $entry);
+	$entry = end($http_parts);
+	$https_parts = explode('https://', $entry);
+	$entry = end($https_parts);
 	return $entry;
 }
 
@@ -1534,7 +1535,7 @@ function moderate_past_with_list()
 	$additional_msg = '';
 	
 	$where ='';
-	if(isset($_GET['antispamaction']) AND $_GET['antispamaction']=='moderation')
+	if(pp_is_post() AND isset($_POST['antispamaction']) AND $_POST['antispamaction']=='moderation')
 	{
 		$banlist = get_moderation_banlist();
 		$banlist = str_replace( "\r\n", "\n",$banlist);
@@ -1582,7 +1583,7 @@ function delete_past_with_list()
 	$additional_msg = '';
 	
 	$where ='';
-	if(isset($_GET['antispamaction']) AND $_GET['antispamaction']=='deletecmnt')
+	if(pp_is_post() AND isset($_POST['antispamaction']) AND $_POST['antispamaction']=='deletecmnt')
 	{
 		$banlist = get_blacklist();
 		$banlist = str_replace( "\r\n", "\n",$banlist);
@@ -1628,7 +1629,7 @@ function delete_from_badreferer_list()
 	$additional_msg = '';
 	
 	$where ='';
-	if(isset($_GET['antispamaction']) AND $_GET['antispamaction']=='deleterefs')
+	if(pp_is_post() AND isset($_POST['antispamaction']) AND $_POST['antispamaction']=='deleterefs')
 	{
 		$banlist = get_ref_ban_list();
 		$banlist = str_replace( "\r\n", "\n",$banlist);

@@ -192,6 +192,11 @@ function pp_post_text($key)
 	return (isset($_POST[$key]) && is_string($_POST[$key])) ? $_POST[$key] : '';
 }
 
+function pp_is_post()
+{
+	return isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST';
+}
+
 function pp_default_site_scheme()
 {
 	return (function_exists('pp_is_https') && pp_is_https()) ? 'https://' : 'http://';

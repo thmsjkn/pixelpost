@@ -97,7 +97,11 @@ final class Phase5CommentAddonTest extends TestCase
         }
 
         $this->install->login();
-        $this->http->request('GET', '/admin/index.php?view=addons&turnon=admin_ping');
+        $addonPage = $this->http->request('GET', '/admin/index.php?view=addons');
+        $this->http->request('POST', '/admin/index.php?view=addons', [
+            'pp_csrf' => $this->http->csrfToken($addonPage['body']),
+            'turnon' => 'admin_ping',
+        ]);
         $pages = [
             '/admin/index.php?view=addons',
             '/admin/index.php?view=images&id=' . $imageId,

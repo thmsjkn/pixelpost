@@ -46,6 +46,43 @@ final class Phase4SecurityTest extends TestCase
         $this->assertContains($includes['status'], [403, 404]);
         $language = $this->http->request('GET', '/language/lang-english.php');
         $this->assertContains($language['status'], [403, 404]);
+        $library = $this->http->request('GET', '/includes/IXR_Library.inc');
+        $this->assertContains($library['status'], [403, 404]);
+        $this->assertStringNotContainsString('IXR_Library', $library['body']);
+        $addon = $this->http->request('GET', '/addons/copy_folder.php');
+        $this->assertSame(403, $addon['status']);
+        $spacer = $this->http->request('GET', '/includes/spacer.gif');
+        $this->assertSame(200, $spacer['status']);
+        $cropScript = $this->http->request('GET', '/includes/12cropimage.js');
+        $this->assertSame(200, $cropScript['status']);
+    }
+
+    public function testGetAdminActionsDoNotChangeStateWithoutCsrfPost(): void
+    {
+        $pdo = $this->install->pdo();
+        $pdo->exec("INSERT INTO pixelpost_pixelpost (datetime, headline, body, image, category) VALUES ('2000-01-01 00:00:00', 'Keep photo', 'Body', 'keep.jpg', '')");
+        $imageId = (int) $pdo->lastInsertId();
+        $pdo->exec("INSERT INTO pixelpost_comments (parent_id, datetime, ip, message, name, url, email, publish) VALUES ({$imageId}, '2000-01-01 00:00:00', '127.0.0.1', 'Keep comment', 'Visitor', '', '', 'yes')");
+        $commentId = (int) $pdo->lastInsertId();
+
+        $this->install->login();
+        $this->http->request('GET', '/admin/index.php?view=images&x=delete&imageid=' . $imageId);
+        $this->http->request('GET', '/admin/index.php?view=comments&action=delete&delid=' . $commentId);
+        $this->http->request('GET', '/admin/index.php?view=addons&turnoff=calendar');
+        $this->http->request('GET', '/admin/index.php?view=options&advancedview=antispam&antispamaction=deletecmnt');
+
+        $this->assertSame(1, (int) $pdo->query('SELECT COUNT(*) FROM pixelpost_pixelpost WHERE id = ' . $imageId)->fetchColumn());
+        $this->assertSame(1, (int) $pdo->query('SELECT COUNT(*) FROM pixelpost_comments WHERE id = ' . $commentId)->fetchColumn());
+        $this->assertSame('on', $pdo->query("SELECT status FROM pixelpost_addons WHERE addon_name = 'calendar'")->fetchColumn());
+
+        $images = $this->http->request('GET', '/admin/index.php?view=images');
+        $forged = $this->http->request('POST', '/admin/index.php?view=images&x=delete&imageid=' . $imageId, [
+            'imageid' => (string) $imageId,
+        ]);
+        $this->assertSame(403, $forged['status']);
+        $this->assertStringContainsString('Invalid CSRF token.', $forged['body']);
+        $this->assertSame(1, (int) $pdo->query('SELECT COUNT(*) FROM pixelpost_pixelpost WHERE id = ' . $imageId)->fetchColumn());
+        $this->assertStringContainsString('name="pp_csrf"', $images['body']);
     }
 
     public function testNonImageUploadIsRejected(): void

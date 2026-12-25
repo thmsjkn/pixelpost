@@ -1,1 +1,4 @@
-Require all denied
+# PHP and library sources stay private. The crop tool still needs these two files.
+<FilesMatch "\.(php|inc|phtml|phar)$">
+	Require all denied
+</FilesMatch>

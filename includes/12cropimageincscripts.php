@@ -67,9 +67,29 @@ function cropCheck(crA,thumbfilename){
 	   (obj.y + obj.cb <= rimg.cb + rimg.y)
 	   )
     {
-        var url = '?x=12cropthumb&sw='+(obj.x-rimg.x)+'&sh='+(obj.y-rimg.y)+'&dw='+obj.cr+'&dh='+obj.cb+'&filename='+thumbfilename;
         if (crA == 'def'){
-            location.href=url;
+            var form = document.createElement('form');
+            form.method = 'post';
+            form.action = 'index.php';
+            form.acceptCharset = 'UTF-8';
+            var fields = {
+                x: '12cropthumb',
+                sw: String(obj.x-rimg.x),
+                sh: String(obj.y-rimg.y),
+                dw: String(obj.cr),
+                dh: String(obj.cb),
+                filename: thumbfilename,
+                pp_csrf: '".pp_h(pp_csrf_token())."'
+            };
+            for (var name in fields) {
+                var input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = name;
+                input.value = fields[name];
+                form.appendChild(input);
+            }
+            document.body.appendChild(form);
+            form.submit();
         }
     } else {
         alert('".$txt['selectioninpicture']."');

@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../includes/deny_direct.php';
+pp_deny_direct_file(__FILE__);
 
 // SVN file version:
 // $Id$
@@ -22,7 +24,8 @@ $addon_name = "Advanced stats";
 $addon_description = 'This adddon manages the pixelpost stats and works in coherence
 with visitors table.<br />New tag: &lt;ADVNCD_SITE_VISITORNUMBER&gt; instead of &lt;SITE_VISITORNUMBER&gt;<br />  '
 ."
-<form method='post' action='index.php?&amp;view=addons&amp;advncstat=domonth'>
+<form method='post' action='index.php?view=addons' accept-charset='UTF-8'>
+<input type='hidden' name='advncstat' value='domonth' />
 Summarize records of the current month untill today into the stats table?
 <input type='submit' value='Do it!'/>
 </form> ";
@@ -59,13 +62,13 @@ if( isset( $_GET['view']) && $_GET['view']=='addons')
 		$crrntmonth = gmdate("Y-m",gmdate("U")+(3600 * $tz));
 		//   $query = "select DATE_FORMAT(datetime, '%Y-%m') as months from {$pixelpost_db_prefix}visitors group by months";
 
+		if (pp_is_post() && isset($_POST['advncstat']) && $_POST['advncstat'] === 'domonth')
+		{
 		$query = "select DATE_FORMAT(datetime, '%Y-%m') as months from ".$pixelpost_db_prefix."visitors group by months";
 		$query = pp_query($query);
 
     while(list($month) = pp_fetch_row($query))
     {
-			if (isset($_GET['advncstat']) AND $_GET['advncstat']!='domonth' && $month==$crrntmonth)	continue;
-	
 			if ("ok"==stat_update_month($pixelpost_db_prefix,$month))
 			{
 				// update was successfull now start delete
@@ -76,8 +79,8 @@ if( isset( $_GET['view']) && $_GET['view']=='addons')
 					echo "delete failed and rollback: ".$msg;
 				} // end if delete was ok
 			} // end if update was ok
-			// } // end if do month or not currnt month
 		} // end while
+		}
 	} // end else: table exists
 } // end if addon page
 else

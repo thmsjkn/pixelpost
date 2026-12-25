@@ -293,10 +293,10 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
     echo "<div id='caption'><b>$admin_lang_images</b></div>";
 
     // x=delete
-    if (isset($_GET['x']) and $_GET['x'] == "delete")
+    if (pp_is_post() and isset($_GET['x']) and $_GET['x'] == "delete")
     {
         eval_addon_admin_workspace_menu('image_deleted');
-        $getid = intval($_GET['imageid']);
+        $getid = intval(isset($_POST['imageid']) ? $_POST['imageid'] : $_GET['imageid']);
         del_tags_edit($getid);
         $imagerow = sql_array("SELECT image FROM " . $pixelpost_db_prefix . "pixelpost where id=?", array((int) $getid));
         $image = $imagerow['image'];
@@ -670,7 +670,7 @@ if (isset($_GET['view']) and $_GET['view'] == "images")
 
             echo "<li><a href=\"../index.php?showimage=$id\"><img src=\"" . $cfgrow['thumbnailpath'] . "thumb_$image_h\" align=\"left\" hspace=\"3\" alt=\"Click to go to image\" /></a>
 				<input type=\"checkbox\" class=\"images-checkbox\" name=\"moderate_image_boxes[]\" value=\"$id\" $checked />
-				<strong><a href=\"" . PHP_SELF . "?view=images&amp;id=$id\">[$admin_lang_imgedit_edit]</a> <a href=\"../index.php?showimage=$id\" target=\"_blank\">[$admin_lang_imgedit_preview]</a> <a onclick=\"return confirmDeleteImg()\" href=\"" . PHP_SELF . "?view=images&amp;x=delete&amp;imageid=$id\">[$admin_lang_imgedit_delete]</a></strong><br/>
+				<strong><a href=\"" . PHP_SELF . "?view=images&amp;id=$id\">[$admin_lang_imgedit_edit]</a> <a href=\"../index.php?showimage=$id\" target=\"_blank\">[$admin_lang_imgedit_preview]</a> <button type=\"submit\" class=\"link-button\" formaction=\"" . PHP_SELF . "?view=images&amp;x=delete&amp;imageid=$id\" onclick=\"return confirmDeleteImg()\">[$admin_lang_imgedit_delete]</button></strong><br/>
 				<strong>#$id<br/>
 				$langs $admin_lang_imgedit_title</strong> $headline<br/>";
             if ($cfgrow['altlangfile'] != 'Off')

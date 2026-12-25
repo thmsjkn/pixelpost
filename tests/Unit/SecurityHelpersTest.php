@@ -67,6 +67,11 @@ final class SecurityHelpersTest extends TestCase
         $this->assertFalse(pp_addon_filename_ok('admin_ping.php'));
         $this->assertFalse(pp_addon_filename_ok('"><script>'));
         $this->assertSame('', pp_post_text('missing'));
+        $_SERVER['REQUEST_METHOD'] = 'GET';
+        $this->assertFalse(pp_is_post());
+        $_SERVER['REQUEST_METHOD'] = 'POST';
+        $this->assertTrue(pp_is_post());
+        unset($_SERVER['REQUEST_METHOD']);
         $_POST['headline'] = '<b>Title</b>';
         $this->assertSame('<b>Title</b>', pp_post_text('headline'));
         $this->assertSame('&lt;b&gt;Title&lt;/b&gt;', pp_h(pp_post_text('headline')));

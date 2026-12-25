@@ -38,7 +38,15 @@ final class AuthAcceptanceTest extends TestCase
         $this->assertStringContainsString('New Image', $remembered['body']);
         $this->assertStringNotContainsString('You need to login', $remembered['body']);
 
-        $this->http->request('GET', '/admin/index.php?x=logout');
+        $stillLoggedIn = $this->http->request('GET', '/admin/index.php?x=logout');
+        $this->assertStringContainsString('New Image', $stillLoggedIn['body']);
+        $this->assertStringNotContainsString('You need to login', $stillLoggedIn['body']);
+
+        $logoutPage = $this->http->request('GET', '/admin/index.php');
+        $this->http->request('POST', '/admin/index.php', [
+            'x' => 'logout',
+            'pp_csrf' => $this->http->csrfToken($logoutPage['body']),
+        ]);
         $afterLogout = $this->http->request('GET', '/admin/index.php');
         $this->assertStringContainsString('You need to login', $afterLogout['body']);
 

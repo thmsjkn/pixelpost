@@ -10,9 +10,9 @@ pp_require_admin();
 if(isset($_GET['view']) AND $_GET['view'] == "addons") {
 
 // update status of addons
-if (isset($_GET['turnoff']) && pp_addon_filename_ok($_GET['turnoff'])){
+if (pp_is_post() && isset($_POST['turnoff']) && pp_addon_filename_ok($_POST['turnoff'])){
 // turn off the addon
-	$addon_name = $_GET['turnoff'];
+	$addon_name = $_POST['turnoff'];
 
 	$query_ad_s = pp_query("update {$pixelpost_db_prefix}addons set status='off' where addon_name=?", array($addon_name));
 	if (pp_db_error())
@@ -20,9 +20,9 @@ if (isset($_GET['turnoff']) && pp_addon_filename_ok($_GET['turnoff'])){
 }
 
 // update status of addons
-if (isset($_GET['turnon']) && pp_addon_filename_ok($_GET['turnon'])){
+if (pp_is_post() && isset($_POST['turnon']) && pp_addon_filename_ok($_POST['turnon'])){
 // trun off the addon
-	$addon_name = $_GET['turnon'];
+	$addon_name = $_POST['turnon'];
 	$query_ad_s = pp_query("update {$pixelpost_db_prefix}addons set status='on' where addon_name=?", array($addon_name));
 	if (pp_db_error())
 		echo pp_h($admin_lang_failed_addonstatus . $addon_name);
@@ -75,10 +75,10 @@ if (isset($_GET['turnon']) && pp_addon_filename_ok($_GET['turnon'])){
 			
 			if ($addon_details['status']=='ON'){
 				echo "<div class='addon_on'>".$addon_name_h." <i>(".$addon_file_h." - version ".$addon_version_h.")";
-				$toecho_ad_s = " - status: <a href='index.php?view=addons&amp;turnoff=".$addon_file_h."' title='$admin_lang_addon_off'>".$addon_status_h."</a>";
+				$toecho_ad_s = " - status: <form method='post' action='index.php?view=addons' class='addon-toggle' accept-charset='UTF-8'><input type='hidden' name='turnoff' value='".$addon_file_h."' /><button type='submit' class='link-button' title='$admin_lang_addon_off'>".$addon_status_h."</button></form>";
 			}else{
 				echo "<div class='addon_off'>".$addon_name_h." <i>(".$addon_file_h." - version ".$addon_version_h.")";
-				$toecho_ad_s = " - status: <a href='index.php?view=addons&amp;turnon=".$addon_file_h."' title='$admin_lang_addon_on'>".$addon_status_h."</a>";
+				$toecho_ad_s = " - status: <form method='post' action='index.php?view=addons' class='addon-toggle' accept-charset='UTF-8'><input type='hidden' name='turnon' value='".$addon_file_h."' /><button type='submit' class='link-button' title='$admin_lang_addon_on'>".$addon_status_h."</button></form>";
 			}
 			echo $toecho_ad_s."
 			</i></div>";

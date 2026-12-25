@@ -173,8 +173,9 @@ else
 
 pp_try_remember_login($cfgrow);
 
-if(isset($_GET['x']) AND $_GET['x'] == "logout")
+if(pp_is_post() AND isset($_POST['x']) AND $_POST['x'] == "logout")
 {
+	pp_require_csrf();
 	pp_logout_admin();
 	header("Location:index.php");
 	exit;
@@ -341,7 +342,10 @@ ob_start();
 <a href="<?php echo PHP_SELF; ?>?view=info"><?php echo $admin_lang_general_info ?></a>
 <a href="<?php echo PHP_SELF; ?>?view=addons"><?php echo $admin_lang_addons ?></a>
 <?php eval_addon_admin_workspace_menu('admin_main_menu'); ?>
-<a href="<?php echo PHP_SELF; ?>?x=logout"><?php echo $admin_lang_logout ?></a>
+<form method="post" action="<?php echo PHP_SELF; ?>" class="logout-form" accept-charset="UTF-8">
+<input type="hidden" name="x" value="logout" />
+<button type="submit"><?php echo $admin_lang_logout ?></button>
+</form>
 </div>
 
 <?php
