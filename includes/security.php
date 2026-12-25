@@ -43,6 +43,31 @@ function pp_template_name_ok($name)
 	return is_string($name) && preg_match('/^[A-Za-z0-9_-]+$/', $name) === 1;
 }
 
+/**
+ * Site pages start as samples. Copy a sample only when the live page is missing,
+ * so a later deploy can replace the sample without touching the edited page.
+ */
+function pp_site_page_names()
+{
+	return array('about', 'imprint', 'privacy');
+}
+
+function pp_ensure_site_pages($template_dir)
+{
+	$template_dir = rtrim((string) $template_dir, '/');
+	if ($template_dir === '' || !is_dir($template_dir)) {
+		return;
+	}
+
+	foreach (pp_site_page_names() as $page) {
+		$live = $template_dir . '/' . $page . '_template.html';
+		$sample = $template_dir . '/' . $page . '_template.sample.html';
+		if (!is_file($live) && is_file($sample) && is_readable($sample)) {
+			@copy($sample, $live);
+		}
+	}
+}
+
 function pp_neutralize_template_php($text)
 {
 	$text = preg_replace('/<\?(?:php|=)?/i', '&lt;?', (string) $text);

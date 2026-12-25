@@ -16,7 +16,14 @@ Thanks to our team member Dave for all of his great work on this! (Sorry, but th
         
 2.  Download Pixelpost by clicking on the "Download" link located on our home page. 
 3.  Unzip the Pixelpost package and upload it to your server. 
-    *   **Don't delete the old Pixelpost files, just overwrite them.** 
+    *   **Don't delete the old Pixelpost files, just overwrite them.**
+    *   The package ships templates/simple/about_template.sample.html,
+        imprint_template.sample.html, and privacy_template.sample.html.
+        The edited live pages about_template.html, imprint_template.html, and
+        privacy_template.html stay on the server. After the upload, read the new
+        samples and copy any wording you want into the live pages. If a live page
+        is missing, copy the sample to the live file name first. A mirror that
+        deletes files missing from the package must keep those three live pages. 
     *   Make sure that the file pixelpost.php is still within the includes folder and the correct database login is there. 
     *   **Open the addons folder and delete the following Addon files in the root addons folder:** 
         *   admin_akismet_comment.php 

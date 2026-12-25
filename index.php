@@ -354,6 +354,8 @@ if(!pp_template_name_ok($cfgrow['template']))
 	exit;
 }
 
+pp_ensure_site_pages('templates/'.$cfgrow['template']);
+
 if($language_full==$cfgrow['langfile'])
 {   // we have our default language from the PP installation, so we use our default templates
     if(isset($_GET['x']) && file_exists("templates/".$cfgrow['template']."/".$_GET['x']."_template.html"))

@@ -1,3 +1,6 @@
 tests/local-config.php
 .phpunit.cache/
 .phpunit.result.cache
+templates/simple/about_template.html
+templates/simple/imprint_template.html
+templates/simple/privacy_template.html

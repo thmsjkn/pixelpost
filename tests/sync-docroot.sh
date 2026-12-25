@@ -28,10 +28,24 @@ if command -v rsync >/dev/null 2>&1; then
         --exclude '.cursor/' \
         --exclude '.phpunit.cache/' \
         --exclude 'tests/local-config.php' \
+        --filter 'protect templates/simple/about_template.html' \
+        --filter 'protect templates/simple/imprint_template.html' \
+        --filter 'protect templates/simple/privacy_template.html' \
+        --exclude 'templates/simple/about_template.html' \
+        --exclude 'templates/simple/imprint_template.html' \
+        --exclude 'templates/simple/privacy_template.html' \
         "$ROOT"/ "$DOCROOT"/
 else
     echo "rsync is required for an exact document-root sync." >&2
     exit 1
 fi
+
+for page in about imprint privacy; do
+    live="$DOCROOT/templates/simple/${page}_template.html"
+    sample="$DOCROOT/templates/simple/${page}_template.sample.html"
+    if [ ! -f "$live" ] && [ -f "$sample" ]; then
+        cp "$sample" "$live"
+    fi
+done
 
 echo "Synced $ROOT to $DOCROOT"

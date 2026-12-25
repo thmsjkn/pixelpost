@@ -15,6 +15,13 @@ Installation is now smooth and clean thanks to our new install assistant. It is 
 4.  Open your browser and go to the following address:  
     **www.example.com/(photoblog_foldername)/admin/install.php** 
 5.  Follow the instructions provided on screen and enjoy photoblogging with Pixelpost!
+6.  Copy the simple-template samples to the live site pages, then edit the live files:
+    templates/simple/about_template.sample.html to about_template.html
+    templates/simple/imprint_template.sample.html to imprint_template.html
+    templates/simple/privacy_template.sample.html to privacy_template.html
+    The package ships the samples only. A later upload replaces the samples and
+    leaves the edited live pages on the server. Then copy any sample wording you
+    want into those live pages.
 
 Retrieved from http://www.pixelpost.org/docs/GettingStarted/Install
 
