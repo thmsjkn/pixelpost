@@ -53,6 +53,7 @@ a.varlink { text-decoration:none; }
 </li><li>Open <strong>https://www.example.com/(photoblog_foldername)/admin/install.php</strong>. For a local install without a certificate, open <strong>http://localhost/(photoblog_foldername)/admin/install.php</strong>.
 </li><li>Follow the installer. It checks PHP and writes <code>includes/pixelpost.php</code>.
 </li><li>Confirm <code>includes/pixelpost.php</code> is readable by PHP and is not writable by other accounts. The installer sets mode 0640 when the host allows it.
+</li><li>If the installer stops with a MySQL error, upload the current files again and open the installer. Log in with the admin account created in the first attempt and continue. The schema step skips columns and indexes that are already present.
 </li><li>Copy the simple-template samples to the live site pages, then edit the live files: <code>about_template.sample.html</code> to <code>about_template.html</code>, <code>imprint_template.sample.html</code> to <code>imprint_template.html</code>, and <code>privacy_template.sample.html</code> to <code>privacy_template.html</code>. The package ships the samples only. A later upload replaces the samples and leaves the edited live pages on the server. Then copy any sample wording you want into those live pages.
 </li></ol><div class='vspace'></div><h2>Screenshots</h2>
 <h4>Welcome Screen</h4>

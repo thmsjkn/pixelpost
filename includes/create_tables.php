@@ -13,6 +13,117 @@ require_once __DIR__ . '/auth.php';
 
 $prefix = preg_replace('/[^A-Za-z0-9_]/', '', (string) $pixelpost_db_prefix);
 
+/**
+ * Install helpers. Table and column names are sanitized before they are
+ * interpolated, because SHOW statements cannot bind identifiers.
+ */
+function pp_install_ident($name)
+{
+	return preg_replace('/[^A-Za-z0-9_]/', '', (string) $name);
+}
+
+function pp_install_like($name)
+{
+	return str_replace(array('\\', '%', '_'), array('\\\\', '\\%', '\\_'), pp_install_ident($name));
+}
+
+function pp_install_has_row($sql)
+{
+	$result = pp_query($sql);
+	if (!$result) {
+		return false;
+	}
+	$row = pp_fetch_row($result);
+	return $row ? true : false;
+}
+
+function pp_install_table_exists($table)
+{
+	$table = pp_install_ident($table);
+	$like = pp_install_like($table);
+	return pp_install_has_row("SHOW TABLES LIKE '{$like}'");
+}
+
+function pp_install_column_exists($table, $column)
+{
+	$table = pp_install_ident($table);
+	$column = pp_install_ident($column);
+	$like = pp_install_like($column);
+	return pp_install_has_row("SHOW COLUMNS FROM `{$table}` LIKE '{$like}'");
+}
+
+function pp_install_index_exists($table, $index)
+{
+	$table = pp_install_ident($table);
+	$index = pp_install_ident($index);
+	return pp_install_has_row("SHOW INDEX FROM `{$table}` WHERE `Key_name` = '{$index}'");
+}
+
+function pp_install_add_column($table, $column, $definition)
+{
+	$table = pp_install_ident($table);
+	$column = pp_install_ident($column);
+	if (!pp_install_column_exists($table, $column)) {
+		pp_query("ALTER TABLE `{$table}` ADD `{$column}` {$definition}") or die("MySQL Error: ". pp_db_error());
+	}
+}
+
+function pp_install_drop_column($table, $column)
+{
+	$table = pp_install_ident($table);
+	$column = pp_install_ident($column);
+	if (pp_install_column_exists($table, $column)) {
+		pp_query("ALTER TABLE `{$table}` DROP `{$column}`") or die("MySQL Error: ". pp_db_error());
+	}
+}
+
+/**
+ * Tags are stored as VARCHAR so a primary key stays inside the 255-byte
+ * text-index limit used by MySQL with utf8mb4. Prefixes of 63 characters
+ * keep the composite key inside the older 767-byte InnoDB limit.
+ */
+function pp_install_ensure_tags_table($prefix)
+{
+	$prefix = pp_install_ident($prefix);
+	$table = $prefix.'tags';
+
+	pp_query("CREATE TABLE IF NOT EXISTS `{$table}` (
+				 `img_id` INT NOT NULL,
+				 `tag` VARCHAR(191) NOT NULL DEFAULT '',
+				 `alt_tag` VARCHAR(191) NOT NULL DEFAULT '',
+				 PRIMARY KEY (`img_id`, `tag`(63), `alt_tag`(63))
+				) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci") or die("MySQL Error: ". pp_db_error());
+
+	if (!pp_install_index_exists($table, 'PRIMARY')) {
+		pp_query("UPDATE `{$table}` SET `tag` = LEFT(`tag`, 191), `alt_tag` = LEFT(`alt_tag`, 191)") or die("MySQL Error: ". pp_db_error());
+		pp_query("ALTER TABLE `{$table}` MODIFY `tag` VARCHAR(191) NOT NULL DEFAULT '', MODIFY `alt_tag` VARCHAR(191) NOT NULL DEFAULT ''") or die("MySQL Error: ". pp_db_error());
+		pp_query("ALTER TABLE `{$table}` ADD PRIMARY KEY (`img_id`, `tag`(63), `alt_tag`(63))") or die("MySQL Error: ". pp_db_error());
+	}
+}
+
+/**
+ * Visitor lookups use prefix indexes that fit a 767-byte InnoDB key.
+ * A failed ALTER used to be ignored, so a later install step also repairs them.
+ */
+function pp_install_ensure_visitors_indexes($prefix)
+{
+	$prefix = pp_install_ident($prefix);
+	$table = $prefix.'visitors';
+
+	if (!pp_install_table_exists($table)) {
+		return;
+	}
+	if (!pp_install_index_exists($table, 'datetime')) {
+		pp_query("ALTER TABLE `{$table}` ADD INDEX `datetime` (`datetime`)") or die("MySQL Error: ". pp_db_error());
+	}
+	if (!pp_install_index_exists($table, 'referer')) {
+		pp_query("ALTER TABLE `{$table}` ADD INDEX `referer` (`referer`(191))") or die("MySQL Error: ". pp_db_error());
+	}
+	if (!pp_install_index_exists($table, 'ip')) {
+		pp_query("ALTER TABLE `{$table}` ADD INDEX `ip` (`ip`(45))") or die("MySQL Error: ". pp_db_error());
+	}
+}
+
 function Create13Tables($prefix) {
 
 	global $lang_created, $lang_create_config, $lang_create_cat, $lang_create_pixelpost;
@@ -199,7 +310,7 @@ function UpgradeTo14($prefix) {
 	pp_query("ALTER TABLE `{$prefix}pixelpost` DROP INDEX `id`, ADD PRIMARY KEY (`id`), ADD INDEX (`datetime`)");
 	
 	// Add index
-	pp_query("ALTER TABLE `{$prefix}visitors` ADD INDEX (`datetime`), ADD INDEX (`referer`), ADD INDEX (`ip`)");
+	pp_install_ensure_visitors_indexes($prefix);
 	
 	// Move any existing categories into the new category association table
 	$result    = pp_query("SELECT `id`, `category` FROM {$prefix}pixelpost")or die("MySQL Error: ". pp_db_error());
@@ -387,65 +498,68 @@ function UpgradeTo16beta($prefix, $newversion) {
 	
 	global $lang_updated, $lang_create_update_to;
 
-	pp_query("CREATE TABLE `{$prefix}tags` (
-				 `img_id` INT NOT NULL ,
-				 `tag` TINYTEXT NOT NULL,
-				 `alt_tag` TINYTEXT NOT NULL) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci")or die("MySQL Error: ". pp_db_error());
+	pp_install_ensure_tags_table($prefix);
 
 	// Add alternative language
-	pp_query("ALTER TABLE `{$prefix}config` ADD `altlangfile` VARCHAR(100) DEFAULT 'Off' NOT NULL")or die("MySQL Error: ". pp_db_error());
+	pp_install_add_column($prefix.'config', 'altlangfile', "VARCHAR(100) DEFAULT 'Off' NOT NULL");
 	
-	pp_query("ALTER TABLE `{$prefix}pixelpost` ADD `alt_headline` VARCHAR(150) DEFAULT '' NOT NULL,ADD `alt_body` TEXT")or die("MySQL Error: ". pp_db_error());
+	pp_install_add_column($prefix.'pixelpost', 'alt_headline', "VARCHAR(150) DEFAULT '' NOT NULL");
+	pp_install_add_column($prefix.'pixelpost', 'alt_body', "TEXT");
 	
-	pp_query("ALTER TABLE {$prefix}categories ADD `alt_name` VARCHAR(100) DEFAULT 'DEFAULT' NOT NULL")or die("MySQL Error: ". pp_db_error());
+	pp_install_add_column($prefix.'categories', 'alt_name', "VARCHAR(100) DEFAULT 'DEFAULT' NOT NULL");
 
-	// Add markdown
-	pp_query("ALTER TABLE `{$prefix}config` ADD `markdown` VARCHAR(1) DEFAULT 'f' NOT NULL")or die("MySQL Error: ". pp_db_error());
-
-	// Add creation of primary key for tags table
-	pp_query("ALTER TABLE {$prefix}tags ADD PRIMARY KEY (`img_id` , `tag` (128), `alt_tag` (128)) ")or die("MySQL Error: ". pp_db_error());
+	// Add markdown. A retry after the later ENUM conversion keeps that column.
+	if (!pp_install_column_exists($prefix.'config', 'markdown')) {
+		pp_install_add_column($prefix.'config', 'markdown', "VARCHAR(1) DEFAULT 'f' NOT NULL");
+	}
 
 	// Drop moderate comments
-	pp_query("ALTER TABLE `{$prefix}config` DROP `moderate_comments`")or die("MySQL Error: ". pp_db_error());
+	pp_install_drop_column($prefix.'config', 'moderate_comments');
 
 	// Add global comment settings
-	pp_query("ALTER TABLE `{$prefix}config` ADD `global_comments` ENUM('A', 'M', 'F') NOT NULL DEFAULT 'A'")or die("MySQL Error: ". pp_db_error());
+	pp_install_add_column($prefix.'config', 'global_comments', "ENUM('A', 'M', 'F') NOT NULL DEFAULT 'A'");
 	
 	// Add picture based comment disable
-	pp_query("ALTER TABLE `{$prefix}pixelpost` ADD `comments` ENUM('A', 'M', 'F') NOT NULL DEFAULT 'A'")or die("MySQL Error: ". pp_db_error());
+	pp_install_add_column($prefix.'pixelpost', 'comments', "ENUM('A', 'M', 'F') NOT NULL DEFAULT 'A'");
 
-	// Drop markdown field
-	pp_query("ALTER TABLE `{$prefix}config` DROP `markdown`;")or die("MySQL Error: ". pp_db_error());
-
-	// Add markdown field
-	pp_query("ALTER TABLE `{$prefix}config` ADD `markdown` ENUM('F', 'T') NOT NULL DEFAULT 'F'")or die("MySQL Error: ". pp_db_error());
+	// Convert markdown to the later ENUM, unless a retry already did that.
+	$markdown = pp_query("SHOW COLUMNS FROM `{$prefix}config` LIKE 'markdown'");
+	$markdown_row = $markdown ? pp_fetch_assoc($markdown) : false;
+	$markdown_type = '';
+	if (is_array($markdown_row)) {
+		$markdown_type = strtolower((string) ($markdown_row['Type'] ?? $markdown_row['type'] ?? ''));
+	}
+	if ($markdown_type !== '' && strpos($markdown_type, 'enum') === false) {
+		pp_install_drop_column($prefix.'config', 'markdown');
+		pp_install_add_column($prefix.'config', 'markdown', "ENUM('F', 'T') NOT NULL DEFAULT 'F'");
+	}
 
 	// Add exif
-	pp_query("ALTER TABLE `{$prefix}config` ADD `exif` ENUM('F', 'T') NOT NULL DEFAULT 'T'")or die("MySQL Error: ". pp_db_error());
+	pp_install_add_column($prefix.'config', 'exif', "ENUM('F', 'T') NOT NULL DEFAULT 'T'");
 
 	// Add picture based exif
-	pp_query("ALTER TABLE `{$prefix}pixelpost` ADD `exif_info` TEXT NULL DEFAULT NULL")or die("MySQL Error: ". pp_db_error());
+	pp_install_add_column($prefix.'pixelpost', 'exif_info', "TEXT NULL DEFAULT NULL");
 
 	// Add token field
-	pp_query("ALTER TABLE `{$prefix}config` ADD `token` ENUM('F', 'T') NOT NULL DEFAULT 'T'")or die("MySQL Error: ". pp_db_error());
+	pp_install_add_column($prefix.'config', 'token', "ENUM('F', 'T') NOT NULL DEFAULT 'T'");
 
 	// Add token time
-	pp_query("ALTER TABLE `{$prefix}config` ADD `token_time` VARCHAR(2) NOT NULL DEFAULT '5'")or die("MySQL Error: ". pp_db_error());
+	pp_install_add_column($prefix.'config', 'token_time', "VARCHAR(2) NOT NULL DEFAULT '5'");
 
 	// Add comment dsbl
-	pp_query("ALTER TABLE `{$prefix}config` ADD `comment_dsbl` ENUM('F', 'T') NOT NULL DEFAULT 'F'")or die("MySQL Error: ". pp_db_error());
+	pp_install_add_column($prefix.'config', 'comment_dsbl', "ENUM('F', 'T') NOT NULL DEFAULT 'F'");
 
 	// Add comment time between
-	pp_query("ALTER TABLE `{$prefix}config` ADD `comment_timebetween` VARCHAR(3) NOT NULL DEFAULT '30'")or die("MySQL Error: ". pp_db_error());
+	pp_install_add_column($prefix.'config', 'comment_timebetween', "VARCHAR(3) NOT NULL DEFAULT '30'");
 
 	// Add rss type
-	pp_query("ALTER TABLE `{$prefix}config` ADD `rsstype` ENUM('F', 'T', 'O' ,'N') NOT NULL DEFAULT 'T'")or die("MySQL Error: ". pp_db_error());
+	pp_install_add_column($prefix.'config', 'rsstype', "ENUM('F', 'T', 'O' ,'N') NOT NULL DEFAULT 'T'");
 
 	// Add feed items
-	pp_query("ALTER TABLE `{$prefix}config` ADD `feeditems` VARCHAR(3) NOT NULL DEFAULT '10'")or die("MySQL Error: ". pp_db_error());
+	pp_install_add_column($prefix.'config', 'feeditems', "VARCHAR(3) NOT NULL DEFAULT '10'");
 
 	// no_uri_comments
-	pp_query("ALTER TABLE `{$prefix}config` ADD `max_uri_comments` VARCHAR(3) NOT NULL DEFAULT '5'")or die("MySQL Error: ". pp_db_error());
+	pp_install_add_column($prefix.'config', 'max_uri_comments', "VARCHAR(3) NOT NULL DEFAULT '5'");
 
 	// Update version
 	pp_query("INSERT INTO `{$prefix}version` (`version`) VALUES ('".$newversion."')")or die("MySQL Error: ". pp_db_error());
@@ -677,6 +791,9 @@ function UpgradeTo200($prefix, $newversion)
 
 	$create_status = array();
 	$prefix = preg_replace('/[^A-Za-z0-9_]/', '', (string) $prefix);
+
+	pp_install_ensure_tags_table($prefix);
+	pp_install_ensure_visitors_indexes($prefix);
 
 	pp_query("ALTER TABLE `{$prefix}version` MODIFY `version` VARCHAR(16) NOT NULL DEFAULT '0'") or die("MySQL Error: ". pp_db_error());
 	pp_query("INSERT INTO `{$prefix}version` (`version`) VALUES (?)", array((string) $newversion)) or die("MySQL Error: ". pp_db_error());

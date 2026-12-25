@@ -52,7 +52,9 @@ a.varlink { text-decoration:none; }
 <li>Fresh install is the supported path</li>
 <li>An installed 1.7.1 site can record version 2.0.0 from the installer after admin login</li>
 <li>The installer locks after a successful install</li>
-<li>The configuration file is set to mode 0640 when the host allows it</li></ul>
+<li>The configuration file is set to mode 0640 when the host allows it</li>
+<li>Tag and visitor indexes fit MySQL hosts that reject a key longer than 255 or 767 bytes</li>
+<li>A fresh install that stops during schema creation can be continued after the files are uploaded again</li></ul>
 <h3>Security</h3>
 <ul><li>Database access uses PDO with bound parameters</li>
 <li>Admin passwords use password_hash()</li>

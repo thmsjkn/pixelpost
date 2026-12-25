@@ -18,7 +18,8 @@ HTTP is accepted for `localhost`, including the admin pages. HTTPS is required f
 2. Upload the application files over FTP or SFTP.
 3. Open `admin/install.php` and follow the installer.
 4. Confirm `includes/pixelpost.php` is readable by PHP and is not writable by other accounts. The installer sets mode `0640` when the host allows it.
-5. Copy the simple-template samples to the live page names, then edit the live files:
+5. If the installer stops with a MySQL error, upload the current files again, log in with the admin account from the first attempt, and continue.
+6. Copy the simple-template samples to the live page names, then edit the live files:
    - `templates/simple/about_template.sample.html` to `about_template.html`
    - `templates/simple/imprint_template.sample.html` to `imprint_template.html`
    - `templates/simple/privacy_template.sample.html` to `privacy_template.html`

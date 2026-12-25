@@ -12,6 +12,8 @@ PixelPost 2.0.0 is a clean restart of the abandoned 1.7 line. The photoblog, com
 * An installed 1.7.1 site can record version 2.0.0 from the installer after admin login
 * The installer locks after a successful install
 * The configuration file is set to mode 0640 when the host allows it
+* Tag and visitor indexes fit MySQL hosts that reject a key longer than 255 or 767 bytes
+* A fresh install that stops during schema creation can be continued after the files are uploaded again
 
 ### Security
 

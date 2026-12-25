@@ -14,7 +14,8 @@ HTTPS is required for the host name of the site. HTTP is accepted only when the 
     For a local install without a certificate, open http://localhost/(photoblog_foldername)/admin/install.php
 4.  Follow the installer. It checks PHP and writes includes/pixelpost.php.
 5.  Confirm includes/pixelpost.php is readable by PHP and is not writable by other accounts. The installer sets mode 0640 when the host allows it.
-6.  Copy the simple-template samples to the live site pages, then edit the live files:
+6.  If the installer stops with a MySQL error, upload the current files again and open the installer. Log in with the admin account created in the first attempt and continue. The schema step skips columns and indexes that are already present.
+7.  Copy the simple-template samples to the live site pages, then edit the live files:
     templates/simple/about_template.sample.html to about_template.html
     templates/simple/imprint_template.sample.html to imprint_template.html
     templates/simple/privacy_template.sample.html to privacy_template.html

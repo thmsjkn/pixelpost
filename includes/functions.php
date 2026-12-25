@@ -1698,6 +1698,7 @@ function save_tags_new($tags_str,$theid,$alt = '')
 		$params = array();
 		foreach($tags_arr as $val)
 		{
+			$val = mb_substr((string) $val, 0, 191);
 			$placeholders[] = "(?, ?, ?)";
 			$params[] = (int) $theid;
 			if ($alt === 'alt_')
